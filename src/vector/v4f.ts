@@ -16,6 +16,7 @@ import { V3i } from "./v3i.js";
 import { V3d } from "./v3d.js";
 import { V4i } from "./v4i.js";
 import { V4d } from "./v4d.js";
+import { vectorArgs, type VectorArg } from "./args.js";
 // </generated imports>
 
 const F32_BYTES = 4;
@@ -35,30 +36,12 @@ export class V4f {
    * `new V4f(v3, 1.0)` or `new V4f(uv, 0.0, 1.0)` from CPU or
    * shader code interchangeably.
    */
-  constructor();
-  constructor(x: number, y: number, z: number, w: number);
-  constructor(xy: V2f, z: number, w: number);
-  constructor(x: number, yz: V2f, w: number);
-  constructor(x: number, y: number, zw: V2f);
-  constructor(xy: V2f, zw: V2f);
-  constructor(xyz: V3f, w: number);
-  constructor(x: number, yzw: V3f);
-  constructor(...args: ReadonlyArray<number | V2f | V3f>) {
-    this._data = new Float32Array(4);
-    let i = 0;
-    for (const a of args) {
-      if (i >= 4) break;
-      if (typeof a === "number") {
-        this._data[i++] = a;
-      } else if (a instanceof V2f) {
-        this._data[i++] = a.x;
-        if (i < 4) this._data[i++] = a.y;
-      } else if (a instanceof V3f) {
-        this._data[i++] = a.x;
-        if (i < 4) this._data[i++] = a.y;
-        if (i < 4) this._data[i++] = a.z;
-      }
-    }
+  constructor(x?: number, y?: number, z?: number, w?: number);
+  /** Aardvark.Base's other constructors: one value for all components, smaller vectors and numbers in a row, another vector, an array (and a start index). */
+  constructor(...args: VectorArg[]);
+  constructor(x: number | VectorArg = 0, y: number | VectorArg = 0, z: number | VectorArg = 0, w: number | VectorArg = 0) {
+    if (typeof x !== "number" || typeof y !== "number" || typeof z !== "number" || typeof w !== "number" || arguments.length === 1) [x, y, z, w] = vectorArgs(4, arguments, false) as [number, number, number, number];
+    this._data = new Float32Array([x, y, z, w] as number[]);
   }
 
   static viewOnto(buffer: ArrayBufferLike, byteOffset: number): V4f {

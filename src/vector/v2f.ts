@@ -16,6 +16,7 @@ import { V3i } from "./v3i.js";
 import { V3d } from "./v3d.js";
 import { V4i } from "./v4i.js";
 import { V4d } from "./v4d.js";
+import { vectorArgs, type VectorArg } from "./args.js";
 // </generated imports>
 
 const F32_BYTES = 4;
@@ -29,10 +30,12 @@ export class V2f {
   /** @internal */
   readonly _data: Float32Array;
 
-  constructor(x: number = 0, y: number = 0) {
-    this._data = new Float32Array(2);
-    this._data[0] = x;
-    this._data[1] = y;
+  constructor(x?: number, y?: number);
+  /** Aardvark.Base's other constructors: one value for all components, smaller vectors and numbers in a row, another vector, an array (and a start index). */
+  constructor(...args: VectorArg[]);
+  constructor(x: number | VectorArg = 0, y: number | VectorArg = 0) {
+    if (typeof x !== "number" || typeof y !== "number" || arguments.length === 1) [x, y] = vectorArgs(2, arguments, false) as [number, number];
+    this._data = new Float32Array([x, y] as number[]);
   }
 
   static viewOnto(buffer: ArrayBufferLike, byteOffset: number): V2f {

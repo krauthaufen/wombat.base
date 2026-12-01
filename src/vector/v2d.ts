@@ -15,6 +15,7 @@ import { V3i } from "./v3i.js";
 import { V3f } from "./v3f.js";
 import { V4i } from "./v4i.js";
 import { V4f } from "./v4f.js";
+import { vectorArgs, type VectorArg } from "./args.js";
 // </generated imports>
 
 const F64_BYTES = 8;
@@ -28,9 +29,12 @@ export class V2d {
   /** @internal */
   readonly _data: number[];
 
-  constructor(x: number = 0, y: number = 0) {
-    // a literal: a packed array of doubles, ~4x faster than fill and set
-    this._data = [x, y];
+  constructor(x?: number, y?: number);
+  /** Aardvark.Base's other constructors: one value for all components, smaller vectors and numbers in a row, another vector, an array (and a start index). */
+  constructor(...args: VectorArg[]);
+  constructor(x: number | VectorArg = 0, y: number | VectorArg = 0) {
+    if (typeof x !== "number" || typeof y !== "number" || arguments.length === 1) [x, y] = vectorArgs(2, arguments, false) as [number, number];
+    this._data = [x, y] as number[];
   }
 
   static viewOnto(buffer: ArrayBufferLike, byteOffset: number): V2d {

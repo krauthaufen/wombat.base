@@ -7,6 +7,7 @@
 import { combineHash, hashNumber } from "../internal/hash.js";
 import { V2ui } from "./v2ui.js";
 import { V3b } from "./v3b.js";
+import { vectorArgs, type VectorArg } from "./args.js";
 
 const U32_BYTES = 4;
 const COMPONENT_COUNT = 3;
@@ -19,22 +20,12 @@ export class V3ui {
   readonly _data: Uint32Array;
 
   /** Three scalars or `(V2ui, scalar)` / `(scalar, V2ui)` promotion. */
-  constructor();
-  constructor(x: number, y: number, z: number);
-  constructor(xy: V2ui, z: number);
-  constructor(x: number, yz: V2ui);
-  constructor(...args: ReadonlyArray<number | V2ui>) {
-    this._data = new Uint32Array(3);
-    let i = 0;
-    for (const a of args) {
-      if (i >= 3) break;
-      if (typeof a === "number") {
-        this._data[i++] = a;
-      } else if (a instanceof V2ui) {
-        this._data[i++] = a.x;
-        if (i < 3) this._data[i++] = a.y;
-      }
-    }
+  constructor(x?: number, y?: number, z?: number);
+  /** Aardvark.Base's other constructors: one value for all components, smaller vectors and numbers in a row, another vector, an array (and a start index). */
+  constructor(...args: VectorArg[]);
+  constructor(x: number | VectorArg = 0, y: number | VectorArg = 0, z: number | VectorArg = 0) {
+    if (typeof x !== "number" || typeof y !== "number" || typeof z !== "number" || arguments.length === 1) [x, y, z] = vectorArgs(3, arguments, true) as [number, number, number];
+    this._data = new Uint32Array([x, y, z] as number[]);
   }
 
   static viewOnto(buffer: ArrayBufferLike, byteOffset: number): V3ui {
