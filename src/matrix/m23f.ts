@@ -395,7 +395,7 @@ export class M23f {
   static "!="(a: number, b: M23f): boolean;
   static "!="(a: M23f | number, b: M23f | number): boolean { return !(typeof a === "number" ? S.compare((b as M23f)._data, a, true, (x, y) => y === x) : S.compare(a._data, b, true, (x, y) => x === y)); }
   /** The element in row x, column y (as IMatrix.GetValue); also with a vector (x, y). */
-  getValue(x: number | { x: number; y: number }, y?: number): number { return typeof x === "number" ? this._data[x * 3 + y!]! : this._data[x.x * 3 + x.y]!; }
+  getValue(x: number | { x: number | bigint; y: number | bigint }, y?: number): number { return typeof x === "number" ? this._data[x * 3 + y!]! : this._data[Number(x.x) * 3 + Number(x.y)]!; }
   /** Sets the element in row x, column y (as IMatrix.SetValue); also with a vector (x, y). */
   setValue(value: number, x: number | { x: number; y: number }, y?: number): void { if (typeof x === "number") this._data[x * 3 + y!] = value; else this._data[x.x * 3 + x.y] = value; }
   /** Whether no element differs by more than epsilon (by default four machine epsilons). */
@@ -454,5 +454,6 @@ export class M23f {
   anyDifferent(o: M23f | number): boolean { return S.compare(this._data, o, false, (x, y) => x !== y); }
   /** -1, 0 or +1: the first differing element in row-major order decides. */
   lexicalCompare(o: M23f): number { for (let i = 0; i < 6; i++) { const a = this._data[i]!, b = o._data[i]!; if (a < b) return -1; if (a > b) return 1; } return 0; }
+  static { const p = M23f.prototype as any, own = p.equals; p.equals = function (this: M23f, o: unknown) { return typeof o === "number" ? this._data.every((x) => x === o) : own.call(this, o); }; }
   // </generated>
 }

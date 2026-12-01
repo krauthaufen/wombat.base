@@ -1,7 +1,5 @@
 {
- "missing": [
-  "static op_UnaryNegation(Rot3d)"
- ],
+ "missing": [],
  "different": [],
  "untested": [
   "static .ctor(QuaternionD)",

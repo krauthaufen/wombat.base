@@ -6,9 +6,7 @@
   "static .ctor(M34i)",
   "static .ctor(M44i)"
  ],
- "different": [
-  "GetValue(V2l)"
- ],
+ "different": [],
  "untested": [
   "Columns()",
   "Copy(Func`2)",

@@ -31,6 +31,7 @@ import { Shift3d } from "./shift3d.js";
 import { Scale3d } from "./scale3d.js";
 import { combineHash } from "../internal/hash.js";
 import type { Transformation3 } from "./ops.js";
+import type { Hull3d } from "../geometry/hull3d.js";
 
 const DEG_TO_RAD = Math.PI / 180;
 
@@ -423,6 +424,8 @@ export class Trafo3d {
   }
 
   get forward(): M44d { return this._forward; }
+  /** The hull of what this view-projection trafo shows (see M44d.getVisualHull). */
+  getVisualHull(): Hull3d { return this._forward.getVisualHull(); }
   get backward(): M44d { return this._backward; }
 
   // ---------- transformations ----------

@@ -10,7 +10,6 @@
   "static Translation(Shift2f)"
  ],
  "different": [
-  "GetValue(V2l)",
   "static op_Addition(Double,M33f)",
   "static op_Addition(M33f,Double)",
   "static op_Division(Double,M33f)",

@@ -117,6 +117,7 @@ export class Shift3d {
   static get yAxis(): Shift3d { return new Shift3d(0, 1, 0); }
   static get zAxis(): Shift3d { return new Shift3d(0, 0, 1); }
   static neg(a: Shift3d): Shift3d { return new Shift3d(-a._offset.x, -a._offset.y, -a._offset.z); }
+  static "-"(a: Shift3d): Shift3d { return new Shift3d(-a._offset.x, -a._offset.y, -a._offset.z); }
   static "/"(a: Shift3d, b: number): Shift3d;
   static "/"(a: number, b: Shift3d): Shift3d;
   static "/"(a: Shift3d | number, b: Shift3d | number): Shift3d {

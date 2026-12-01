@@ -1,8 +1,7 @@
 {
  "missing": [
   "static op_Multiply(Rot3f,Scale3f)",
-  "static op_Multiply(Rot3f,Shift3f)",
-  "static op_UnaryNegation(Rot3f)"
+  "static op_Multiply(Rot3f,Shift3f)"
  ],
  "different": [],
  "untested": [

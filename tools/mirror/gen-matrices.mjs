@@ -56,7 +56,7 @@ function members(cls) {
   add("static dimensions", `  /** (rows, columns). */`, `  static get dimensions(): V2i { return new V2i(${R}, ${C}); }`);
   add("dim", `  /** (rows, columns). */`, `  get dim(): V2i { return new V2i(${R}, ${C}); }`);
   add("getValue", `  /** The element in row x, column y (as IMatrix.GetValue); also with a vector (x, y). */`,
-    `  getValue(x: number | { x: number; y: number }, y?: number): number { return typeof x === "number" ? this._data[x * ${C} + y!]! : this._data[x.x * ${C} + x.y]!; }`);
+    `  getValue(x: number | { x: number | bigint; y: number | bigint }, y?: number): number { return typeof x === "number" ? this._data[x * ${C} + y!]! : this._data[Number(x.x) * ${C} + Number(x.y)]!; }`);
   add("setValue", `  /** Sets the element in row x, column y (as IMatrix.SetValue); also with a vector (x, y). */`,
     `  setValue(value: number, x: number | { x: number; y: number }, y?: number): void { if (typeof x === "number") this._data[x * ${C} + y!] = value; else this._data[x.x * ${C} + x.y] = value; }`);
   add("copy", `  /** A copy with every element replaced by f(element, row, column). */`,
@@ -364,6 +364,8 @@ for (const cls of classes) {
   }
   // Members that go with generated ones though Aardvark.Base's surface does not list them by these names.
   for (const key of ["static neg"]) if (!done.has(key) && !has(key) && done.has('static "-"')) { done.add(key); body.push(defs.get(key)); }
+  // A number equals a matrix when every element equals it (Aardvark.Base's == of a matrix and a scalar).
+  body.push(`  static { const p = ${cls}.prototype as any, own = p.equals; p.equals = function (this: ${cls}, o: unknown) { return typeof o === "number" ? this._data.every((x) => x === o) : own.call(this, o); }; }`);
   // The members go before the class's closing brace (the first closing brace in column 0 after its start).
   const end = source.indexOf("\n}", source.indexOf(`export class ${cls} `));
   let text = source.slice(0, end) + `\n${open}\n${body.join("\n")}\n${close}` + source.slice(end);
