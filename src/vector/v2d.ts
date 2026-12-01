@@ -4,6 +4,16 @@
 // (see v3f.ts for the long-form rationale).
 
 import { combineHash, hashNumber } from "../internal/hash.js";
+import * as G from "../geometry/fun2d.js";
+import type { Line2d } from "../geometry/line2d.js";
+import type { Ray2d } from "../geometry/ray2d.js";
+import type { Plane2d } from "../geometry/plane2d.js";
+import type { Circle2d } from "../geometry/circle2d.js";
+import type { Triangle2d } from "../geometry/triangle2d.js";
+import type { Quad2d } from "../geometry/quad2d.js";
+import type { Polygon2d } from "../geometry/polygon2d.js";
+import type { Hull2d } from "../geometry/hull2d.js";
+import type { Box2d } from "../box/box2d.js";
 import { V2b } from "./v2b.js";
 import type { M22d } from "../matrix/m22d.js";
 // <generated imports>
@@ -317,6 +327,101 @@ export class V2d {
     this._data[1]! /= o._data[1]!;
   }
   }
+  // ---------- 2D geometry (Aardvark.Base's Vec, Parallelism, Orthogonality, Conversion, GeometryFun) ----------
+
+  /** The vector at an angle from the x-axis (counter-clockwise), of the given length (1 when left out). */
+  static fromPolar(angleInRadians: number, radius: number = 1): V2d { return new V2d(Math.cos(angleInRadians) * radius, Math.sin(angleInRadians) * radius); }
+
+  /** Turned a quarter counter-clockwise: (-y, x). */
+  get rot90(): V2d { return new V2d(-this._data[1]!, this._data[0]!); }
+  get rot180(): V2d { return new V2d(-this._data[0]!, -this._data[1]!); }
+  /** Turned a quarter clockwise: (y, -x). */
+  get rot270(): V2d { return new V2d(this._data[1]!, -this._data[0]!); }
+  /** A vector normal to this one: (-y, x). */
+  get orthogonal(): V2d { return new V2d(-this._data[1]!, this._data[0]!); }
+  /** The vector scaled so that it lies on the square from -1 to 1. */
+  get cubeMapped(): V2d {
+    const X = this._data[0]!, Y = this._data[1]!, x = Math.abs(X), y = Math.abs(Y);
+    return x > y ? new V2d(Math.sign(X), Y / x) : new V2d(X / y, Math.sign(Y));
+  }
+  /** The 2D cross product of one vector: the vector normal to it, (-y, x). */
+  cross(): V2d { return new V2d(-this._data[1]!, this._data[0]!); }
+
+  /** The dot product with `dir` turned a quarter counter-clockwise. */
+  dot90(dir: V2d): number { return this._data[1]! * dir._data[0]! - this._data[0]! * dir._data[1]!; }
+  dot180(dir: V2d): number { return -(this._data[0]! * dir._data[0]! + this._data[1]! * dir._data[1]!); }
+  dot270(dir: V2d): number { return this._data[0]! * dir._data[1]! - this._data[1]! * dir._data[0]!; }
+  /** Positive when this direction points to the left of the line from p0 to p1. */
+  dirLeftOfLineValue(p0: V2d, p1: V2d): number { return this.x * (p0.y - p1.y) + this.y * (p1.x - p0.x); }
+  dirRightOfLineValue(p0: V2d, p1: V2d): number { return this.x * (p1.y - p0.y) + this.y * (p0.x - p1.x); }
+  /** Positive when this point lies left of the line from p0 to p1. */
+  posLeftOfLineValue(p0: V2d, p1: V2d): number { return (this.x - p0.x) * (p0.y - p1.y) + (this.y - p0.y) * (p1.x - p0.x); }
+  posRightOfLineValue(p0: V2d, p1: V2d): number { return (this.x - p0.x) * (p1.y - p0.y) + (this.y - p0.y) * (p0.x - p1.x); }
+
+  /** The distance to the segment from p0 to p1. */
+  distanceToLine(p0: V2d, p1: V2d): number { return G.distanceToLine(this as any, p0 as any, p1 as any); }
+  /** The distance to the line through p0 and p1. */
+  distanceToInfiniteLine(p0: V2d, p1: V2d): number { return G.distanceToInfiniteLine(this as any, p0 as any, p1 as any); }
+
+  /** This vector mirrored at the line with the given (normalized) normal. */
+  reflect(normal: V2d): V2d { const k = 2 * this.dot(normal); return new V2d(this.x - k * normal.x, this.y - k * normal.y); }
+  /** This (normalized) direction refracted at a surface with the given normal and ratio of refraction indices; zero on total reflection. */
+  refract(normal: V2d, eta: number): V2d {
+    const t = this.dot(normal), k = 1 - eta * eta * (1 - t * t);
+    if (k < 0) return new V2d(0, 0);
+    const f = eta * t + Math.sqrt(k);
+    return new V2d(eta * this.x - f * normal.x, eta * this.y - f * normal.y);
+  }
+
+  /** The angle to another vector; both have to be normalized. */
+  angleBetweenFast(y: V2d): number { return Math.acos(Math.min(1, Math.max(-1, this.dot(y)))); }
+  /** The angle to another vector; both have to be normalized. Numerically stable. */
+  angleBetween(y: V2d): number { return 2 * Math.atan2(Math.hypot(this.x - y.x, this.y - y.y), Math.hypot(this.x + y.x, this.y + y.y)); }
+  /** The signed angle from this vector to another (counter-clockwise positive). */
+  angleBetweenSigned(y: V2d): number { return Math.atan2(this.x * y.y - this.y * y.x, this.x * y.x + this.y * y.y); }
+
+  isOrthogonalTo(v: V2d): boolean { return Math.abs(this.x * v.x + this.y * v.y) < 8.881784197001252e-16; }
+  /** The cross product is tiny; with epsilon: the normalized vectors are equal or opposite within it. */
+  isParallelTo(v: V2d, epsilon?: number): boolean {
+    if (epsilon === undefined) return Math.abs(this.x * v.y - this.y * v.x) < 8.881784197001252e-16;
+    return G.isParallel(this as any, v as any, epsilon);
+  }
+
+  /** The point of the triangle a, b, c closest to this point: the point itself when it lies inside. */
+  getClosestPointOnTriangle(a: V2d, b: V2d, c: V2d): V2d { const r = G.closestPointOnTriangle(this as any, a as any, b as any, c as any); return new V2d(r.x, r.y); }
+
+  /** This (phi, theta) as a direction in space. */
+  cartesianFromSpherical(): V3d { const ct = Math.cos(this.y); return new V3d(Math.cos(this.x) * ct, Math.sin(this.x) * ct, Math.sin(this.y)); }
+  /** The angle of this direction from the x-axis. */
+  sphericalFromCartesian(): number { return Math.atan2(this.y, this.x); }
+
+  /**
+   * The point closest to this one on a segment, a ray's line, a line (by normal and distance), a box (this point
+   * when inside), the outline of a quad or polygon, a circle, or a triangle (this point when inside).
+   */
+  getClosestPointOn(g: Line2d | Ray2d | Plane2d | Box2d | Quad2d | Circle2d | Triangle2d | Polygon2d): V2d {
+    const o = g as any;
+    if (o.p3 !== undefined) return G.closestPointOnLoop(this, [o.p0, o.p1, o.p2, o.p3]);
+    if (o.p2 !== undefined) return G.closestPointOnTriangle(this, o.p0, o.p1, o.p2);
+    if (o.p1 !== undefined) return G.closestPointOnLine(this, o.p0, o.p1).point;
+    if (o.origin !== undefined && o.direction !== undefined) { const t = G.closestPointTOnRay(this, o.origin, o.direction); return new V2d(o.origin.x + t * o.direction.x, o.origin.y + t * o.direction.y); }
+    if (o.normal !== undefined) return (g as Plane2d).getClosestPointOn(this);
+    if (o.center !== undefined) return (g as Circle2d).getClosestPointOn(this);
+    if (o.min !== undefined && o.max !== undefined) { const a = o.min as V2d, b = o.max as V2d; return new V2d(this.x < a.x ? a.x : this.x > b.x ? b.x : this.x, this.y < a.y ? a.y : this.y > b.y ? b.y : this.y); }
+    return G.closestPointOnLoop(this, (g as Polygon2d).points);
+  }
+  /** The ray parameter of the point of a ray's line closest to this point. */
+  getClosestPointTOn(ray: Ray2d): number { return G.closestPointTOnRay(this, ray.origin, ray.direction); }
+  /** The distance to a segment, or to a triangle (zero inside). */
+  getMinimalDistanceTo(g: Line2d | Triangle2d): number {
+    const t = g as Triangle2d;
+    if (t.p2 === undefined) return G.distanceToLine(this, g.p0, g.p1);
+    const c = G.closestPointOnTriangle(this, t.p0, t.p1, t.p2);
+    return Math.hypot(c.x - this.x, c.y - this.y);
+  }
+  /** Whether this point lies at least `offset` inside every line of a hull whose normals point in. */
+  isInsideInwardHull(hull: Hull2d, offset: number = 0): boolean { return hull.containsInward(this, offset); }
+
   // <generated by tools/mirror/gen-vectors.mjs: do not edit>
   get xx(): V2d { return new V2d(this.x, this.x); }
   get xy(): V2d { return new V2d(this.x, this.y); }
