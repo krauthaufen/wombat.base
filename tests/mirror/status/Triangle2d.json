@@ -53,7 +53,6 @@
   "Intersects(Line2d)",
   "Intersects(Ray2d)",
   "Transformed(M22d)",
-  "Transformed(M33d)",
   "Transformed(Rot2d)"
  ],
  "untested": [

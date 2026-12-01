@@ -42,12 +42,10 @@
   "static PerspectiveProjectionRH(Double,Double,Double,Double)",
   "static PerspectiveProjectionReversedRH(Double,Double,Double,Double)",
   "static RotateInto(V3d,V3d)",
-  "static Rotation(V3d,Double)",
   "static RotationEuler(Double,Double,Double)",
   "static RotationEuler(V3d)",
   "static RotationEulerInDegrees(Double,Double,Double)",
   "static RotationEulerInDegrees(V3d)",
-  "static RotationInDegrees(V3d,Double)",
   "static ShearXY(Double,Double)",
   "static ShearXZ(Double,Double)",
   "static ShearYZ(Double,Double)"
