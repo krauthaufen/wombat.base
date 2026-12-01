@@ -1916,7 +1916,7 @@ export class V3i {
   static fromV3f(v: V3f): V3i { return new V3i(v); }
   static fromV3d(v: V3d): V3i { return new V3i(v); }
   static abs(v: V3i): V3i { return new V3i(Math.abs(v.x), Math.abs(v.y), Math.abs(v.z)); }
-  static linearInterp(...a: unknown[]): V3i { return new V3i(((t: number, a: number, b: number) => F.roundHalfEven(F.lerpOf(t, a, b)))(...a.map((v) => comp(v, 0))), ((t: number, a: number, b: number) => F.roundHalfEven(F.lerpOf(t, a, b)))(...a.map((v) => comp(v, 1))), ((t: number, a: number, b: number) => F.roundHalfEven(F.lerpOf(t, a, b)))(...a.map((v) => comp(v, 2)))); }
+  static linearInterp(...a: unknown[]): V3i { return new V3i(((...p: any[]) => F.roundHalfEven(F.lerpOf(p[0], p[1], p[2])))(...a.map((v) => comp(v, 0))), ((...p: any[]) => F.roundHalfEven(F.lerpOf(p[0], p[1], p[2])))(...a.map((v) => comp(v, 1))), ((...p: any[]) => F.roundHalfEven(F.lerpOf(p[0], p[1], p[2])))(...a.map((v) => comp(v, 2)))); }
   static min(...a: unknown[]): V3i { return new V3i((Math.min as (...p: any[]) => any)(...a.map((v) => comp(v, 0))), (Math.min as (...p: any[]) => any)(...a.map((v) => comp(v, 1))), (Math.min as (...p: any[]) => any)(...a.map((v) => comp(v, 2)))); }
   static max(...a: unknown[]): V3i { return new V3i((Math.max as (...p: any[]) => any)(...a.map((v) => comp(v, 0))), (Math.max as (...p: any[]) => any)(...a.map((v) => comp(v, 1))), (Math.max as (...p: any[]) => any)(...a.map((v) => comp(v, 2)))); }
   static saturate(v: V3i): V3i { return new V3i(Math.min(1, Math.max(0, v.x)), Math.min(1, Math.max(0, v.y)), Math.min(1, Math.max(0, v.z))); }

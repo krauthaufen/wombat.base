@@ -146,7 +146,7 @@ for (const cls of classes) {
     }
     else if (m.kind === "method" && m.static && staticFun[m.name] && ret === cls && simple(m)) {
       // An integer vector's interpolation rounds to the nearest whole number, a half to the even one.
-      const f = m.name === "LinearInterp" && integer0 ? "((t: number, a: number, b: number) => F.roundHalfEven(F.lerpOf(t, a, b)))" : `(${staticFun[m.name]} as (...p: any[]) => any)`;
+      const f = m.name === "LinearInterp" && integer0 ? "((...p: any[]) => F.roundHalfEven(F.lerpOf(p[0], p[1], p[2])))" : `(${staticFun[m.name]} as (...p: any[]) => any)`;
       staticMethod(name, "...a: unknown[]", cls, make(cls, own.map((c, i) => wrap(cls, `${f}(...a.map((v) => comp(v, ${i})))`))));
     }
     // Tiny: every (or some) component smaller in magnitude than a tolerance, by default four machine epsilons.
