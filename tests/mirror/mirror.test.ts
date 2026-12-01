@@ -93,7 +93,7 @@ function same(actual: unknown, expected: unknown, single: boolean): boolean {
 const operators: Record<string, string> = { op_Addition: "+", op_Subtraction: "-", op_Multiply: "*", op_Division: "/", op_Modulus: "%", op_Equality: "==", op_Inequality: "!=", op_UnaryNegation: "neg",
   op_LessThan: "<", op_GreaterThan: ">", op_LessThanOrEqual: "<=", op_GreaterThanOrEqual: ">=" };
 /** Aardvark.Base's name in this library: the first letter lowered, a name all in capitals lowered whole (OOI is ooi). */
-const camel = (name: string) => (/^[A-Z0-9]+$/.test(name) ? name.toLowerCase() : name[0].toLowerCase() + name.slice(1));
+const camel = (name: string) => (/^[A-Z0-9]+$/.test(name) ? name.toLowerCase() : name[0]!.toLowerCase() + name.slice(1));
 
 /** Calls the member; "missing" when the library has no such type or member. */
 function call(type: string, member: Member, c: Case): { missing: true } | { missing: false; value: unknown } {
