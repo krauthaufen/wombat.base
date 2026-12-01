@@ -26,7 +26,8 @@
   "sideEffects": [
     "./dist/index.js",
     "./dist/numberMethods.js",
-    "./dist/vector/install-swizzles.js"
+    "./dist/vector/install-swizzles.js",
+    "./dist/registry.js"
   ],
   "engines": {
     "node": ">=18"

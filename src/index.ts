@@ -210,3 +210,6 @@ export { V4iArray } from "./vector/array/v4iArray.js";
 export { V2uiArray } from "./vector/array/v2uiArray.js";
 export { V3uiArray } from "./vector/array/v3uiArray.js";
 export { V4uiArray } from "./vector/array/v4uiArray.js";
+
+// Side effect: the classes under globalThis.__wombatVectors, for bindings that read statics there.
+import "./registry.js";
