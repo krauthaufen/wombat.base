@@ -126,19 +126,14 @@
   "static op_Division(M22f,M22f)",
   "static op_Division(M22f,Single)",
   "static op_Division(Single,M22f)",
-  "static op_Equality(M22f,M22f)",
-  "static op_Equality(M22f,Single)",
   "static op_Equality(Single,M22f)",
-  "static op_Inequality(M22f,M22f)",
-  "static op_Inequality(M22f,Single)",
   "static op_Inequality(Single,M22f)",
   "static op_Modulus(Double,M22f)",
   "static op_Modulus(M22f,Double)",
   "static op_Modulus(M22f,M22d)",
   "static op_Modulus(M22f,M22f)",
   "static op_Modulus(M22f,Single)",
-  "static op_Modulus(Single,M22f)",
-  "static op_UnaryNegation(M22f)"
+  "static op_Modulus(Single,M22f)"
  ],
  "different": [
   "Row(Int32)",

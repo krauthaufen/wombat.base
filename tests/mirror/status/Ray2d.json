@@ -35,9 +35,7 @@
   "Reversed()",
   "static .ctor(Ray2f)",
   "static FromEndPoints(V2d,V2d)",
-  "static Invalid()",
-  "static op_Equality(Ray2d,Ray2d)",
-  "static op_Inequality(Ray2d,Ray2d)"
+  "static Invalid()"
  ],
  "different": [
   "Intersects(Line2d)",

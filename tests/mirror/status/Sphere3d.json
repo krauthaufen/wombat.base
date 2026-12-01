@@ -14,9 +14,7 @@
   "static FromRadius(Double)",
   "static Invalid()",
   "static Unit()",
-  "static Zero()",
-  "static op_Equality(Sphere3d,Sphere3d)",
-  "static op_Inequality(Sphere3d,Sphere3d)"
+  "static Zero()"
  ],
  "different": [
   "Intersects(Triangle3d)",

@@ -13,8 +13,6 @@
   "static GetCommonRoot(Cell2d,Cell2d)",
   "static GetCommonRoot(Cell2d[])",
   "static Invalid()",
-  "static op_Equality(Cell2d,Cell2d)",
-  "static op_Inequality(Cell2d,Cell2d)",
   "static op_LeftShift(Cell2d,Int32)",
   "static op_RightShift(Cell2d,Int32)"
  ],

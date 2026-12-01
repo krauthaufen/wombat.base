@@ -9,9 +9,7 @@
   "static .ctor(Euclidean3f)",
   "static FromM33dAndV3d(M33d,V3d,Double)",
   "static FromM34d(M34d,Double)",
-  "static FromSimilarity3d(Similarity3d,Double)",
-  "static op_Equality(Euclidean3d,Euclidean3d)",
-  "static op_Inequality(Euclidean3d,Euclidean3d)"
+  "static FromSimilarity3d(Similarity3d,Double)"
  ],
  "different": [
   "Transform(V4d)",

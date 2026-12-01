@@ -14,9 +14,7 @@
   "static Scale(Double)",
   "static Scale(Double,Double,Double)",
   "static Scale(Scale3d)",
-  "static Scale(V3d)",
-  "static op_Equality(Affine3d,Affine3d)",
-  "static op_Inequality(Affine3d,Affine3d)"
+  "static Scale(V3d)"
  ],
  "different": [
   "Transform(V4d)",

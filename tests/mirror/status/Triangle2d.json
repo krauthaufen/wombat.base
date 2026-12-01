@@ -43,9 +43,7 @@
   "Scaled(V2d,V2d)",
   "ScaledAboutCentroid(Double)",
   "ScaledAboutCentroid(V2d)",
-  "WindingOrder()",
-  "static op_Equality(Triangle2d,Triangle2d)",
-  "static op_Inequality(Triangle2d,Triangle2d)"
+  "WindingOrder()"
  ],
  "different": [
   "Contains(Circle2d)",

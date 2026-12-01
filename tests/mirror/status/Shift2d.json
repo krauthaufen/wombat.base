@@ -20,8 +20,6 @@
   "static Zero()",
   "static op_Division(Double,Shift2d)",
   "static op_Division(Shift2d,Double)",
-  "static op_Equality(Shift2d,Shift2d)",
-  "static op_Inequality(Shift2d,Shift2d)",
   "static op_UnaryNegation(Shift2d)"
  ],
  "different": [

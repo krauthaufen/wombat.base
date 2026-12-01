@@ -9,9 +9,7 @@
   "IsInvalid()",
   "IsValid()",
   "static .ctor(Cone3f)",
-  "static Invalid()",
-  "static op_Equality(Cone3d,Cone3d)",
-  "static op_Inequality(Cone3d,Cone3d)"
+  "static Invalid()"
  ],
  "different": [
   "GetCircle(Double)",

@@ -164,19 +164,14 @@
   "static op_Division(M33f,M33f)",
   "static op_Division(M33f,Single)",
   "static op_Division(Single,M33f)",
-  "static op_Equality(M33f,M33f)",
-  "static op_Equality(M33f,Single)",
   "static op_Equality(Single,M33f)",
-  "static op_Inequality(M33f,M33f)",
-  "static op_Inequality(M33f,Single)",
   "static op_Inequality(Single,M33f)",
   "static op_Modulus(Double,M33f)",
   "static op_Modulus(M33f,Double)",
   "static op_Modulus(M33f,M33d)",
   "static op_Modulus(M33f,M33f)",
   "static op_Modulus(M33f,Single)",
-  "static op_Modulus(Single,M33f)",
-  "static op_UnaryNegation(M33f)"
+  "static op_Modulus(Single,M33f)"
  ],
  "different": [
   "Row(Int32)",

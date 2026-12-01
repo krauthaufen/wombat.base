@@ -11,9 +11,7 @@
   "static .ctor(Circle2f)",
   "static Invalid()",
   "static Unit()",
-  "static Zero()",
-  "static op_Equality(Circle2d,Circle2d)",
-  "static op_Inequality(Circle2d,Circle2d)"
+  "static Zero()"
  ],
  "different": [
   "Contains(Circle2d)",

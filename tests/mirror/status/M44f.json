@@ -167,19 +167,14 @@
   "static op_Division(M44f,M44f)",
   "static op_Division(M44f,Single)",
   "static op_Division(Single,M44f)",
-  "static op_Equality(M44f,M44f)",
-  "static op_Equality(M44f,Single)",
   "static op_Equality(Single,M44f)",
-  "static op_Inequality(M44f,M44f)",
-  "static op_Inequality(M44f,Single)",
   "static op_Inequality(Single,M44f)",
   "static op_Modulus(Double,M44f)",
   "static op_Modulus(M44f,Double)",
   "static op_Modulus(M44f,M44d)",
   "static op_Modulus(M44f,M44f)",
   "static op_Modulus(M44f,Single)",
-  "static op_Modulus(Single,M44f)",
-  "static op_UnaryNegation(M44f)"
+  "static op_Modulus(Single,M44f)"
  ],
  "different": [
   "static .ctor(M22d)",

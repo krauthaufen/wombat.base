@@ -108,15 +108,10 @@
   "static op_Division(M23d,Double)",
   "static op_Division(M23d,M23d)",
   "static op_Equality(Double,M23d)",
-  "static op_Equality(M23d,Double)",
-  "static op_Equality(M23d,M23d)",
   "static op_Inequality(Double,M23d)",
-  "static op_Inequality(M23d,Double)",
-  "static op_Inequality(M23d,M23d)",
   "static op_Modulus(Double,M23d)",
   "static op_Modulus(M23d,Double)",
-  "static op_Modulus(M23d,M23d)",
-  "static op_UnaryNegation(M23d)"
+  "static op_Modulus(M23d,M23d)"
  ],
  "different": [
   "Row(Int32)",

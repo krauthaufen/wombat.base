@@ -32,3 +32,8 @@ export function vectorArgs(n: number, args: ArrayLike<unknown>, integer: boolean
   if (integer) for (let i = 0; i < n; i++) out[i] = Math.trunc(out[i]!);
   return out;
 }
+
+/** A component of a vector, or the number itself: what a member applied per component takes from an argument. */
+export function comp(a: unknown, i: number): any {
+  return a !== null && typeof a === "object" && "_data" in (a as object) ? (a as { _data: ArrayLike<number> })._data[i] : a;
+}

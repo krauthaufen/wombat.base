@@ -31,8 +31,6 @@
   "static Invalid()",
   "static Unit()",
   "static op_Addition(Range1i,Int32)",
-  "static op_Equality(Range1i,Range1i)",
-  "static op_Inequality(Range1i,Range1i)",
   "static op_Subtraction(Range1i,Int32)"
  ],
  "different": [

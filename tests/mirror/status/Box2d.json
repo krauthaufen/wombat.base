@@ -88,8 +88,6 @@
   "static Invalid()",
   "static Unit()",
   "static op_Addition(Box2d,V2d)",
-  "static op_Equality(Box2d,Box2d)",
-  "static op_Inequality(Box2d,Box2d)",
   "static op_Subtraction(Box2d,V2d)"
  ],
  "different": [

@@ -8,9 +8,7 @@
   "static .ctor(Similarity2f)",
   "static FromM22dAndV2d(M22d,V2d,Double)",
   "static FromScale2d(Scale2d,Double)",
-  "static FromTrafo2d(Trafo2d,Double)",
-  "static op_Equality(Similarity2d,Similarity2d)",
-  "static op_Inequality(Similarity2d,Similarity2d)"
+  "static FromTrafo2d(Trafo2d,Double)"
  ],
  "different": [
   "Euclidean()",

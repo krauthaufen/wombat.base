@@ -43,9 +43,7 @@
   "static Invalid()",
   "static XPlane()",
   "static YPlane()",
-  "static ZPlane()",
-  "static op_Equality(Plane3d,Plane3d)",
-  "static op_Inequality(Plane3d,Plane3d)"
+  "static ZPlane()"
  ],
  "different": [
   "Intersects(Cylinder3d)",

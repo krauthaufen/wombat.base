@@ -41,9 +41,7 @@
   "Scaled(V3d,Double)",
   "Scaled(V3d,V3d)",
   "ScaledAboutCentroid(Double)",
-  "ScaledAboutCentroid(V3d)",
-  "static op_Equality(Triangle3d,Triangle3d)",
-  "static op_Inequality(Triangle3d,Triangle3d)"
+  "ScaledAboutCentroid(V3d)"
  ],
  "different": [
   "Intersects(Line3d)",

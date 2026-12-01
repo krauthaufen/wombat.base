@@ -88,8 +88,6 @@
   "static Invalid()",
   "static Unit()",
   "static op_Addition(Box3f,V3f)",
-  "static op_Equality(Box3f,Box3f)",
-  "static op_Inequality(Box3f,Box3f)",
   "static op_Subtraction(Box3f,V3f)"
  ],
  "different": [

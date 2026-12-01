@@ -7,6 +7,7 @@
 import "./numberMethods.js";
 
 export * from "./scalar.js";
+export { Fun } from "./fun.js";
 
 // Vectors
 export { V2b } from "./vector/v2b.js";

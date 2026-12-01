@@ -48,9 +48,7 @@
   "Scaled(V3d,Double)",
   "Scaled(V3d,V3d)",
   "ScaledAboutCentroid(Double)",
-  "ScaledAboutCentroid(V3d)",
-  "static op_Equality(Quad3d,Quad3d)",
-  "static op_Inequality(Quad3d,Quad3d)"
+  "ScaledAboutCentroid(V3d)"
  ],
  "different": [
   "Area()",

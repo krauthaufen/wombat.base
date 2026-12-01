@@ -9,9 +9,7 @@
   "InvTransform(V3d)",
   "InvTransform(V4d)",
   "static FromM22d(M22d)",
-  "static FromM33d(M33d,Double)",
-  "static op_Equality(Rot2d,Rot2d)",
-  "static op_Inequality(Rot2d,Rot2d)"
+  "static FromM33d(M33d,Double)"
  ],
  "different": [
   "Inverse()",

@@ -84,8 +84,13 @@ function call(type: string, member: Member, c: Case): { missing: true } | { miss
   if (args.some((a) => a === undefined)) return { missing: true };
   if (member.kind === "ctor") return { missing: false, value: new C(...args) };
   if (member.kind === "operator") {
-    const name = operators[member.name];
-    const f = name === "neg" ? C.neg ?? C["neg"] : name && C[name];
+    // Equality is the equals method here (an operator "==" would change what == means for every user of the class).
+    if (member.name === "op_Equality" || member.name === "op_Inequality") {
+      const equal = typeof (args[0] as any)?.equals === "function" ? (args[0] as any).equals(args[1]) : undefined;
+      return equal === undefined ? { missing: true } : { missing: false, value: member.name === "op_Equality" ? equal : !equal };
+    }
+    const name = operators[member.name] === "neg" ? "-" : operators[member.name];
+    const f = name && C[name];
     return typeof f === "function" ? { missing: false, value: f.call(C, ...args) } : { missing: true };
   }
   const name = camel(member.name);

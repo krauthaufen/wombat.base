@@ -19,8 +19,6 @@
   "static RotationEuler(V3f)",
   "static RotationEulerInDegrees(Single,Single,Single)",
   "static RotationEulerInDegrees(V3f)",
-  "static op_Equality(Rot3f,Rot3f)",
-  "static op_Inequality(Rot3f,Rot3f)",
   "static op_Multiply(Rot3f,Scale3f)",
   "static op_Multiply(Rot3f,Shift3f)",
   "static op_UnaryNegation(Rot3f)"

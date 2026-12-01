@@ -37,8 +37,6 @@
   "static Invalid()",
   "static Unit()",
   "static op_Addition(Range1f,Single)",
-  "static op_Equality(Range1f,Range1f)",
-  "static op_Inequality(Range1f,Range1f)",
   "static op_Subtraction(Range1f,Single)"
  ],
  "different": [

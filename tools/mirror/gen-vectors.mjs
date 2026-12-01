@@ -10,12 +10,14 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
 const fixtures = path.join(root, "tests", "mirror", "aardvark");
-const classes = ["V2d", "V3d", "V4d", "V2f", "V3f", "V4f", "V2i", "V3i", "V4i"].filter((c) => fs.existsSync(path.join(fixtures, c + ".json")));
+const classes = ["V2d", "V3d", "V4d", "V2f", "V3f", "V4f", "V2i", "V3i", "V4i", "V2ui", "V3ui", "V4ui"].filter((c) => fs.existsSync(path.join(fixtures, c + ".json")));
 const known = new Set(["V2d", "V3d", "V4d", "V2f", "V3f", "V4f", "V2i", "V3i", "V4i", "V2ui", "V3ui", "V4ui", "V2b", "V3b", "V4b"]);
+const matrices = ["M22d", "M33d", "M44d", "M22f", "M33f", "M44f"];
 const comps = ["x", "y", "z", "w"];
 const camel = (name) => (/^[A-Z0-9]+$/.test(name) ? name.toLowerCase() : name[0].toLowerCase() + name.slice(1));
-const scalarOf = (cls) => ({ d: "Double", f: "Single", i: "Int32" }[cls[2]]);
-const wrap = (cls, e) => (cls[2] === "f" ? `Math.fround(${e})` : cls[2] === "i" ? `((${e}) | 0)` : e);
+const kindOf = (cls) => cls.slice(2);
+const scalarOf = (cls) => ({ d: "Double", f: "Single", i: "Int32", ui: "UInt32" }[kindOf(cls)]);
+const wrap = (cls, e) => (kindOf(cls) === "f" ? `Math.fround(${e})` : e);
 const make = (cls, parts) => `new ${cls}(${parts.join(", ")})`;
 
 // A scalar function applied to every component: Aardvark.Base's name and the expression for a component c.
@@ -33,6 +35,13 @@ const compare = { Smaller: "<", Greater: ">", SmallerOrEqual: "<=", GreaterOrEqu
 const test = { NaN: (c) => `Number.isNaN(${c})`, Finite: (c) => `Number.isFinite(${c})`, Infinity: (c) => `(${c} === Infinity || ${c} === -Infinity)`, PositiveInfinity: (c) => `(${c} === Infinity)`, NegativeInfinity: (c) => `(${c} === -Infinity)` };
 const constant = { O: "0", I: "1", N: "-1", P: "1" };
 
+// Aardvark.Base's Fun members by the scalar function of src/fun.ts that does one component.
+const funName = { ApproximateEquals: "approximateEquals", ClampWrap: "clampWrap", InvLerp: "invLerp", Lerp: "lerpOf", Linearstep: "linearstep", Log2Int: "log2Int", MapToUnitInterval: "mapToUnitInterval",
+  ModP: "modP", Pow: "pow", Power: "power", Pown: "pown", Signumi: "signumi", Smoothstep: "smoothstepOf", Step: "step" };
+// The static functions that F# and generic code call: one scalar function per component.
+const staticFun = { Acoshb: "Math.acosh", Asinhb: "Math.asinh", Atanhb: "Math.atanh", LogBinary: "Math.log2", CubeRoot: "Math.cbrt", Atan2: "Math.atan2", CopySgn: "F.copySgn", LinearInterp: "F.lerpOf",
+  Min: "Math.min", Max: "Math.max", Round: "F.roundHalfEven", DivideByInt: "F.Fun.divideByInt" };
+const simpleTypes = new Set(["Double", "Single", "Int32", "UInt32", "Boolean"]);
 let generated = 0;
 for (const cls of classes) {
   const n = Number(cls[1]), own = comps.slice(0, n), scalar = scalarOf(cls);
@@ -42,11 +51,15 @@ for (const cls of classes) {
   const has = (name, isStatic) => new RegExp(`^  ${isStatic ? "static (readonly )?" : "(get )?"}${name}\\b`, "m").test(source);
   const members = JSON.parse(fs.readFileSync(path.join(fixtures, cls + ".json"), "utf8")).members;
   const body = [], used = new Set(), done = new Set();
-  const uses = (text) => { for (const k of known) if (k !== cls && new RegExp(`\\b${k}\\b`).test(text)) used.add(k); return text; };
+  // A matrix is imported under a name of its own: the class may already import its type.
+  const uses = (text) => { for (const k of known) if (k !== cls && new RegExp(`\\b${k}\\b`).test(text)) used.add(k);
+    for (const k of matrices) if (new RegExp(`\\b${k}\\b`).test(text)) { used.add(k); text = text.replace(new RegExp(`\\b${k}\\b`, "g"), `Gen${k}`); }
+    return text; };
   const getter = (name, type, text) => body.push(uses(`  get ${name}(): ${type} { return ${text}; }`));
   const method = (name, params, type, text) => body.push(uses(`  ${name}(${params}): ${type} { return ${text}; }`));
   const staticValue = (name, type, text) => body.push(uses(`  static get ${name}(): ${type} { return ${text}; }`));
   const staticMethod = (name, params, type, text) => body.push(uses(`  static ${name}(${params}): ${type} { return ${text}; }`));
+  const simple = (m) => m.params.every((p) => simpleTypes.has(p) || /^V[234](d|f|i|ui)$/.test(p) && p[1] === cls[1]);
   const tsType = (t) => (t === "Double" || t === "Single" || t === "Int32" || t === "Int64" ? "number" : t === "Boolean" ? "boolean" : t);
   for (const m of members) {
     const name = camel(m.name), key = (m.static ? "static " : "") + name;
@@ -92,9 +105,59 @@ for (const cls of classes) {
     else if (m.kind === "property" && m.static && /^(XAxis|YAxis|ZAxis|WAxis)$/.test(m.name)) staticValue(name, cls, make(cls, own.map((c) => (c === m.name[0].toLowerCase() ? "1" : "0"))));
     else if (m.kind === "property" && m.static && m.name === "Half" && cls[2] !== "i") staticValue(name, cls, make(cls, own.map(() => "0.5")));
     else if (m.kind === "property" && m.static && /^(NaN|PositiveInfinity|NegativeInfinity)$/.test(m.name)) staticValue(name, cls, make(cls, own.map(() => ({ NaN: "NaN", PositiveInfinity: "Infinity", NegativeInfinity: "-Infinity" }[m.name]))));
+    // Aardvark.Base's Fun applied per component, every overload of a name in one member: an argument is a vector
+    // (its component is taken) or a number or flag (used for every component).
+    else if (m.kind === "extension" && m.from === "Fun" && funName[m.name] && (ret === cls || ret === `V${n}i` || ret === "Boolean") && simple(m)) {
+      const f = `(F.${funName[m.name]} as (...p: any[]) => any)`;
+      const each = own.map((c, i) => `${f}(this.${c}, ...a.map((v) => comp(v, ${i})))`);
+      if (ret === "Boolean") method(name, "...a: unknown[]", "boolean", each.join(" && "));
+      else method(name, "...a: unknown[]", ret, make(ret, each.map((e) => wrap(ret, e))));
+    }
+    else if (m.kind === "method" && m.static && staticFun[m.name] && ret === cls && simple(m)) {
+      const f = `(${staticFun[m.name]} as (...p: any[]) => any)`;
+      staticMethod(name, "...a: unknown[]", cls, make(cls, own.map((c, i) => wrap(cls, `${f}(...a.map((v) => comp(v, ${i})))`))));
+    }
+    // Tiny: every (or some) component smaller in magnitude than a tolerance, by default four machine epsilons.
+    else if (/^(AllTiny|AnyTiny|IsTiny)$/.test(m.name) && !m.static && ret === "Boolean" && kindOf(cls) !== "i" && kindOf(cls) !== "ui")
+      method(name, `epsilon: number = ${kindOf(cls) === "f" ? "4 * 1.1920928955078125e-7" : "4 * 2.220446049250313e-16"}`, "boolean", own.map((c) => `Math.abs(this.${c}) < epsilon`).join(m.name === "AnyTiny" ? " || " : " && "));
+    else if (m.name === "Distance1" && m.params.length === 1 && m.params[0] === cls) method(name, `o: ${cls}`, "number", own.map((c) => `Math.abs(this.${c} - o.${c})`).join(" + "));
+    else if (m.name === "DistanceMax" && m.params.length === 1 && m.params[0] === cls) method(name, `o: ${cls}`, "number", `Math.max(${own.map((c) => `Math.abs(this.${c} - o.${c})`).join(", ")})`);
+    else if (m.name === "DistanceMin" && m.params.length === 1 && m.params[0] === cls) method(name, `o: ${cls}`, "number", `Math.min(${own.map((c) => `Math.abs(this.${c} - o.${c})`).join(", ")})`);
+    else if (m.name === "Norm" && m.params.length === 1 && !m.static) method(name, "p: number", "number", `Math.pow(${own.map((c) => `Math.pow(Math.abs(this.${c}), p)`).join(" + ")}, 1 / p)`);
+    else if (m.name === "LexicalCompare" && m.params.length === 1) method(name, `o: ${cls}`, "number", own.map((c) => `this.${c} < o.${c} ? -1 : this.${c} > o.${c} ? 1`).join(" : ") + " : 0");
+    else if (m.name === "MajorDim" && m.kind === "property") getter(name, "number", `((a) => a.indexOf(Math.max(...a)))([${own.map((c) => `Math.abs(this.${c})`).join(", ")}])`);
+    else if (m.name === "MinorDim" && m.kind === "property") getter(name, "number", `((a) => a.indexOf(Math.min(...a)))([${own.map((c) => `Math.abs(this.${c})`).join(", ")}])`);
+    else if (m.name === "Dim" && m.kind === "property" && !m.static) getter(name, "number", String(n));
+    else if (m.name === "Dimension" && m.kind === "property" && m.static) staticValue(name, "number", String(n));
+    else if (/^P_[XYZW]$/.test(m.name) && m.kind === "property") getter(`p_${m.name[2]}`, "number", `this.${m.name[2].toLowerCase()}`);
+    else if (new RegExp(`^Size${n}[dfi]$`).test(m.name) && m.kind === "property" && ret === cls) getter(name, cls, "this");
+    else if (m.name === "GetValue" && m.params.length === 1) method(name, "index: number", "number", "this._data[index]!");
+    else if (m.name === "Set" && m.kind === "mutator" && m.params.length === n) method(name, own.map((c) => `${c}: number`).join(", "), "void", `(${own.map((c) => `this.${c} = ${c}`).join(", ")}, undefined)`);
+    else if (m.name === "Outer" && m.params.length === 1 && m.params[0] === cls && /^M\d\d[df]$/.test(ret)) method(name, `o: ${cls}`, ret, `${ret}.fromArray([${own.flatMap((r) => own.map((c) => `this.${r} * o.${c}`)).join(", ")}])`);
+    // One dimension up with 1 as the new last component, one down dividing by the last.
+    else if (/^ToV[234](d|f|i)Homo$/.test(m.name) && known.has(ret)) method(name, "", ret, make(ret, [...own.map((c) => wrap(ret, `this.${c}`)), "1"]));
+    else if (/^ToV[234](d|f|i)Inhomo$/.test(m.name) && known.has(ret)) method(name, "", ret, make(ret, own.slice(0, n - 1).map((c) => (kindOf(ret) === "i" ? `Math.trunc(this.${c} / this.${own[n - 1]})` : wrap(ret, `this.${c} / this.${own[n - 1]}`)))));
+    else if (/^FromV[234](d|f|i|ui)$/.test(m.name) && m.static && m.params.length === 1 && known.has(m.params[0])) staticMethod(name, `v: ${m.params[0]}`, cls, `new ${cls}(v)`);
+    else if (m.kind === "property" && m.static && /^(MaxValue|MinValue)$/.test(m.name)) {
+      const limits = { d: ["-Number.MAX_VALUE", "Number.MAX_VALUE"], f: ["-3.4028234663852886e38", "3.4028234663852886e38"], i: ["-2147483648", "2147483647"], ui: ["0", "4294967295"] }[kindOf(cls)];
+      staticValue(name, cls, make(cls, own.map(() => limits[m.name === "MaxValue" ? 1 : 0])));
+    }
     else ok = false;
     if (ok) { done.add(key); generated++; }
   }
+  // The operators, complete: vector with vector, vector with number, number with vector, and the negative.
+  const pair = (op, e) => make(cls, own.map((c, i) => wrap(cls, e(c, i))));
+  for (const [op, both] of [["+", "a.add(b)"], ["-", "a.sub(b)"], ["*", "a.mul(b)"], ["/", "a.div(b)"], ["%", "a.mod(b)"]]) {
+    const whole = (e) => (kindOf(cls) === "i" || kindOf(cls) === "ui") && op === "/" ? `Math.trunc(${e})` : e;
+    body.push(`  static "${op}"(a: ${cls}, b: ${cls}): ${cls};`, `  static "${op}"(a: ${cls}, b: number): ${cls};`, `  static "${op}"(a: number, b: ${cls}): ${cls};`);
+    if (op === "-") body.push(`  static "-"(a: ${cls}): ${cls};`);
+    body.push(`  static "${op}"(a: any, b?: any): ${cls} {`);
+    if (op === "-") body.push(`    if (b === undefined) return a.neg();`);
+    body.push(`    if (typeof a === "number") return ${pair(op, (c) => whole(`a ${op} b.${c}`))};`);
+    if (op === "+" || op === "-") body.push(`    if (typeof b === "number") return ${pair(op, (c) => `a.${c} ${op} b`)};`);
+    body.push(`    return ${both};`, `  }`);
+  }
+  uses("F.");
   // The members go before the class's closing brace, the imports they need after the file's own imports; a class a
   // member returns is only used when the member is called, so the classes may import one another.
   const file = path.join(root, "src", "vector", cls.toLowerCase() + ".ts");
@@ -105,11 +168,13 @@ for (const cls of classes) {
   // The class ends at the first closing brace in column 0 after its start; helpers may follow it in the file.
   const end = text.indexOf("\n}", text.indexOf(`export class ${cls} `));
   text = text.slice(0, end) + `\n${open}\n${body.join("\n")}\n${close}` + text.slice(end);
+  const helpers = `import * as F from "../fun.js";\nimport { comp, vectorArgs, type VectorArg } from "./args.js";\n`;
+  text = text.replace(/^import \{ vectorArgs, type VectorArg \} from "\.\/args\.js";\n/m, "");
   const needed = [...used].filter((k) => !new RegExp(`^import (?!type)[^;]*\\b${k}\\b`, "m").test(text));
-  if (needed.length > 0) {
+  {
     const lastImport = [...text.matchAll(/^import [^;]*;\n/gm)].pop();
     const at = lastImport.index + lastImport[0].length;
-    text = text.slice(0, at) + `${importOpen}\n${needed.map((k) => `import { ${k} } from "./${k.toLowerCase()}.js";`).join("\n")}\n${importClose}\n` + text.slice(at);
+    text = text.slice(0, at) + `${importOpen}\n${helpers}${needed.map((k) => `${k[0] === "M" ? `import { ${k} as Gen${k} } from "../matrix/${k.toLowerCase()}.js";` : `import { ${k} } from "./${k.toLowerCase()}.js";`}`).join("\n")}\n${importClose}\n` + text.slice(at);
   }
   fs.writeFileSync(file, text);
 }

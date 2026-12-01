@@ -135,15 +135,10 @@
   "static op_Division(M34d,Double)",
   "static op_Division(M34d,M34d)",
   "static op_Equality(Double,M34d)",
-  "static op_Equality(M34d,Double)",
-  "static op_Equality(M34d,M34d)",
   "static op_Inequality(Double,M34d)",
-  "static op_Inequality(M34d,Double)",
-  "static op_Inequality(M34d,M34d)",
   "static op_Modulus(Double,M34d)",
   "static op_Modulus(M34d,Double)",
-  "static op_Modulus(M34d,M34d)",
-  "static op_UnaryNegation(M34d)"
+  "static op_Modulus(M34d,M34d)"
  ],
  "different": [
   "static .ctor(Double)",

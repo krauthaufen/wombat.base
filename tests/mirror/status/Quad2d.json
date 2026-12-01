@@ -53,9 +53,7 @@
   "Scaled(V2d,V2d)",
   "ScaledAboutCentroid(Double)",
   "ScaledAboutCentroid(V2d)",
-  "WindingOrder()",
-  "static op_Equality(Quad2d,Quad2d)",
-  "static op_Inequality(Quad2d,Quad2d)"
+  "WindingOrder()"
  ],
  "different": [
   "Transformed(M22d)",

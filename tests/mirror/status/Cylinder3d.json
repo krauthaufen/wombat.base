@@ -14,9 +14,7 @@
   "IsValid()",
   "Volume()",
   "static .ctor(Cylinder3f)",
-  "static Invalid()",
-  "static op_Equality(Cylinder3d,Cylinder3d)",
-  "static op_Inequality(Cylinder3d,Cylinder3d)"
+  "static Invalid()"
  ],
  "different": [
   "Axis()",

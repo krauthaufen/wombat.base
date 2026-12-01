@@ -83,8 +83,6 @@
   "static Invalid()",
   "static Unit()",
   "static op_Addition(Box3d,V3d)",
-  "static op_Equality(Box3d,Box3d)",
-  "static op_Inequality(Box3d,Box3d)",
   "static op_Subtraction(Box3d,V3d)"
  ],
  "different": [

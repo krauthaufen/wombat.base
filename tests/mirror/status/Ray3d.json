@@ -36,9 +36,7 @@
   "Normalized()",
   "Reversed()",
   "static FromEndPoints(V3d,V3d)",
-  "static Invalid()",
-  "static op_Equality(Ray3d,Ray3d)",
-  "static op_Inequality(Ray3d,Ray3d)"
+  "static Invalid()"
  ],
  "different": [
   "Intersects(Line3d,Double)",

@@ -16,8 +16,6 @@
   "static Zero()",
   "static op_Division(Double,Scale3d)",
   "static op_Division(Scale3d,Double)",
-  "static op_Equality(Scale3d,Scale3d)",
-  "static op_Inequality(Scale3d,Scale3d)",
   "static op_UnaryNegation(Scale3d)"
  ],
  "different": [

@@ -10,8 +10,6 @@
   "InvTransform(V4f)",
   "static FromM22f(M22f)",
   "static FromM33f(M33f,Single)",
-  "static op_Equality(Rot2f,Rot2f)",
-  "static op_Inequality(Rot2f,Rot2f)",
   "static op_Multiply(Rot2f,Scale2f)",
   "static op_Multiply(Rot2f,Shift2f)"
  ],

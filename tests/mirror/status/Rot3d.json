@@ -19,8 +19,6 @@
   "static RotationEuler(V3d)",
   "static RotationEulerInDegrees(Double,Double,Double)",
   "static RotationEulerInDegrees(V3d)",
-  "static op_Equality(Rot3d,Rot3d)",
-  "static op_Inequality(Rot3d,Rot3d)",
   "static op_UnaryNegation(Rot3d)"
  ],
  "different": [

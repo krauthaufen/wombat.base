@@ -16,9 +16,7 @@
   "static Scale(Double)",
   "static Scale(Double,Double)",
   "static Scale(Scale2d)",
-  "static Scale(V2d)",
-  "static op_Equality(Trafo2d,Trafo2d)",
-  "static op_Inequality(Trafo2d,Trafo2d)"
+  "static Scale(V2d)"
  ],
  "different": [
   "Transform(V3d)",

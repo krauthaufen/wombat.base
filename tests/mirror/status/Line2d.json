@@ -40,9 +40,7 @@
   "ScaledAboutCentroid(Double)",
   "ScaledAboutCentroid(V2d)",
   "static IsCollinear(V2d,V2d,V2d)",
-  "static IsCollinear(V2d,V2d,V2d,Double)",
-  "static op_Equality(Line2d,Line2d)",
-  "static op_Inequality(Line2d,Line2d)"
+  "static IsCollinear(V2d,V2d,V2d,Double)"
  ],
  "different": [
   "Transformed(M22d)",

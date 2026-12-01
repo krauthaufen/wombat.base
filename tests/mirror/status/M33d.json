@@ -161,15 +161,10 @@
   "static op_Division(M33d,Double)",
   "static op_Division(M33d,M33d)",
   "static op_Equality(Double,M33d)",
-  "static op_Equality(M33d,Double)",
-  "static op_Equality(M33d,M33d)",
   "static op_Inequality(Double,M33d)",
-  "static op_Inequality(M33d,Double)",
-  "static op_Inequality(M33d,M33d)",
   "static op_Modulus(Double,M33d)",
   "static op_Modulus(M33d,Double)",
-  "static op_Modulus(M33d,M33d)",
-  "static op_UnaryNegation(M33d)"
+  "static op_Modulus(M33d,M33d)"
  ],
  "different": [
   "Transform(V4d)",

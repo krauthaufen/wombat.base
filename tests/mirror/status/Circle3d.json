@@ -13,9 +13,7 @@
   "RadiusSquared()",
   "static .ctor(Circle3f)",
   "static Invalid()",
-  "static Zero()",
-  "static op_Equality(Circle3d,Circle3d)",
-  "static op_Inequality(Circle3d,Circle3d)"
+  "static Zero()"
  ],
  "different": [
   "Area()",

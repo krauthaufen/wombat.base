@@ -21,8 +21,6 @@
   "static Zero()",
   "static op_Division(Double,Shift3d)",
   "static op_Division(Shift3d,Double)",
-  "static op_Equality(Shift3d,Shift3d)",
-  "static op_Inequality(Shift3d,Shift3d)",
   "static op_UnaryNegation(Shift3d)"
  ],
  "different": [

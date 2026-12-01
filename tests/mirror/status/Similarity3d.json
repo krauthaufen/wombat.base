@@ -16,9 +16,7 @@
   "static RotationEuler(Double,Double,Double)",
   "static RotationEuler(V3d)",
   "static RotationEulerInDegrees(Double,Double,Double)",
-  "static RotationEulerInDegrees(V3d)",
-  "static op_Equality(Similarity3d,Similarity3d)",
-  "static op_Inequality(Similarity3d,Similarity3d)"
+  "static RotationEulerInDegrees(V3d)"
  ],
  "different": [
   "Transform(V4d)",

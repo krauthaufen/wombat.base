@@ -1,7 +1,5 @@
 {
- "missing": [
-  "static Dimension()"
- ],
+ "missing": [],
  "different": [],
  "untested": [
   "AllDifferent(UInt32)",

@@ -11,9 +11,7 @@
   "static FromM23d(M23d,Double)",
   "static FromM33d(M33d,Double)",
   "static FromSimilarity2d(Similarity2d,Double)",
-  "static FromTrafo2d(Trafo2d,Double)",
-  "static op_Equality(Euclidean2d,Euclidean2d)",
-  "static op_Inequality(Euclidean2d,Euclidean2d)"
+  "static FromTrafo2d(Trafo2d,Double)"
  ],
  "different": [
   "Inverse()",
