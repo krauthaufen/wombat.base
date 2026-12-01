@@ -4,6 +4,7 @@
 // `[X*2^e, (X+1)*2^e]` along each axis. A "centered" cell at the
 // same integer origin covers `[X*2^e - 2^(e-1), X*2^e + 2^(e-1)]`.
 
+import { touchesOrOverlaps2 } from "../internal/boxTouch.js";
 import { Box2d } from "../box/box2d.js";
 import { V2d } from "../vector/v2d.js";
 import { combineHash, hashNumber } from "../internal/hash.js";
@@ -40,7 +41,7 @@ export class Cell2d {
 
   /** Smallest enclosing cell of `box`. See `Cell.fromBox` for algorithm. */
   static fromBox(box: Box2d, isCentered: boolean = false): Cell2d {
-    if (box.isEmpty()) return isCentered ? Cell2d.centeredUnit : Cell2d.unit;
+    if (box.isInvalid()) return isCentered ? Cell2d.centeredUnit : Cell2d.unit;
     const ext = box.extents();
     let size = Math.max(ext.x, ext.y);
     if (size === 0 || !isFinite(size)) size = 1;
@@ -155,7 +156,7 @@ export class Cell2d {
   }
 
   intersects(box: Box2d): boolean {
-    return this.boundingBox().intersects(box);
+    return touchesOrOverlaps2(this.boundingBox(), box);
   }
 
   equals(other: unknown): boolean {

@@ -5,9 +5,7 @@
   "Intersects(Ray2f)",
   "Transformed(Trafo2f)"
  ],
- "different": [
-  "Intersects(Box2f)"
- ],
+ "different": [],
  "untested": [
   "Corners()",
   "Intersects(Line2f)",

@@ -5,6 +5,7 @@
 // front-to-back ray traversal. The split metric is the overlap-penalty
 // cost from Aardvark's Bvh.fs (NOT classic SAH).
 
+import { touchesOrOverlaps3 } from "../internal/boxTouch.js";
 import { V3d } from "../vector/v3d.js";
 import { Box3d } from "../box/box3d.js";
 import { Ray3d } from "./ray3d.js";
@@ -275,7 +276,7 @@ interface RemoveResult<K, V> { value: V; node: Node<K, V> | undefined; }
 function tryRemoveFromNode<K, V>(
   limit: number, key: K, bounds: Box3d, node: Node<K, V>,
 ): RemoveResult<K, V> | undefined {
-  if (!node.bounds.intersects(bounds)) return undefined;
+  if (!touchesOrOverlaps3(node.bounds, bounds)) return undefined;
 
   if (node.kind === "leaf") {
     const e = node.entries.get(key);
@@ -336,10 +337,10 @@ function getIntersectingNode<K, V>(
   query: Box3d, node: Node<K, V>, out: Array<BvhItem<K, V>>,
   filter?: (key: K, box: Box3d, value: V) => boolean,
 ): void {
-  if (!node.bounds.intersects(query)) return;
+  if (!touchesOrOverlaps3(node.bounds, query)) return;
   if (node.kind === "leaf") {
     for (const [k, e] of node.entries) {
-      if (!e.box.intersects(query)) continue;
+      if (!touchesOrOverlaps3(e.box, query)) continue;
       if (filter && !filter(k, e.box, e.value)) continue;
       out.push({ key: k, box: e.box, value: e.value });
     }

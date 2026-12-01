@@ -9,6 +9,7 @@
 // `(X, Y, Z, e)` are stored as `bigint`. Cells are allocated rarely
 // (one per octree node, not per point), so the `BigInt` cost is fine.
 
+import { touchesOrOverlaps3 } from "../internal/boxTouch.js";
 import { Box3d } from "../box/box3d.js";
 import { V3d } from "../vector/v3d.js";
 import { combineHash, hashNumber } from "../internal/hash.js";
@@ -70,7 +71,7 @@ export class Cell {
    *   unit cell containing that point.
    */
   static fromBox(box: Box3d, isCentered: boolean = false): Cell {
-    if (box.isEmpty()) return isCentered ? Cell.centeredUnit : Cell.unit;
+    if (box.isInvalid()) return isCentered ? Cell.centeredUnit : Cell.unit;
     const ext = box.extents();
     let size = Math.max(ext.x, ext.y, ext.z);
     if (size === 0 || !isFinite(size)) {
@@ -224,7 +225,7 @@ export class Cell {
 
   /** True if this cell's bounding box intersects `box`. */
   intersects(box: Box3d): boolean {
-    return this.boundingBox().intersects(box);
+    return touchesOrOverlaps3(this.boundingBox(), box);
   }
 
   // ---------- identity ----------

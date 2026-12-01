@@ -85,7 +85,9 @@ export class Range1i {
   get max(): number { return this._data[1]!; }
   set max(v: number) { this._data[1] = v; }
 
-  isEmpty(): boolean { return this._data[0]! > this._data[1]!; }
+  /** As Aardvark.Base: no extent along some axis (min >= max), so a flat box or a point is empty too. Use isInvalid() for min > max. */
+  isEmpty(): boolean { return this._data[0]! >= this._data[1]!; }
+  /** As Aardvark.Base: min <= max along every axis. */
   isValid(): boolean { return this._data[0]! <= this._data[1]!; }
   size(): number { return this._data[1]! - this._data[0]!; }
   /** The middle, as Aardvark.Base's integer division gives it (truncated towards zero). */
@@ -224,10 +226,9 @@ export class Range1i {
   /** Makes this the invalid range; returns this. */
   invalidate(): Range1i { const d = this._data; d[0] = 2147483647; d[1] = -2147483648; return this; }
   contains(v: number | Range1i): boolean { const d = this._data; if (typeof v === "number") return v >= d[0]! && v <= d[1]!; return v._data[0]! >= d[0]! && v._data[1]! <= d[1]!; }
-  /** Whether the ranges share a value (touching counts); with `eps` Aardvark.Base's test, where ranges that only touch within eps do not intersect. */
-  intersects(other: Range1i, eps?: number): boolean {
+  /** As Aardvark.Base: whether the ranges overlap; ranges that only touch (within eps, when given) do not intersect. */
+  intersects(other: Range1i, eps: number = 0): boolean {
     const d = this._data; const b = other._data;
-    if (eps === undefined) return d[0]! <= b[1]! && b[0]! <= d[1]!;
     if (d[0]! - eps >= b[1]! || d[1]! + eps <= b[0]!) return false;
     return true;
   }

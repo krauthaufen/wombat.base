@@ -89,7 +89,7 @@ export class Hull3d {
     const planes = this.planeArray!;
     const w = what as any;
     if (what instanceof Box3d) {
-      if (what.isEmpty()) return false;
+      if (what.isInvalid()) return false;
       const min = what.min, max = what.max;
       for (const p of planes) {
         // The box's corner farthest against the plane's normal.

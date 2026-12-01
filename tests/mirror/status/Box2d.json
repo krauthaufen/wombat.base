@@ -2,9 +2,7 @@
  "missing": [
   "Intersects(Plane2d)"
  ],
- "different": [
-  "Intersects(Box2d)"
- ],
+ "different": [],
  "untested": [
   "Corners()",
   "Intersects(Line2d,Flags,Flags)",

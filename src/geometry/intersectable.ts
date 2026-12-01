@@ -281,7 +281,7 @@ class TransformedIntersectable implements IIntersectable {
     this.trafo = trafo;
     // World AABB = AABB of the 8 transformed corners of the local AABB.
     const b = inner.boundingBox;
-    if (b.isEmpty()) {
+    if (b.isInvalid()) {
       this.boundingBox = Box3d.empty;
     } else {
       const fwd = trafo.forward;
