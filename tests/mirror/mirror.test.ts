@@ -51,6 +51,7 @@ function decode(value: unknown): unknown {
 /** A result of the library in the fixtures' form: a class is its parts (shapes.json), by its own name. */
 function encode(value: any, type: string): unknown {
   if (value === undefined || value === null || typeof value === "number" || typeof value === "boolean") return value;
+  if (typeof value === "bigint") return Number(value);
   if (Array.isArray(value) || (type.endsWith("[]") && typeof value.length === "number")) {
     const items = Array.from(value as ArrayLike<any>);
     // An array inside a value comes without its type: it is an array of what it holds.
@@ -68,7 +69,8 @@ function same(actual: unknown, expected: unknown, single: boolean): boolean {
   if (expected === null) return actual === null || actual === undefined;
   if (expected === null || typeof expected !== "object") {
     if (typeof expected === "boolean") return actual === expected;
-    const e = num(expected), a = actual as number;
+    // A 64-bit whole number (a cell's coordinate) is a bigint in the library.
+    const e = num(expected), a = (typeof actual === "bigint" ? Number(actual) : actual) as number;
     if (typeof a !== "number") return false;
     if (Number.isNaN(e)) return Number.isNaN(a);
     if (!Number.isFinite(e)) return a === e;

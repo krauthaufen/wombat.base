@@ -2,9 +2,6 @@
  "missing": [
   "static .ctor(Ray2f)"
  ],
- "different": [
-  "Intersects(Line2d)",
-  "Intersects(Ray2d)"
- ],
+ "different": [],
  "untested": []
 }

@@ -2,30 +2,7 @@
  "missing": [
   "static .ctor(V3l,Int32)"
  ],
- "different": [
-  "Children()",
-  "GetOctant(Int32)",
-  "Parent()",
-  "X()",
-  "Y()",
-  "Z()",
-  "static .ctor(Box3d)",
-  "static .ctor(Box3f)",
-  "static .ctor(Cell)",
-  "static .ctor(Cell,Cell)",
-  "static .ctor(Cell[])",
-  "static .ctor(Int32)",
-  "static .ctor(Int64,Int64,Int64,Int32)",
-  "static .ctor(V3d)",
-  "static .ctor(V3d[])",
-  "static .ctor(V3f[])",
-  "static GetCommonRoot(Cell,Cell)",
-  "static GetCommonRoot(Cell[])",
-  "static Invalid()",
-  "static Unit()",
-  "static op_LeftShift(Cell,Int32)",
-  "static op_RightShift(Cell,Int32)"
- ],
+ "different": [],
  "untested": [
   "ToByteArray()",
   "static .ctor(IEnumerable`1)",

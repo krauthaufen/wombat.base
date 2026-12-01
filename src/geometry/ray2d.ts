@@ -63,7 +63,16 @@ export class Ray2d {
     return p.sub(this.closestPoint(p)).length();
   }
 
+  /**
+   * Aardvark.Base: against a segment or another ray it is this ray's whole LINE that is tested (both ways from the
+   * origin); two rays meet unless parallel and apart. Other shapes: a hit at t >= 0 ({@link intersection}).
+   */
   intersects(other: RayHittable2d): boolean {
+    if (other instanceof Line2d) return this.intersectsLine(other.p0, other.p1);
+    if (other instanceof Ray2d) {
+      if (!this.direction.isParallelTo(other.direction)) return true;
+      return G.isTiny(-this.direction.y * (other.origin.x - this.origin.x) + this.direction.x * (other.origin.y - this.origin.y));
+    }
     return this.intersection(other) !== undefined;
   }
 
