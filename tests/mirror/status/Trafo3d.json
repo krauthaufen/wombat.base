@@ -3,10 +3,6 @@
   "GetVisualHull()",
   "static .ctor(Trafo3f)"
  ],
- "different": [
-  "static ShearXY(Double,Double)",
-  "static ShearXZ(Double,Double)",
-  "static ShearYZ(Double,Double)"
- ],
+ "different": [],
  "untested": []
 }

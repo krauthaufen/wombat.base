@@ -1,26 +1,14 @@
 {
  "missing": [
-  "Exponent()",
-  "GetCenter()",
-  "GetOctant(Cell)",
-  "GetOctant(Int32)",
-  "IsCenteredAtOrigin()",
-  "IsInvalid()",
-  "IsValid()",
-  "Octant()",
-  "TouchesOrigin()",
-  "static .ctor(V3l,Int32)",
-  "static GetCommonRoot(Cell,Cell)",
-  "static GetCommonRoot(Cell[])",
-  "static Invalid()",
-  "static op_LeftShift(Cell,Int32)",
-  "static op_RightShift(Cell,Int32)"
+  "static .ctor(V3l,Int32)"
  ],
  "different": [
-  "BoundingBox()",
   "Children()",
-  "Intersects(Cell)",
+  "GetOctant(Int32)",
   "Parent()",
+  "X()",
+  "Y()",
+  "Z()",
   "static .ctor(Box3d)",
   "static .ctor(Box3f)",
   "static .ctor(Cell)",
@@ -31,7 +19,12 @@
   "static .ctor(V3d)",
   "static .ctor(V3d[])",
   "static .ctor(V3f[])",
-  "static Unit()"
+  "static GetCommonRoot(Cell,Cell)",
+  "static GetCommonRoot(Cell[])",
+  "static Invalid()",
+  "static Unit()",
+  "static op_LeftShift(Cell,Int32)",
+  "static op_RightShift(Cell,Int32)"
  ],
  "untested": [
   "ToByteArray()",

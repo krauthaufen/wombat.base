@@ -8,9 +8,7 @@
   "Intersects(Sphere3f)",
   "Transformed(Trafo3f)"
  ],
- "different": [
-  "Intersects(Box3f)"
- ],
+ "different": [],
  "untested": [
   "Contains(Quad3f)",
   "Contains(Triangle3f)",

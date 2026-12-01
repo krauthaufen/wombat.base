@@ -10,11 +10,6 @@
   "static Translation(Shift3f)"
  ],
  "different": [
-  "static RotationEuler(Single,Single,Single)",
-  "static RotationEuler(V3f)",
-  "static ShearXY(Single,Single)",
-  "static ShearXZ(Single,Single)",
-  "static ShearYZ(Single,Single)",
   "static op_Addition(Double,M44f)",
   "static op_Addition(M44f,Double)",
   "static op_Division(Double,M44f)",

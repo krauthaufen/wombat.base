@@ -1,8 +1,6 @@
 {
  "missing": [],
- "different": [
-  "Intersects(Box3d)"
- ],
+ "different": [],
  "untested": [
   "Corners()",
   "GetIntersectionSignsWithPlane(Plane3d,Double)",

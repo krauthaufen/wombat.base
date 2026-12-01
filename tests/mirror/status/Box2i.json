@@ -1,8 +1,6 @@
 {
  "missing": [],
- "different": [
-  "Intersects(Box2i)"
- ],
+ "different": [],
  "untested": [
   "Corners()",
   "EnumerateInsidePoints()",

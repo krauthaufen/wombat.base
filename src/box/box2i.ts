@@ -93,10 +93,10 @@ export class Box2i {
   get max(): V2i { return new V2i(this._data[2]!, this._data[3]!); }
   set max(v: V2i) { this._data[2] = v.x; this._data[3] = v.y; }
 
-  isEmpty(): boolean {
-    return this._data[0]! > this._data[2]! || this._data[1]! > this._data[3]!;
-  }
-  isValid(): boolean { return !this.isEmpty(); }
+  /** As Aardvark.Base: no extent along some axis (min >= max), so a flat box or a point is empty too. Use isInvalid() for min > max. */
+  isEmpty(): boolean { return this._data[0]! >= this._data[2]! || this._data[1]! >= this._data[3]!; }
+  /** As Aardvark.Base: min <= max along every axis. */
+  isValid(): boolean { return this._data[0]! <= this._data[2]! && this._data[1]! <= this._data[3]!; }
 
   size(): V2i {
     return new V2i(this._data[2]! - this._data[0]!, this._data[3]! - this._data[1]!);
@@ -323,15 +323,14 @@ export class Box2i {
   /** @internal Aardvark.Base's Box.Intersects: boxes that only touch do not intersect. */
   _overlaps(o: Box2i): boolean { const d = this._data; const b = o._data; if (d[0]! - 0 >= b[2]! || d[2]! + 0 <= b[0]!) return false; if (d[1]! - 0 >= b[3]! || d[3]! + 0 <= b[1]!) return false; return true; }
   /**
-   * Whether the boxes share a point (touching counts). With `eps` (a number or one per axis) Aardvark.Base's test,
-   * where boxes that only touch within eps do not intersect.
+   * As Aardvark.Base: whether the boxes overlap; boxes that only touch (within `eps`, a number or one per axis, when
+   * given) do not intersect.
    */
   intersects(o: Box2i, eps?: number | V2i): boolean {
     const d = this._data;
     if (o instanceof Box2i) {
       const b = o._data;
-      if (eps === undefined) return d[0]! <= b[2]! && b[0]! <= d[2]! && d[1]! <= b[3]! && b[1]! <= d[3]!;
-      const e0 = typeof eps === "number" ? eps : eps.x; const e1 = typeof eps === "number" ? eps : eps.y;
+      const e0 = eps === undefined ? 0 : typeof eps === "number" ? eps : eps.x; const e1 = eps === undefined ? 0 : typeof eps === "number" ? eps : eps.y;
       if (d[0]! - e0 >= b[2]! || d[2]! + e0 <= b[0]!) return false; if (d[1]! - e1 >= b[3]! || d[3]! + e1 <= b[1]!) return false;
       return true;
     }

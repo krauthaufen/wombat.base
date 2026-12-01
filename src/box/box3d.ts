@@ -85,14 +85,10 @@ export class Box3d {
   get max(): V3d { return new V3d(this._data[3]!, this._data[4]!, this._data[5]!); }
   set max(v: V3d) { this._data[3] = v.x; this._data[4] = v.y; this._data[5] = v.z; }
 
-  isEmpty(): boolean {
-    return (
-      this._data[0]! > this._data[3]! ||
-      this._data[1]! > this._data[4]! ||
-      this._data[2]! > this._data[5]!
-    );
-  }
-  isValid(): boolean { return !this.isEmpty(); }
+  /** As Aardvark.Base: no extent along some axis (min >= max), so a flat box or a point is empty too. Use isInvalid() for min > max. */
+  isEmpty(): boolean { return this._data[0]! >= this._data[3]! || this._data[1]! >= this._data[4]! || this._data[2]! >= this._data[5]!; }
+  /** As Aardvark.Base: min <= max along every axis. */
+  isValid(): boolean { return this._data[0]! <= this._data[3]! && this._data[1]! <= this._data[4]! && this._data[2]! <= this._data[5]!; }
 
   size(): V3d {
     return new V3d(
@@ -340,16 +336,15 @@ export class Box3d {
   /** @internal Aardvark.Base's Box.Intersects: boxes that only touch do not intersect. */
   _overlaps(o: Box3d): boolean { const d = this._data; const b = o._data; if (d[0]! - 0 >= b[3]! || d[3]! + 0 <= b[0]!) return false; if (d[1]! - 0 >= b[4]! || d[4]! + 0 <= b[1]!) return false; if (d[2]! - 0 >= b[5]! || d[5]! + 0 <= b[2]!) return false; return true; }
   /**
-   * Whether the boxes share a point (touching counts). With `eps` (a number or one per axis) Aardvark.Base's test,
-   * where boxes that only touch within eps do not intersect. Also against a line, triangle, quad, sphere, cylinder (by its
+   * As Aardvark.Base: whether the boxes overlap; boxes that only touch (within `eps`, a number or one per axis, when
+   * given) do not intersect. Also against a line, triangle, quad, sphere, cylinder (by its
    * bounds) and a plane (with eps).
    */
   intersects(o: Box3d | { readonly p0: V3d; readonly p1: V3d } | { readonly p0: V3d; readonly p1: V3d; readonly p2: V3d } | { readonly p0: V3d; readonly p1: V3d; readonly p2: V3d; readonly p3: V3d } | { readonly center: V3d; readonly radius: number } | { readonly p0: V3d; readonly p1: V3d; readonly radius: number } | { readonly normal: V3d; readonly distance: number }, eps?: number | V3d): boolean {
     const d = this._data;
     if (o instanceof Box3d) {
       const b = o._data;
-      if (eps === undefined) return d[0]! <= b[3]! && b[0]! <= d[3]! && d[1]! <= b[4]! && b[1]! <= d[4]! && d[2]! <= b[5]! && b[2]! <= d[5]!;
-      const e0 = typeof eps === "number" ? eps : eps.x; const e1 = typeof eps === "number" ? eps : eps.y; const e2 = typeof eps === "number" ? eps : eps.z;
+      const e0 = eps === undefined ? 0 : typeof eps === "number" ? eps : eps.x; const e1 = eps === undefined ? 0 : typeof eps === "number" ? eps : eps.y; const e2 = eps === undefined ? 0 : typeof eps === "number" ? eps : eps.z;
       if (d[0]! - e0 >= b[3]! || d[3]! + e0 <= b[0]!) return false; if (d[1]! - e1 >= b[4]! || d[4]! + e1 <= b[1]!) return false; if (d[2]! - e2 >= b[5]! || d[5]! + e2 <= b[2]!) return false;
       return true;
     }

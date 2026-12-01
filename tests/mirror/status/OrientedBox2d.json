@@ -1,15 +1,5 @@
 {
  "missing": [
-  "AxisAlignedBox()",
-  "Box()",
-  "Corners()",
-  "CornersCCW()",
-  "Trafo()",
-  "static .ctor(Box2d)",
-  "static .ctor(Box2d,Euclidean2d)",
-  "static .ctor(Box2d,Rot2d)",
-  "static .ctor(Box2d,Rot2d,V2d)",
-  "static .ctor(Box2d,V2d)",
   "static .ctor(OrientedBox2f)"
  ],
  "different": [],

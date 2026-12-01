@@ -4,21 +4,64 @@ import { V2d } from "../vector/v2d.js";
 import { Trafo2d } from "../trafo/trafo2d.js";
 import { Box2d } from "../box/box2d.js";
 import { combineHash, hashNumber } from "../internal/hash.js";
+import type { Line2d } from "./line2d.js";
+import type { Triangle2d } from "./triangle2d.js";
+import type { Quad2d } from "./quad2d.js";
+import * as G from "./fun2d.js";
 
 export class Circle2d {
   readonly center: V2d;
   readonly radius: number;
 
-  constructor(center: V2d, radius: number) {
+  /** (center, radius), (center, a point on the circle), the circle through three points, or a copy. */
+  constructor(center: V2d, radius: number);
+  constructor(center: V2d, pointOnCircle: V2d);
+  constructor(a: V2d, b: V2d, c: V2d);
+  constructor(circle: Circle2d);
+  constructor(a: V2d | Circle2d, b?: number | V2d, c?: V2d) {
+    if (a instanceof Circle2d) { this.center = a.center; this.radius = a.radius; return; }
+    if (typeof b === "number") { this.center = a; this.radius = b; return; }
+    if (c === undefined) { this.center = a; this.radius = b!.sub(a).length(); return; }
+    // The center is where the perpendicular bisectors of a-b and b-c cross.
+    const n0 = b!.sub(a).normalize(), n1 = c.sub(b!).normalize();
+    const center = G.planeIntersectsPlane(n0, n0.x * (a.x + b!.x) * 0.5 + n0.y * (a.y + b!.y) * 0.5, n1, n1.x * (b!.x + c.x) * 0.5 + n1.y * (b!.y + c.y) * 0.5);
+    if (center === undefined) throw new Error("Cannot construct circle because given points are collinear.");
     this.center = center;
-    this.radius = radius;
+    this.radius = a.sub(center).length();
+  }
+
+  static get zero(): Circle2d { return new Circle2d(new V2d(0, 0), 0); }
+  static get invalid(): Circle2d { return new Circle2d(new V2d(NaN, NaN), -1); }
+  static get unit(): Circle2d { return new Circle2d(new V2d(0, 0), 1); }
+
+  get isInvalid(): boolean { return this.radius < 0 || Number.isNaN(this.radius) || Number.isNaN(this.center.x) || Number.isNaN(this.center.y); }
+  get isValid(): boolean { return this.radius >= 0 && !(Number.isNaN(this.center.x) || Number.isNaN(this.center.y)); }
+  get radiusSquared(): number { return this.radius * this.radius; }
+  /** The largest axis-aligned square inside a circle of this radius about the origin (as Aardvark.Base: not moved to the center). */
+  get inscribedSquare(): Box2d { const a = Math.sqrt(this.radius * this.radius * 0.5); return Box2d.fromMinMax(new V2d(-a, -a), new V2d(a, a)); }
+  get boundingBox2d(): Box2d {
+    return Box2d.fromMinMax(new V2d(this.center.x - this.radius, this.center.y - this.radius), new V2d(this.center.x + this.radius, this.center.y + this.radius));
   }
 
   area(): number { return Math.PI * this.radius * this.radius; }
   circumference(): number { return 2 * Math.PI * this.radius; }
 
-  contains(p: V2d): boolean {
-    return p.sub(this.center).lengthSquared() <= this.radius * this.radius;
+  /** A point inside or on the circle; a segment, triangle or quad with all its points so; a circle wholly inside. */
+  contains(p: V2d | Line2d | Triangle2d | Quad2d | Circle2d): boolean {
+    if (p instanceof V2d) return p.sub(this.center).lengthSquared() <= this.radius * this.radius;
+    if (p instanceof Circle2d) return p.center.sub(this.center).length() + p.radius <= this.radius;
+    const g = p as Quad2d;
+    return this.contains(g.p0) && this.contains(g.p1) && (g.p2 === undefined || this.contains(g.p2)) && (g.p3 === undefined || this.contains(g.p3));
+  }
+
+  /** The point of the circle closest to a point (NaN for the center itself). */
+  getClosestPointOn(query: V2d): V2d {
+    const d = query.sub(this.center), l = d.length();
+    return new V2d(this.center.x + this.radius * (d.x / l), this.center.y + this.radius * (d.y / l));
+  }
+
+  approximateEquals(other: Circle2d, tolerance: number = G.TINY): boolean {
+    return this.center.approximateEquals(other.center, tolerance) && Math.abs(this.radius - other.radius) <= tolerance;
   }
 
   closestPoint(p: V2d): V2d {

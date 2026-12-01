@@ -4,6 +4,8 @@
 // (see v3f.ts for the long-form rationale).
 
 import { combineHash, hashNumber } from "../internal/hash.js";
+import * as G from "../geometry/fun2d.js";
+import type { Box2f } from "../box/box2f.js";
 import { V2b } from "./v2b.js";
 import type { Sw2x2 } from "./swizzle.js";
 import type { M22f } from "../matrix/m22f.js";
@@ -329,6 +331,75 @@ export class V2f {
     this._data[1]! /= o._data[1]!;
   }
   }
+  // ---------- 2D geometry (Aardvark.Base's Vec, Parallelism, Orthogonality, Conversion, GeometryFun) ----------
+
+  /** The vector at an angle from the x-axis (counter-clockwise), of the given length (1 when left out). */
+  static fromPolar(angleInRadians: number, radius: number = 1): V2f { return new V2f(Math.cos(angleInRadians) * radius, Math.sin(angleInRadians) * radius); }
+
+  /** Turned a quarter counter-clockwise: (-y, x). */
+  get rot90(): V2f { return new V2f(-this._data[1]!, this._data[0]!); }
+  get rot180(): V2f { return new V2f(-this._data[0]!, -this._data[1]!); }
+  /** Turned a quarter clockwise: (y, -x). */
+  get rot270(): V2f { return new V2f(this._data[1]!, -this._data[0]!); }
+  /** A vector normal to this one: (-y, x). */
+  get orthogonal(): V2f { return new V2f(-this._data[1]!, this._data[0]!); }
+  /** The vector scaled so that it lies on the square from -1 to 1. */
+  get cubeMapped(): V2f {
+    const X = this._data[0]!, Y = this._data[1]!, x = Math.abs(X), y = Math.abs(Y);
+    return x > y ? new V2f(Math.sign(X), Y / x) : new V2f(X / y, Math.sign(Y));
+  }
+  /** The 2D cross product of one vector: the vector normal to it, (-y, x). */
+  cross(): V2f { return new V2f(-this._data[1]!, this._data[0]!); }
+
+  /** The dot product with `dir` turned a quarter counter-clockwise. */
+  dot90(dir: V2f): number { return this._data[1]! * dir._data[0]! - this._data[0]! * dir._data[1]!; }
+  dot180(dir: V2f): number { return -(this._data[0]! * dir._data[0]! + this._data[1]! * dir._data[1]!); }
+  dot270(dir: V2f): number { return this._data[0]! * dir._data[1]! - this._data[1]! * dir._data[0]!; }
+  /** Positive when this direction points to the left of the line from p0 to p1. */
+  dirLeftOfLineValue(p0: V2f, p1: V2f): number { return this.x * (p0.y - p1.y) + this.y * (p1.x - p0.x); }
+  dirRightOfLineValue(p0: V2f, p1: V2f): number { return this.x * (p1.y - p0.y) + this.y * (p0.x - p1.x); }
+  /** Positive when this point lies left of the line from p0 to p1. */
+  posLeftOfLineValue(p0: V2f, p1: V2f): number { return (this.x - p0.x) * (p0.y - p1.y) + (this.y - p0.y) * (p1.x - p0.x); }
+  posRightOfLineValue(p0: V2f, p1: V2f): number { return (this.x - p0.x) * (p1.y - p0.y) + (this.y - p0.y) * (p0.x - p1.x); }
+
+  /** The distance to the segment from p0 to p1. */
+  distanceToLine(p0: V2f, p1: V2f): number { return G.distanceToLine(this as any, p0 as any, p1 as any); }
+  /** The distance to the line through p0 and p1. */
+  distanceToInfiniteLine(p0: V2f, p1: V2f): number { return G.distanceToInfiniteLine(this as any, p0 as any, p1 as any); }
+
+  /** This vector mirrored at the line with the given (normalized) normal. */
+  reflect(normal: V2f): V2f { const k = 2 * this.dot(normal); return new V2f(this.x - k * normal.x, this.y - k * normal.y); }
+  /** This (normalized) direction refracted at a surface with the given normal and ratio of refraction indices; zero on total reflection. */
+  refract(normal: V2f, eta: number): V2f {
+    const t = this.dot(normal), k = 1 - eta * eta * (1 - t * t);
+    if (k < 0) return new V2f(0, 0);
+    const f = eta * t + Math.sqrt(k);
+    return new V2f(eta * this.x - f * normal.x, eta * this.y - f * normal.y);
+  }
+
+  /** The angle to another vector; both have to be normalized. */
+  angleBetweenFast(y: V2f): number { return Math.acos(Math.min(1, Math.max(-1, this.dot(y)))); }
+  /** The angle to another vector; both have to be normalized. Numerically stable. */
+  angleBetween(y: V2f): number { return 2 * Math.atan2(Math.hypot(this.x - y.x, this.y - y.y), Math.hypot(this.x + y.x, this.y + y.y)); }
+  /** The signed angle from this vector to another (counter-clockwise positive). */
+  angleBetweenSigned(y: V2f): number { return Math.atan2(this.x * y.y - this.y * y.x, this.x * y.x + this.y * y.y); }
+
+  isOrthogonalTo(v: V2f): boolean { return Math.abs(this.x * v.x + this.y * v.y) < 4.76837158203125e-7; }
+  /** The cross product is tiny; with epsilon: the normalized vectors are equal or opposite within it. */
+  isParallelTo(v: V2f, epsilon?: number): boolean {
+    if (epsilon === undefined) return Math.abs(this.x * v.y - this.y * v.x) < 4.76837158203125e-7;
+    return G.isParallel(this as any, v as any, epsilon);
+  }
+
+  /** The point of the triangle a, b, c closest to this point: the point itself when it lies inside. */
+  getClosestPointOnTriangle(a: V2f, b: V2f, c: V2f): V2f { const r = G.closestPointOnTriangle(this as any, a as any, b as any, c as any); return new V2f(r.x, r.y); }
+
+  /** The point of a box closest to this point: this point when it lies inside. */
+  getClosestPointOn(box: Box2f): V2f {
+    const a = box.min, b = box.max;
+    return new V2f(this.x < a.x ? a.x : this.x > b.x ? b.x : this.x, this.y < a.y ? a.y : this.y > b.y ? b.y : this.y);
+  }
+
   // <generated by tools/mirror/gen-vectors.mjs: do not edit>
   get xx(): V2f { return new V2f(this.x, this.x); }
   get xy(): V2f { return new V2f(this.x, this.y); }

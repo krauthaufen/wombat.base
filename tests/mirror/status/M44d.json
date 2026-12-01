@@ -8,13 +8,7 @@
   "static .ctor(M34i)",
   "static .ctor(M44i)"
  ],
- "different": [
-  "static RotationEuler(Double,Double,Double)",
-  "static RotationEuler(V3d)",
-  "static ShearXY(Double,Double)",
-  "static ShearXZ(Double,Double)",
-  "static ShearYZ(Double,Double)"
- ],
+ "different": [],
  "untested": [
   "Columns()",
   "Copy(Func`2)",

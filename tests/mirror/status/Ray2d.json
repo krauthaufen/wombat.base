@@ -1,46 +1,10 @@
 {
  "missing": [
-  "AngleBetween(Ray2d)",
-  "AngleBetweenFast(Ray2d)",
-  "AngleBetweenSigned(Ray2d)",
-  "AnyNaN()",
-  "ApproximateEquals(Ray2d)",
-  "ApproximateEquals(Ray2d,Double)",
-  "BoundingBox2d()",
-  "GetClosestPointOn(V2d)",
-  "GetClosestPointOnRay(V2d)",
-  "GetClosestPointTOn(V2d)",
-  "GetDistanceToRay(V2d)",
-  "GetLine2dOnRay(Double,Double)",
-  "GetLine2dOnRay(Range1d)",
-  "GetMinimalDistanceTo(Ray2d)",
-  "GetPointOnRay(Double)",
-  "GetPointSide(V2d)",
-  "GetT(V2d)",
-  "Intersect(Ray2d)",
-  "Intersect(V2d)",
-  "IntersectsLine(V2d,V2d)",
-  "IsInvalid()",
-  "IsOrthogonalTo(Ray2d)",
-  "IsOrthogonalTo(V2d)",
-  "IsParallelTo(Ray2d)",
-  "IsParallelTo(Ray2d,Double)",
-  "IsParallelTo(V2d)",
-  "IsParallelTo(V2d,Double)",
-  "IsValid()",
-  "LexicalCompare(Ray2d)",
-  "Line2d()",
-  "Normalized()",
-  "Plane2d()",
-  "Reversed()",
-  "static .ctor(Ray2f)",
-  "static FromEndPoints(V2d,V2d)",
-  "static Invalid()"
+  "static .ctor(Ray2f)"
  ],
  "different": [
   "Intersects(Line2d)",
-  "Intersects(Ray2d)",
-  "static .ctor(Ray2d)"
+  "Intersects(Ray2d)"
  ],
  "untested": []
 }

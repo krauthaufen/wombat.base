@@ -195,15 +195,15 @@ export class Trafo3d {
 
   // ---------- shear ----------
 
-  /** Shear along the x-axis. */
+  /** As Aardvark.Base: y and z get x times the factors. */
   static shearYZ(factorY: number, factorZ: number): Trafo3d {
     return Trafo3d.fromMatrices(M44d.shearYZ(factorY, factorZ), M44d.shearYZ(-factorY, -factorZ));
   }
-  /** Shear along the y-axis. */
+  /** As Aardvark.Base: x and z get y times the factors. */
   static shearXZ(factorX: number, factorZ: number): Trafo3d {
     return Trafo3d.fromMatrices(M44d.shearXZ(factorX, factorZ), M44d.shearXZ(-factorX, -factorZ));
   }
-  /** Shear along the z-axis. */
+  /** As Aardvark.Base: x and y get z times the factors. */
   static shearXY(factorX: number, factorY: number): Trafo3d {
     return Trafo3d.fromMatrices(M44d.shearXY(factorX, factorY), M44d.shearXY(-factorX, -factorY));
   }
