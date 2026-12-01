@@ -61,6 +61,34 @@ for (const cls of classes) {
   const staticMethod = (name, params, type, text) => body.push(uses(`  static ${name}(${params}): ${type} { return ${text}; }`));
   const simple = (m) => m.params.every((p) => simpleTypes.has(p) || /^V[234](d|f|i|ui)$/.test(p) && p[1] === cls[1]);
   const tsType = (t) => (t === "Double" || t === "Single" || t === "Int32" || t === "Int64" ? "number" : t === "Boolean" ? "boolean" : t);
+  // Swizzles, by Aardvark.Base's rule (checked against its surface: the sets are equal for every vector type):
+  // two to four letters of the vector's components and the constants O (0) and I (1), with a component among them;
+  // for the signed types also the constants N (-1) and P (1) together with O, with an N among them. Without a
+  // component, in the vector's own length, they are static constants.
+  {
+    const signed = kindOf(cls) !== "ui";
+    const words = (letters, length) => length === 0 ? [""] : words(letters, length - 1).flatMap((w) => [...letters].map((l) => w + l));
+    const ownLetters = own.join("").toUpperCase();
+    for (let length = 2; length <= 4; length++) {
+      const result = `V${length}${kindOf(cls)}`;
+      const names = new Set(words(ownLetters + "OI", length).filter((w) => [...w].some((l) => ownLetters.includes(l))));
+      if (signed) for (const w of words(ownLetters + "NOP", length)) if (w.includes("N") && [...w].some((l) => ownLetters.includes(l))) names.add(w);
+      for (const w of names) {
+        const name = w.toLowerCase();
+        if (has(name, false)) continue;
+        getter(name, result, make(result, [...w].map((l) => constant[l] ?? `this.${l.toLowerCase()}`)));
+        done.add(name); generated++;
+      }
+    }
+    const constants = new Set(words("OI", n));
+    if (signed) for (const w of words("NOP", n)) if (w.includes("N")) constants.add(w);
+    for (const w of constants) {
+      const name = w.toLowerCase();
+      if (has(name, true)) continue;
+      staticValue(name, cls, make(cls, [...w].map((l) => constant[l])));
+      done.add("static " + name); generated++;
+    }
+  }
   for (const m of members) {
     const name = camel(m.name), key = (m.static ? "static " : "") + name;
     if (done.has(key) || has(name, m.static) || m.kind === "ctor" || m.kind === "operator") continue;
