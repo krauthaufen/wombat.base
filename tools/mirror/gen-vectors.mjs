@@ -102,7 +102,8 @@ for (const cls of classes) {
   const importOpen = "// <generated imports>", importClose = "// </generated imports>";
   let text = source.replace(new RegExp(`\\n${open.replace(/[.*+?^${}()|[\]\\/]/g, "\\$&")}[\\s\\S]*?${close.replace(/[.*+?^${}()|[\]\\/]/g, "\\$&")}\\n`), "\n")
     .replace(new RegExp(`${importOpen}[\\s\\S]*?${importClose}\\n`), "");
-  const end = text.lastIndexOf("\n}");
+  // The class ends at the first closing brace in column 0 after its start; helpers may follow it in the file.
+  const end = text.indexOf("\n}", text.indexOf(`export class ${cls} `));
   text = text.slice(0, end) + `\n${open}\n${body.join("\n")}\n${close}` + text.slice(end);
   const needed = [...used].filter((k) => !new RegExp(`^import (?!type)[^;]*\\b${k}\\b`, "m").test(text));
   if (needed.length > 0) {
