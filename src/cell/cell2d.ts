@@ -16,6 +16,7 @@
 import { Box2d } from "../box/box2d.js";
 import type { Box2f } from "../box/box2f.js";
 import { V2d } from "../vector/v2d.js";
+import { V2l } from "../vector/v2l.js";
 import type { V2f } from "../vector/v2f.js";
 import { combineHash, hashNumber } from "../internal/hash.js";
 import { touchesOrOverlaps2 } from "../internal/boxTouch.js";
@@ -247,6 +248,8 @@ export class Cell2d {
 
   /** The exponent as a number (`exp` is the same as a bigint). */
   get exponent(): number { return Number(this.exp); }
+  /** The coordinates as a vector of 64-bit whole numbers (Aardvark.Base's Cell2d.XY). */
+  get xy(): V2l { return new V2l(this.x, this.y); }
   /** Aardvark.Base's cell centered at the origin: every coordinate is long.MaxValue. */
   get isCenteredAtOrigin(): boolean { return this.x === MAX && this.y === MAX; }
   get isInvalid(): boolean { return this.x === MIN && this.y === MIN && Number(this.exp) === INT_MIN; }
