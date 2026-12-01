@@ -1,6 +1,8 @@
 {
  "missing": [],
- "different": [],
+ "different": [
+  "Transformed(Affine3d)"
+ ],
  "untested": [
   "Copy(Func`2)",
   "Points()",

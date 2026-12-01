@@ -1,6 +1,8 @@
 {
  "missing": [],
- "different": [],
+ "different": [
+  "Transformed(Affine3d)"
+ ],
  "untested": [
   "Intersects(Polygon3d,Double,Double)",
   "Intersects(Polygon3d,Int32[],Double,Double)"
