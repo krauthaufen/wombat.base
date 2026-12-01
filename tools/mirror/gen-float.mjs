@@ -10,7 +10,7 @@
 //  - what Aardvark.Base's member returns as a float rounded to one (Math.fround): the returned numbers of the
 //    members that tests/mirror/aardvark/<Type>f.json lists with "Single", and of the members Aardvark.Base does
 //    not have; and what is stored in a field that is a number.
-// The output is checked: no name of the double precision may be left that the rules do not allow.
+// The source is checked: a name that looks like one of a precision (V3d, fun2d, ...) and is not known stops the script.
 // Run: node tools/mirror/gen-float.mjs      (after gen-trafos.mjs, whose output in the double classes it reads)
 import fs from "node:fs";
 import path from "node:path";
@@ -91,9 +91,11 @@ const lower = (n) => n[0].toLowerCase() + n.slice(1);
 // In an identifier: a family name at a capital that starts a word, or its camel-case form at the identifier's start.
 const name = new RegExp(`(?:^(${families.map(lower).join("|")})|(?<![A-Z])(${families.join("|")}))([df])(?![a-z0-9])`, "g");
 const other = (letter) => (letter === "d" ? "f" : "d");
-function swapNames(text) {
-  return text.replace(/[A-Za-z_$][A-Za-z0-9_$]*/g, (id) => (KEEP.has(id) ? id : id.replace(name, (_, low, up, l) => (low ?? up) + other(l))));
-}
+const IDENTIFIER = /(?<![A-Za-z0-9_$])[A-Za-z_$][A-Za-z0-9_$]*/g;
+const swapName = (id) => (KEEP.has(id) ? id : id.replace(name, (_, low, up, l) => (low ?? up) + other(l)));
+const swapNames = (text) => text.replace(IDENTIFIER, swapName);
+/** The identifiers that end like a name of one precision (a digit, then d or f) and are not swapped: each has to be a known family or in KEEP. */
+const unknownNames = (text) => [...new Set(text.match(IDENTIFIER) ?? [])].filter((id) => /[A-Za-z]\d[df](?![a-z0-9])/.test(id) && !KEEP.has(id) && swapName(id) === id);
 
 // ---------------------------------------------------------------- what Aardvark.Base returns as a float
 
@@ -173,13 +175,10 @@ function generate(dir, from, to) {
   // Every small number left is one the rules wrote or name as the same in both precisions.
   const allowed = new Set([FLOAT_EPSILON, "4.76837158203125e-7", "1e-5", ...(RULES.same[from] ?? []), ...(RULES.files[from] ?? []).flatMap(([, replacement]) => replacement.match(SMALL) ?? [])]);
   for (const m of text.matchAll(SMALL)) if (!allowed.has(m[0])) fail(rel, `line ${text.slice(0, m.index).split("\n").length}: no rule for the number ${m[0]}`);
+  for (const id of unknownNames(text)) fail(rel, `the name ${id} looks like one of a precision and is neither a known family nor kept`);
   text = swapNames(text);
   // The transformation classes share ./ops.js, whose single-precision form is ./opsf.js.
   text = text.replace(/(["/])ops\.js"/g, '$1opsf.js"');
-  for (const m of text.matchAll(/[A-Za-z_$][A-Za-z0-9_$]*/g)) {
-    if (/\dd(?![a-z0-9])/.test(m[0]) && !KEEP.has(m[0]) && !families.some((f) => m[0].includes(f + "d") || m[0].includes(lower(f) + "d")))
-      fail(rel, `the name ${m[0]} of the double precision is left`);
-  }
   const header = `// Do not edit; generated from ${rel} by tools/mirror/gen-float.mjs.\n`;
   fs.writeFileSync(path.join(root, "src", dir, to + ".ts"), header + text);
 }
