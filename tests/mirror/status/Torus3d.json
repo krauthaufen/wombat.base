@@ -1,7 +1,5 @@
 {
- "missing": [
-  "static GetMinimalDistance(V3d,V3d,V3d,Double,Double)"
- ],
+ "missing": [],
  "different": [],
  "untested": [
   "ApproximateEquals(Torus3d)",

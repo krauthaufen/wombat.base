@@ -103,8 +103,9 @@ export class Hull3d {
       for (const p of planes) if (height(p, w.center) > w.radius) return false;
       return true;
     }
-    if (w.origin !== undefined && w.direction !== undefined) return this.intersectsRay(w, -Infinity, Infinity) !== undefined;
+    // A Line3d also has an origin and a direction: it is told by its end points first.
     if (w.p0 !== undefined && w.p1 !== undefined) return this.intersectsLine(w.p0, w.p1);
+    if (w.origin !== undefined && w.direction !== undefined) return this.intersectsRay(w, -Infinity, Infinity) !== undefined;
     // A plane: some plane of the hull cuts it in a line that meets the hull.
     const plane = what as Plane3d;
     for (const p of planes) {

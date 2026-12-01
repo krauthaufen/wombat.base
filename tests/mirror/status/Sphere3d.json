@@ -1,26 +1,8 @@
 {
  "missing": [
-  "ApproximateEquals(Sphere3d)",
-  "ApproximateEquals(Sphere3d,Double)",
-  "BoundingBox3d()",
-  "GetClosestPointOn(V3d)",
-  "IsInvalid()",
-  "IsValid()",
-  "RadiusSquared()",
-  "SurfaceArea()",
-  "Volume()",
-  "static .ctor(Sphere3f)",
-  "static FromCenterAndRadius(V3d,Double)",
-  "static FromRadius(Double)",
-  "static Invalid()",
-  "static Unit()",
-  "static Zero()"
+  "static .ctor(Sphere3f)"
  ],
- "different": [
-  "Intersects(Triangle3d)",
-  "static .ctor(Sphere3d)",
-  "static .ctor(V3d,V3d)"
- ],
+ "different": [],
  "untested": [
   "static .ctor(IEnumerable`1)",
   "static FromPoints(IEnumerable`1)"

@@ -1,19 +1,7 @@
 {
  "missing": [
-  "ApproximateEquals(Cone3d)",
-  "ApproximateEquals(Cone3d,Double)",
-  "GetAxis()",
-  "GetClosestPoint(V3d)",
-  "GetDistance(V3d)",
-  "GetHeight(V3d)",
-  "IsInvalid()",
-  "IsValid()",
-  "static .ctor(Cone3f)",
-  "static Invalid()"
+  "static .ctor(Cone3f)"
  ],
- "different": [
-  "GetCircle(Double)",
-  "static .ctor(Cone3d)"
- ],
+ "different": [],
  "untested": []
 }
