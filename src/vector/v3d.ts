@@ -504,16 +504,16 @@ export class V3d {
   // The shapes are told apart by their parts (see pointGeometry.ts), so this file imports none of them.
 
   /** The closest point of a Box3d, Line3, Ray3 (as an infinite line), Plane3, Sphere3, Cylinder3 (its shell) or Triangle3 to this point. */
-  getClosestPointOn(shape: object): V3d { return new V3d(...G.closestPointOn(this, shape)); }
+  getClosestPointOn(shape: G.ClosestPointShape<V3d>): V3d { return new V3d(...G.closestPointOn(this, shape)); }
   /** The closest point of the segment p0-p1. */
   getClosestPointOnLine(p0: V3d, p1: V3d): V3d { return new V3d(...G.closestPointOnLine(this, p0, p1).point); }
   /** Where along the segment p0-p1 (0 to 1) its closest point lies. */
   getClosestPointOnLineT(p0: V3d, p1: V3d): number { return G.closestPointOnLine(this, p0, p1).t; }
   getClosestPointOnTriangle(p0: V3d, p1: V3d, p2: V3d): V3d { return new V3d(...G.closestPointOnTriangle(this, p0, p1, p2)); }
   /** The squared distance to a box; 0 inside. */
-  getDistanceSquared(box: object): number { return G.distanceSquaredToBox(this, box as any); }
+  getDistanceSquared(box: G.BoxLike<V3d>): number { return G.distanceSquaredToBox(this, box); }
   /** The distance to a Box3d, Line3, Ray3 (as an infinite line), Plane3 or Triangle3. */
-  getMinimalDistanceTo(shape: object): number { return G.minimalDistanceTo(this, shape); }
+  getMinimalDistanceTo(shape: G.DistanceShape<V3d>): number { return G.minimalDistanceTo(this, shape); }
   /** The distance to the segment p0-p1. */
   distanceToLine(p0: V3d, p1: V3d): number { return G.distanceToLine(this, p0, p1); }
   /** The distance to the line through p0 and p1. */

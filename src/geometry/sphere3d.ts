@@ -6,15 +6,46 @@ import { Trafo3d } from "../trafo/trafo3d.js";
 import { Ray3d } from "./ray3d.js";
 import { Plane3d } from "./plane3d.js";
 import { Circle3d } from "./circle3d.js";
+import { Triangle3d } from "./triangle3d.js";
 import { combineHash, hashNumber } from "../internal/hash.js";
+import { TINY } from "./support3d.js";
 
 export class Sphere3d {
-  readonly center: V3d;
-  readonly radius: number;
+  center: V3d;
+  radius: number;
 
-  constructor(center: V3d, radius: number) {
-    this.center = center;
-    this.radius = radius;
+  /** From the center and the radius, or a point on the surface; from a sequence of these two points; or a copy of a sphere. */
+  constructor(center: V3d, radius: number);
+  constructor(center: V3d, pointOnSurface: V3d);
+  constructor(centerAndPointOnSurface: Iterable<V3d>);
+  constructor(sphere: Sphere3d);
+  constructor(a: V3d | Sphere3d | Iterable<V3d>, b?: number | V3d) {
+    if (b === undefined) {
+      if (a instanceof Sphere3d) { this.center = a.center; this.radius = a.radius; }
+      else { const va = Array.from(a as Iterable<V3d>); this.center = va[0]!; this.radius = va[1]!.sub(va[0]!).length(); }
+    } else {
+      this.center = a as V3d;
+      this.radius = typeof b === "number" ? b : b.sub(this.center).length();
+    }
+  }
+
+  // ── Aardvark.Base's Sphere3d ──
+
+  static fromRadius(radius: number): Sphere3d { return new Sphere3d(new V3d(0, 0, 0), radius); }
+  static fromCenterAndRadius(center: V3d, radius: number): Sphere3d { return new Sphere3d(center, radius); }
+  static get zero(): Sphere3d { return new Sphere3d(new V3d(0, 0, 0), 0); }
+  static get unit(): Sphere3d { return new Sphere3d(new V3d(0, 0, 0), 1); }
+  static get invalid(): Sphere3d { return new Sphere3d(new V3d(NaN, NaN, NaN), -1); }
+  get isValid(): boolean { return this.radius >= 0; }
+  get isInvalid(): boolean { return this.radius < 0; }
+  get radiusSquared(): number { return this.radius * this.radius; }
+  get surfaceArea(): number { return 4 * this.radiusSquared * Math.PI; }
+  get volume(): number { return (4 / 3) * Math.PI * this.radius * this.radius * this.radius; }
+  get boundingBox3d(): Box3d { const c = this.center, r = this.radius; return new Box3d(c.x - r, c.y - r, c.z - r, c.x + r, c.y + r, c.z + r); }
+  /** The point of the surface closest to a point. */
+  getClosestPointOn(query: V3d): V3d { return query.getClosestPointOn(this); }
+  approximateEquals(other: Sphere3d, tolerance: number = TINY): boolean {
+    return this.center.approximateEquals(other.center, tolerance) && Math.abs(this.radius - other.radius) <= tolerance;
   }
 
   /**
@@ -52,7 +83,11 @@ export class Sphere3d {
     return Math.max(0, p.distance(this.center) - this.radius);
   }
 
-  intersects(other: Sphere3d | Box3d | Ray3d | Plane3d): boolean {
+  intersects(other: Sphere3d | Box3d | Ray3d | Plane3d | Triangle3d): boolean {
+    if (other instanceof Triangle3d) {
+      // The triangle's point closest to the center is within the radius.
+      return this.radius * this.radius >= this.center.getClosestPointOnTriangle(other.p0, other.p1, other.p2).sub(this.center).lengthSquared();
+    }
     if (other instanceof Sphere3d) {
       const r = this.radius + other.radius;
       return this.center.distanceSquared(other.center) <= r * r;

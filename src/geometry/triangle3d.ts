@@ -1,20 +1,118 @@
 // Triangle3d — three vertices P0, P1, P2 in 3D.
 
 import { V3d } from "../vector/v3d.js";
-import { Trafo3d } from "../trafo/trafo3d.js";
 import { Box3d } from "../box/box3d.js";
 import { Line3d } from "./line3d.js";
+import { V2d } from "../vector/v2d.js";
+import { Ray3d } from "./ray3d.js";
+import { Plane3d } from "./plane3d.js";
+import { Sphere3d } from "./sphere3d.js";
+import { Triangle2d } from "./triangle2d.js";
 import { combineHash } from "../internal/hash.js";
+import { TINY, MAX, rayTriangleT, transformPos, invTransformPos, boxOfPoints, unit, type Transform3d, type InvertibleTransform3d } from "./support3d.js";
 
 export class Triangle3d {
-  readonly p0: V3d;
-  readonly p1: V3d;
-  readonly p2: V3d;
+  p0: V3d;
+  p1: V3d;
+  p2: V3d;
 
-  constructor(p0: V3d, p1: V3d, p2: V3d) {
-    this.p0 = p0;
-    this.p1 = p1;
-    this.p2 = p2;
+  /** From its three corners, or from the first three of a sequence of points. */
+  constructor(p0: V3d, p1: V3d, p2: V3d);
+  constructor(points: Iterable<V3d>);
+  constructor(a: V3d | Iterable<V3d>, b?: V3d, c?: V3d) {
+    if (b === undefined) { const pa = Array.from(a as Iterable<V3d>); this.p0 = pa[0]!; this.p1 = pa[1]!; this.p2 = pa[2]!; }
+    else { this.p0 = a as V3d; this.p1 = b; this.p2 = c!; }
+  }
+
+  // ── Aardvark.Base's Triangle3d ──
+
+  get isValid(): boolean { return true; }
+  get isInvalid(): boolean { return false; }
+  get pointCount(): number { return 3; }
+  get points(): V3d[] { return [this.p0, this.p1, this.p2]; }
+  getPointArray(): V3d[] { return [this.p0, this.p1, this.p2]; }
+  /** The point at an index. */
+  getPoint(index: number): V3d { if (index < 0 || index > 2) throw new RangeError("point index"); return this.points[index]!; }
+
+  get edge01(): V3d { return this.p1.sub(this.p0); }
+  get edge02(): V3d { return this.p2.sub(this.p0); }
+  get edge12(): V3d { return this.p2.sub(this.p1); }
+  get edge10(): V3d { return this.p0.sub(this.p1); }
+  get edge20(): V3d { return this.p0.sub(this.p2); }
+  get edge21(): V3d { return this.p1.sub(this.p2); }
+  get line01(): Line3d { return new Line3d(this.p0, this.p1); }
+  get line02(): Line3d { return new Line3d(this.p0, this.p2); }
+  get line12(): Line3d { return new Line3d(this.p1, this.p2); }
+  get line10(): Line3d { return new Line3d(this.p1, this.p0); }
+  get line20(): Line3d { return new Line3d(this.p2, this.p0); }
+  get line21(): Line3d { return new Line3d(this.p2, this.p1); }
+  /** The edges around the triangle: P0 to P1, P1 to P2, P2 to P0. */
+  get edges(): V3d[] { return [this.edge01, this.edge12, this.edge20]; }
+  get edgeArray(): V3d[] { return this.edges; }
+  get edgeLines(): Line3d[] { return [this.line01, this.line12, this.line20]; }
+  get edgeLineArray(): Line3d[] { return this.edgeLines; }
+  getEdge(index: number): V3d { if (index < 0 || index > 2) throw new RangeError("edge index"); return this.edges[index]!; }
+  getEdgeLine(index: number): Line3d { if (index < 0 || index > 2) throw new RangeError("edge index"); return this.edgeLines[index]!; }
+
+  get reversed(): Triangle3d { return new Triangle3d(this.p2, this.p1, this.p0); }
+  copy(pointCopyFun: (p: V3d) => V3d): Triangle3d { return new Triangle3d(pointCopyFun(this.p0), pointCopyFun(this.p1), pointCopyFun(this.p2)); }
+  toTriangle2d(pointCopyFun: (p: V3d) => V2d): Triangle2d { return new Triangle2d(pointCopyFun(this.p0), pointCopyFun(this.p1), pointCopyFun(this.p2)); }
+  get boundingBox3d(): Box3d { return boxOfPoints(this.p0, this.p1, this.p2); }
+  computeCentroid(): V3d { return this.p0.add(this.p1).add(this.p2).mul(1 / 3); }
+  /** The triangle has no area: the cross product of two edges is tiny. */
+  get isDegenerated(): boolean { return this.edge01.cross(this.edge02).allTiny(); }
+  /** The plane of the triangle, its normal by the right-hand rule on (p1 - p0, p2 - p0). */
+  get plane(): Plane3d { return new Plane3d(unit(this.edge01.cross(this.edge02)), this.p0); }
+
+  /** The smallest sphere around the triangle; invalid for a triangle without area. */
+  get boundingSphere3d(): Sphere3d {
+    const edge01 = this.edge01, edge02 = this.edge02;
+    const dot0101 = edge01.dot(edge01), dot0102 = edge01.dot(edge02), dot0202 = edge02.dot(edge02);
+    const d = 2 * (dot0101 * dot0202 - dot0102 * dot0102);
+    if (Math.abs(d) <= 1e-9) return Sphere3d.invalid;
+    const s = (dot0101 * dot0202 - dot0202 * dot0102) / d;
+    const t = (dot0202 * dot0101 - dot0101 * dot0102) / d;
+    let p = this.p0, center: V3d;
+    if (s <= 0) center = this.p0.add(this.p2).mul(0.5);
+    else if (t <= 0) center = this.p0.add(this.p1).mul(0.5);
+    else if (s + t >= 1) { center = this.p1.add(this.p2).mul(0.5); p = this.p1; }
+    else center = this.p0.add(edge01.mul(s)).add(edge02.mul(t));
+    return new Sphere3d(center, center.sub(p).length());
+  }
+
+  approximateEquals(other: Triangle3d, tolerance: number = TINY): boolean {
+    return this.p0.approximateEquals(other.p0, tolerance) && this.p1.approximateEquals(other.p1, tolerance) && this.p2.approximateEquals(other.p2, tolerance);
+  }
+
+  /** The corners times a factor (a number or one per axis); with a center first: scaled about that center. */
+  scaled(scale: number | V3d): Triangle3d;
+  scaled(center: V3d, scale: number | V3d): Triangle3d;
+  scaled(a: number | V3d, b?: number | V3d): Triangle3d {
+    if (b === undefined) return this.copy((p) => p.mul(a));
+    const center = a as V3d;
+    return this.copy((p) => center.add(p.sub(center).mul(b)));
+  }
+  scaledAboutCentroid(scale: number | V3d): Triangle3d { return this.scaled(this.computeCentroid(), scale); }
+
+  /** The corners under the inverse of a transformation. */
+  invTransformed(t: InvertibleTransform3d): Triangle3d { return this.copy((p) => invTransformPos(t, p)); }
+
+  /** The point of the triangle closest to a point. */
+  getClosestPointOn(query: V3d): V3d { return query.getClosestPointOnTriangle(this.p0, this.p1, this.p2); }
+  getMinimalDistanceTo(point: V3d): number { return point.getClosestPointOnTriangle(this.p0, this.p1, this.p2).sub(point).length(); }
+
+  /** Whether the segment p0-p1 passes through the triangle (at a parameter in [0, 1)). */
+  intersectsLine(p0: V3d, p1: V3d): boolean { return !Number.isNaN(rayTriangleT(p0, p1.sub(p0), this.p0, this.edge01, this.edge02, 0, 1)); }
+  /** Where the segment p0-p1 passes through the triangle; undefined when it does not. */
+  intersectsLineAt(p0: V3d, p1: V3d): V3d | undefined {
+    const dir = p1.sub(p0);
+    const t = rayTriangleT(p0, dir, this.p0, this.edge01, this.edge02, 0, 1);
+    return Number.isNaN(t) ? undefined : p0.add(dir.mul(t));
+  }
+  /** The ray parameter in [tmin, tmax) at which a ray meets the triangle; undefined when it does not. */
+  intersectsAt(ray: Ray3d, tmin: number = -MAX, tmax: number = MAX): number | undefined {
+    const t = rayTriangleT(ray.origin, ray.direction, this.p0, this.edge01, this.edge02, tmin, tmax);
+    return Number.isNaN(t) ? undefined : t;
   }
 
   /** Twice the signed area divided by 2 — i.e. unsigned area. */
@@ -135,7 +233,14 @@ export class Triangle3d {
    * the closed triangles share at least one point. Coplanar pairs are
    * resolved by reduction to 2D edge/contains tests.
    */
-  intersects(other: Triangle3d): boolean {
+  intersects(other: Triangle3d): boolean;
+  /** Whether a segment passes through the triangle. */
+  intersects(line: Line3d): boolean;
+  /** Whether a ray (its whole line, or its part with a parameter in [tmin, tmax)) meets the triangle. */
+  intersects(ray: Ray3d, tmin?: number, tmax?: number): boolean;
+  intersects(other: Triangle3d | Line3d | Ray3d, tmin: number = -MAX, tmax: number = MAX): boolean {
+    if (other instanceof Line3d) return this.intersectsLine(other.p0, other.p1);
+    if (other instanceof Ray3d) return this.intersectsAt(other, tmin, tmax) !== undefined;
     return triTriIntersect(this, other, false) !== null;
   }
 
@@ -153,13 +258,8 @@ export class Triangle3d {
     return new Line3d(seg.a, seg.b);
   }
 
-  transformed(t: Trafo3d): Triangle3d {
-    return new Triangle3d(
-      t.forward.transformPos(this.p0),
-      t.forward.transformPos(this.p1),
-      t.forward.transformPos(this.p2),
-    );
-  }
+  /** The corners under a transformation (a Trafo3d applies its forward matrix). */
+  transformed(t: Transform3d): Triangle3d { return this.copy((p) => transformPos(t, p)); }
 
   equals(other: unknown): boolean {
     if (this === other) return true;

@@ -11,12 +11,28 @@ const dot = (a: Triple, b: Triple): number => a[0] * b[0] + a[1] * b[1] + a[2] *
 const cross = (a: Triple, b: Triple): Triple => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
 const len = (a: Triple): number => Math.sqrt(dot(a, a));
 const tri = (p: P): Triple => [p.x, p.y, p.z];
+/** Aardvark.Base's Normalized: at length 1; a zero vector stays zero. */
+const unit = (a: Triple): Triple => { const l = len(a); if (l === 0) return [0, 0, 0]; const s = 1 / l; return [a[0] * s, a[1] * s, a[2] * s]; };
 
 export type ShapeKind = "box" | "line" | "triangle" | "cylinder" | "ray" | "plane" | "sphere";
+
+// The shapes by their parts, for a vector type V (V3d: Box3d, Line3d, Triangle3d, Ray3d, Plane3d, Sphere3d, Cylinder3d).
+export type BoxLike<V> = { readonly min: V; readonly max: V };
+export type LineLike<V> = { readonly p0: V; readonly p1: V };
+export type TriangleLike<V> = { readonly p0: V; readonly p1: V; readonly p2: V };
+export type RayLike<V> = { readonly origin: V; readonly direction: V };
+export type PlaneLike<V> = { readonly normal: V; readonly distance: number };
+export type SphereLike<V> = { readonly center: V; readonly radius: number };
+export type CylinderLike<V> = { readonly p0: V; readonly p1: V; readonly radius: number };
+/** What GetClosestPointOn of a point takes. */
+export type ClosestPointShape<V> = BoxLike<V> | LineLike<V> | TriangleLike<V> | RayLike<V> | PlaneLike<V> | SphereLike<V> | CylinderLike<V>;
+/** What GetMinimalDistanceTo of a point takes. */
+export type DistanceShape<V> = BoxLike<V> | LineLike<V> | TriangleLike<V> | RayLike<V> | PlaneLike<V>;
 
 /** Which of Aardvark.Base's shapes a value is, by the parts it has. */
 export function shapeKind(o: any): ShapeKind {
   if (o.min !== undefined && o.max !== undefined) return "box";
+  if (o.p3 !== undefined) throw new Error("not a shape a point can be measured against");
   if (o.p0 !== undefined && o.p1 !== undefined) return o.p2 !== undefined ? "triangle" : o.radius !== undefined ? "cylinder" : "line";
   if (o.origin !== undefined && o.direction !== undefined) return "ray";
   if (o.normal !== undefined && typeof o.distance === "number") return "plane";
@@ -92,15 +108,15 @@ export function closestPointOn(q: P, o: any): Triple {
       return [q.x - h * n.x, q.y - h * n.y, q.z - h * n.z];
     }
     case "sphere": {
-      const c = o.center as P, d = sub(q, c), l = len(d), r = o.radius as number;
-      return [c.x + r * (d[0] / l), c.y + r * (d[1] / l), c.z + r * (d[2] / l)];
+      const c = o.center as P, d = unit(sub(q, c)), r = o.radius as number;
+      return [c.x + r * d[0], c.y + r * d[1], c.z + r * d[2]];
     }
     case "cylinder": {
       // The closest point of the axis, moved out to the shell.
       const p0 = o.p0 as P, p1 = o.p1 as P;
       const p = closestPointOnRay(q, p0, { x: p1.x - p0.x, y: p1.y - p0.y, z: p1.z - p0.z }).point;
-      const d: Triple = [q.x - p[0], q.y - p[1], q.z - p[2]], l = len(d), r = o.radius as number;
-      return [p[0] + r * (d[0] / l), p[1] + r * (d[1] / l), p[2] + r * (d[2] / l)];
+      const d = unit([q.x - p[0], q.y - p[1], q.z - p[2]]), r = o.radius as number;
+      return [p[0] + r * d[0], p[1] + r * d[1], p[2] + r * d[2]];
     }
   }
 }
@@ -154,8 +170,7 @@ export function isParallel(u: P, v: P, tiny: number, round: (x: number) => numbe
 
 /** IsParallelTo with a tolerance: the unit vectors are the same or opposite within it. */
 export function isParallelWithin(u: P, v: P, epsilon: number): boolean {
-  const lu = len(tri(u)), lv = len(tri(v));
-  const a: Triple = [u.x / lu, u.y / lu, u.z / lu], b: Triple = [v.x / lv, v.y / lv, v.z / lv];
+  const a = unit(tri(u)), b = unit(tri(v));
   return len([a[0] - b[0], a[1] - b[1], a[2] - b[2]]) < epsilon || len([a[0] + b[0], a[1] + b[1], a[2] + b[2]]) < epsilon;
 }
 
@@ -168,8 +183,7 @@ export function crossOf(u: P, v: P): Triple { return cross(tri(u), tri(v)); }
 export function axisAlignedNormal(v: P): Triple {
   const x = Math.abs(v.x), y = Math.abs(v.y), z = Math.abs(v.z);
   const axis: Triple = x < y ? (x < z ? [1, 0, 0] : [0, 0, 1]) : (y < z ? [0, 1, 0] : [0, 0, 1]);
-  const c = cross(tri(v), axis), l = len(c);
-  return [c[0] / l, c[1] / l, c[2] / l];
+  return unit(cross(tri(v), axis));
 }
 
 export function cubeMapped(v: P): Triple {

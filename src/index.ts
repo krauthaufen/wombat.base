@@ -121,6 +121,9 @@ export { Polygon2d } from "./geometry/polygon2d.js";
 export { Polygon3d } from "./geometry/polygon3d.js";
 export { Cylinder3d } from "./geometry/cylinder3d.js";
 export { Cone3d } from "./geometry/cone3d.js";
+export { Capsule3d } from "./geometry/capsule3d.js";
+export { Ellipse3d } from "./geometry/ellipse3d.js";
+export { Torus3d } from "./geometry/torus3d.js";
 export {
   type IIntersectable,
   type IIntersectHit,
