@@ -7,8 +7,6 @@
   "DistanceToLine(V4d,V4d)",
   "FloatToBits()",
   "Lerp(V4l,V4l)",
-  "Pown(Int32)",
-  "Pown(V4i)",
   "Reflect(V4d)",
   "Refract(V4d,Double)",
   "ToCeilingV4l()",
@@ -30,7 +28,9 @@
   "static op_Equality(Double,V4d)",
   "static op_Inequality(Double,V4d)"
  ],
- "different": [],
+ "different": [
+  "Pown(V4i)"
+ ],
  "untested": [
   "Copy(Func`2)",
   "Copy(Func`3)",

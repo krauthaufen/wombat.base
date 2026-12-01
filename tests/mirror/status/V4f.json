@@ -7,8 +7,6 @@
   "DistanceToLine(V4f,V4f)",
   "FloatToBits()",
   "Lerp(V4l,V4l)",
-  "Pown(Int32)",
-  "Pown(V4i)",
   "Reflect(V4f)",
   "Refract(V4f,Single)",
   "ToCeilingV4i()",
@@ -31,6 +29,7 @@
   "static op_Inequality(Single,V4f)"
  ],
  "different": [
+  "Pown(V4i)",
   "ToV3dInhomo()"
  ],
  "untested": [

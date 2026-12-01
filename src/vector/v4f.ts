@@ -3298,7 +3298,6 @@ export class V4f {
   get normMin(): number { return Math.min(Math.abs(this.x), Math.abs(this.y), Math.abs(this.z), Math.abs(this.w)); }
   get normalized(): V4f { return ((l) => { if (l === 0) return new V4f(0, 0, 0, 0); const s = Math.fround(1 / l); return new V4f(Math.fround(this.x * s), Math.fround(this.y * s), Math.fround(this.z * s), Math.fround(this.w * s)); })(Math.fround(Math.sqrt(this.x * this.x + this.y * this.y + this.z * this.z + this.w * this.w))); }
   reciprocal(): V4f { return new V4f(Math.fround((1 / this.x)), Math.fround((1 / this.y)), Math.fround((1 / this.z)), Math.fround((1 / this.w))); }
-  get pown(): V4f { return new V4f(1, 0, this.w, -1); }
   get size4f(): V4f { return this; }
   get dim(): number { return 4; }
   static get dimension(): number { return 4; }
@@ -3357,6 +3356,7 @@ export class V4f {
   sqrt(): V4f { return new V4f(Math.fround(Math.sqrt(this.x)), Math.fround(Math.sqrt(this.y)), Math.fround(Math.sqrt(this.z)), Math.fround(Math.sqrt(this.w))); }
   cbrt(): V4f { return new V4f(Math.fround(Math.cbrt(this.x)), Math.fround(Math.cbrt(this.y)), Math.fround(Math.cbrt(this.z)), Math.fround(Math.cbrt(this.w))); }
   square(): V4f { return new V4f(Math.fround((this.x * this.x)), Math.fround((this.y * this.y)), Math.fround((this.z * this.z)), Math.fround((this.w * this.w))); }
+  pown(...a: unknown[]): V4f { return new V4f(Math.fround((F.pown as (...p: any[]) => any)(this.x, ...a.map((v) => comp(v, 0)))), Math.fround((F.pown as (...p: any[]) => any)(this.y, ...a.map((v) => comp(v, 1)))), Math.fround((F.pown as (...p: any[]) => any)(this.z, ...a.map((v) => comp(v, 2)))), Math.fround((F.pown as (...p: any[]) => any)(this.w, ...a.map((v) => comp(v, 3))))); }
   pow(...a: unknown[]): V4f { return new V4f(Math.fround((F.pow as (...p: any[]) => any)(this.x, ...a.map((v) => comp(v, 0)))), Math.fround((F.pow as (...p: any[]) => any)(this.y, ...a.map((v) => comp(v, 1)))), Math.fround((F.pow as (...p: any[]) => any)(this.z, ...a.map((v) => comp(v, 2)))), Math.fround((F.pow as (...p: any[]) => any)(this.w, ...a.map((v) => comp(v, 3))))); }
   power(...a: unknown[]): V4f { return new V4f(Math.fround((F.power as (...p: any[]) => any)(this.x, ...a.map((v) => comp(v, 0)))), Math.fround((F.power as (...p: any[]) => any)(this.y, ...a.map((v) => comp(v, 1)))), Math.fround((F.power as (...p: any[]) => any)(this.z, ...a.map((v) => comp(v, 2)))), Math.fround((F.power as (...p: any[]) => any)(this.w, ...a.map((v) => comp(v, 3))))); }
   exp(): V4f { return new V4f(Math.fround(Math.exp(this.x)), Math.fround(Math.exp(this.y)), Math.fround(Math.exp(this.z)), Math.fround(Math.exp(this.w))); }

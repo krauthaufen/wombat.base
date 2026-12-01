@@ -29,8 +29,6 @@
   "Power(V4d)",
   "Power(V4f)",
   "PowerOfTwo()",
-  "Pown(Int32)",
-  "Pown(V4i)",
   "PrevPowerOfTwo()",
   "Sqrt()",
   "ToV2l()",
@@ -62,7 +60,8 @@
   "static op_RightShift(V4i,Int32)"
  ],
  "different": [
-  "Log2Int()"
+  "Log2Int()",
+  "Pown(V4i)"
  ],
  "untested": [
   "Copy(Func`2)",

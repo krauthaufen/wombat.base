@@ -3270,7 +3270,6 @@ export class V4d {
   get normMin(): number { return Math.min(Math.abs(this.x), Math.abs(this.y), Math.abs(this.z), Math.abs(this.w)); }
   get normalized(): V4d { return ((l) => { if (l === 0) return new V4d(0, 0, 0, 0); const s = 1 / l; return new V4d(this.x * s, this.y * s, this.z * s, this.w * s); })(Math.sqrt(this.x * this.x + this.y * this.y + this.z * this.z + this.w * this.w)); }
   reciprocal(): V4d { return new V4d((1 / this.x), (1 / this.y), (1 / this.z), (1 / this.w)); }
-  get pown(): V4d { return new V4d(1, 0, this.w, -1); }
   get size4d(): V4d { return this; }
   get dim(): number { return 4; }
   static get dimension(): number { return 4; }
@@ -3329,6 +3328,7 @@ export class V4d {
   sqrt(): V4d { return new V4d(Math.sqrt(this.x), Math.sqrt(this.y), Math.sqrt(this.z), Math.sqrt(this.w)); }
   cbrt(): V4d { return new V4d(Math.cbrt(this.x), Math.cbrt(this.y), Math.cbrt(this.z), Math.cbrt(this.w)); }
   square(): V4d { return new V4d((this.x * this.x), (this.y * this.y), (this.z * this.z), (this.w * this.w)); }
+  pown(...a: unknown[]): V4d { return new V4d((F.pown as (...p: any[]) => any)(this.x, ...a.map((v) => comp(v, 0))), (F.pown as (...p: any[]) => any)(this.y, ...a.map((v) => comp(v, 1))), (F.pown as (...p: any[]) => any)(this.z, ...a.map((v) => comp(v, 2))), (F.pown as (...p: any[]) => any)(this.w, ...a.map((v) => comp(v, 3)))); }
   pow(...a: unknown[]): V4d { return new V4d((F.pow as (...p: any[]) => any)(this.x, ...a.map((v) => comp(v, 0))), (F.pow as (...p: any[]) => any)(this.y, ...a.map((v) => comp(v, 1))), (F.pow as (...p: any[]) => any)(this.z, ...a.map((v) => comp(v, 2))), (F.pow as (...p: any[]) => any)(this.w, ...a.map((v) => comp(v, 3)))); }
   power(...a: unknown[]): V4d { return new V4d((F.power as (...p: any[]) => any)(this.x, ...a.map((v) => comp(v, 0))), (F.power as (...p: any[]) => any)(this.y, ...a.map((v) => comp(v, 1))), (F.power as (...p: any[]) => any)(this.z, ...a.map((v) => comp(v, 2))), (F.power as (...p: any[]) => any)(this.w, ...a.map((v) => comp(v, 3)))); }
   exp(): V4d { return new V4d(Math.exp(this.x), Math.exp(this.y), Math.exp(this.z), Math.exp(this.w)); }

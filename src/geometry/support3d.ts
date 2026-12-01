@@ -26,7 +26,7 @@ export type Transform3d = Trafo3d | M44d | M33d | Rot3d | Scale3d | Shift3d | Eu
 export type InvertibleTransform3d = Rot3d | Scale3d | Shift3d | Euclidean3d | Similarity3d;
 
 const isTrafo = (t: any): boolean => t.forward !== undefined && t.backward !== undefined;
-const isMatrix = (t: any): boolean => typeof t.transposedTransform === "function";
+const isMatrix = (t: any): boolean => t._data !== undefined && typeof t.transposedTransform === "function";
 
 /** A point under a transformation (M33d: the matrix times the point). */
 export function transformPos(t: Transform3d, p: V3d): V3d {
