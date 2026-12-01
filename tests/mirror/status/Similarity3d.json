@@ -1,42 +1,7 @@
 {
  "missing": [
-  "ApproximateEquals(Similarity3d)",
-  "ApproximateEquals(Similarity3d,Double)",
-  "ApproximateEquals(Similarity3d,Double,Double,Double)",
-  "InvTransformDir(V3d)",
-  "InvTransformPos(V3d)",
-  "Normalized()",
-  "static .ctor(Similarity3f)",
-  "static FromAffine3d(Affine3d,Double)",
-  "static FromM33dAndV3d(M33d,V3d,Double)",
-  "static FromM34d(M34d,Double)",
-  "static FromM44d(M44d,Double)",
-  "static FromScale3d(Scale3d,Double)",
-  "static FromTrafo3d(Trafo3d,Double)",
-  "static RotationEuler(Double,Double,Double)",
-  "static RotationEuler(V3d)",
-  "static RotationEulerInDegrees(Double,Double,Double)",
-  "static RotationEulerInDegrees(V3d)"
+  "static .ctor(Similarity3f)"
  ],
- "different": [
-  "Transform(V4d)",
-  "static .ctor(Double)",
-  "static .ctor(Double,Euclidean3d)",
-  "static .ctor(Double,Rot3d,Double,Double,Double)",
-  "static .ctor(Double,Rot3d,V3d)",
-  "static .ctor(Rot3d,Double,Double,Double)",
-  "static .ctor(Rot3d,V3d)",
-  "static .ctor(Similarity3d)",
-  "static RotateInto(V3d,V3d)",
-  "static Rotation(V3d,Double)",
-  "static RotationInDegrees(V3d,Double)",
-  "static op_Multiply(M33d,Similarity3d)",
-  "static op_Multiply(M34d,Similarity3d)",
-  "static op_Multiply(M44d,Similarity3d)",
-  "static op_Multiply(Scale3d,Similarity3d)",
-  "static op_Multiply(Similarity3d,M33d)",
-  "static op_Multiply(Similarity3d,M34d)",
-  "static op_Multiply(Similarity3d,Scale3d)"
- ],
+ "different": [],
  "untested": []
 }

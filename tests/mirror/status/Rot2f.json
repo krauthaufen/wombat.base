@@ -1,37 +1,9 @@
 {
  "missing": [
-  "Angle()",
-  "ApproximateEquals(Rot2f)",
-  "ApproximateEquals(Rot2f,Single)",
-  "Difference(Rot2f)",
-  "Distance(Rot2f)",
-  "InvTransform(V2f)",
-  "InvTransform(V3f)",
-  "InvTransform(V4f)",
-  "static FromM22f(M22f)",
-  "static FromM33f(M33f,Single)",
   "static op_Multiply(Rot2f,Scale2f)",
   "static op_Multiply(Rot2f,Shift2f)"
  ],
- "different": [
-  "Inverse()",
-  "Transform(V3f)",
-  "Transform(V4f)",
-  "static .ctor(Rot2d)",
-  "static .ctor(Rot2f)",
-  "static .ctor(Single)",
-  "static FromDegrees(Single)",
-  "static FromRadians(Single)",
-  "static Identity()",
-  "static op_Multiply(M22f,Rot2f)",
-  "static op_Multiply(M23f,Rot2f)",
-  "static op_Multiply(M33f,Rot2f)",
-  "static op_Multiply(Rot2f,M22f)",
-  "static op_Multiply(Rot2f,M23f)",
-  "static op_Multiply(Rot2f,M33f)",
-  "static op_Multiply(Rot2f,Rot2f)",
-  "static op_Multiply(Rot2f,V2f)"
- ],
+ "different": [],
  "untested": [
   "static FromAffine2f(Affine2f,Single)",
   "static FromEuclidean2f(Euclidean2f,Single)",

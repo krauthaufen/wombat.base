@@ -1,33 +1,7 @@
 {
  "missing": [
-  "ApproximateEquals(Trafo2d,Double)",
-  "GetScale()",
-  "GetScaleVector()",
-  "InvTransform(V3d)",
-  "InvTransformDir(V2d)",
-  "InvTransformNormal(V2d)",
-  "InvTransformPos(V2d)",
-  "InvTransformPosProj(V2d)",
-  "InvTransformPosProjFull(V2d)",
-  "TransformNormal(V2d)",
-  "TransformPosProj(V2d)",
-  "TransformPosProjFull(V2d)",
-  "static .ctor(Trafo2f)",
-  "static Scale(Double)",
-  "static Scale(Double,Double)",
-  "static Scale(Scale2d)",
-  "static Scale(V2d)"
+  "static .ctor(Trafo2f)"
  ],
- "different": [
-  "Transform(V3d)",
-  "static .ctor(Affine2d)",
-  "static .ctor(Euclidean2d)",
-  "static .ctor(M33d,M33d)",
-  "static .ctor(Rot2d)",
-  "static .ctor(Scale2d)",
-  "static .ctor(Shift2d)",
-  "static .ctor(Similarity2d)",
-  "static .ctor(Trafo2d)"
- ],
+ "different": [],
  "untested": []
 }

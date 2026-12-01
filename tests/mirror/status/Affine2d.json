@@ -1,42 +1,7 @@
 {
  "missing": [
-  "ApproximateEquals(Affine2d)",
-  "ApproximateEquals(Affine2d,Double)",
-  "IsInvalid()",
-  "IsValid()",
-  "TransposedTransform(V2d)",
-  "TransposedTransform(V3d)",
-  "TransposedTransformPosProj(V2d)",
-  "static .ctor(Affine2f)",
-  "static FromM23d(M23d,Double)",
-  "static FromM33d(M33d,Double)",
-  "static FromTrafo2d(Trafo2d,Double)",
-  "static Scale(Double)",
-  "static Scale(Double,Double)",
-  "static Scale(Scale2d)",
-  "static Scale(V2d)"
+  "static .ctor(Affine2f)"
  ],
- "different": [
-  "Transform(V3d)",
-  "static .ctor(Affine2d)",
-  "static .ctor(M22d,Double,Double)",
-  "static op_Multiply(Affine2d,Euclidean2d)",
-  "static op_Multiply(Affine2d,M22d)",
-  "static op_Multiply(Affine2d,M23d)",
-  "static op_Multiply(Affine2d,M33d)",
-  "static op_Multiply(Affine2d,Rot2d)",
-  "static op_Multiply(Affine2d,Scale2d)",
-  "static op_Multiply(Affine2d,Shift2d)",
-  "static op_Multiply(Affine2d,Similarity2d)",
-  "static op_Multiply(Affine2d,V3d)",
-  "static op_Multiply(Euclidean2d,Affine2d)",
-  "static op_Multiply(M22d,Affine2d)",
-  "static op_Multiply(M23d,Affine2d)",
-  "static op_Multiply(M33d,Affine2d)",
-  "static op_Multiply(Rot2d,Affine2d)",
-  "static op_Multiply(Scale2d,Affine2d)",
-  "static op_Multiply(Shift2d,Affine2d)",
-  "static op_Multiply(Similarity2d,Affine2d)"
- ],
+ "different": [],
  "untested": []
 }

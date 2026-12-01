@@ -1,35 +1,11 @@
 {
  "missing": [
-  "ApproximateEquals(Affine3d)",
-  "ApproximateEquals(Affine3d,Double)",
-  "IsInvalid()",
-  "IsValid()",
-  "TransposedTransform(V3d)",
-  "TransposedTransform(V4d)",
-  "TransposedTransformPosProj(V3d)",
-  "static .ctor(Affine3f)",
-  "static FromM34d(M34d,Double)",
-  "static FromM44d(M44d,Double)",
-  "static FromTrafo3d(Trafo3d,Double)",
-  "static Scale(Double)",
-  "static Scale(Double,Double,Double)",
-  "static Scale(Scale3d)",
-  "static Scale(V3d)"
+  "static .ctor(Affine3f)"
  ],
  "different": [
-  "Transform(V4d)",
-  "static .ctor(Affine3d)",
-  "static .ctor(M33d,Double,Double,Double)",
-  "static RotateInto(V3d,V3d)",
-  "static Rotation(V3d,Double)",
-  "static RotationInDegrees(V3d,Double)",
   "static ShearXY(Double,Double)",
   "static ShearXZ(Double,Double)",
-  "static ShearYZ(Double,Double)",
-  "static op_Multiply(Affine3d,M33d)",
-  "static op_Multiply(Affine3d,M34d)",
-  "static op_Multiply(M33d,Affine3d)",
-  "static op_Multiply(M34d,Affine3d)"
+  "static ShearYZ(Double,Double)"
  ],
  "untested": []
 }
