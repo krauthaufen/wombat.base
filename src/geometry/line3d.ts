@@ -123,9 +123,10 @@ export class Line3d {
   intersects(other: Line3d, eps?: number): boolean;
   /** Whether the segment passes through the triangle (Aardvark.Base: at a parameter in [0, 1)). */
   intersects(other: Triangle3d): boolean;
-  intersects(other: Line3d | Triangle3d, eps: number = 1e-9): boolean {
+  intersects(other: Line3d | Triangle3d, eps: number = TINY): boolean {
     if (other instanceof Triangle3d) return !Number.isNaN(rayTriangleT(this.p0, this.p1.sub(this.p0), other.p0, other.p1.sub(other.p0), other.p2.sub(other.p0), 0, 1));
-    return this.closestPoints(other).distance <= eps;
+    // Aardvark.Base: the two segments come closer than eps (four machine epsilons unless given).
+    return this.getMinimalDistanceTo(other) < eps;
   }
 
   // ── Aardvark.Base's Line3d ──

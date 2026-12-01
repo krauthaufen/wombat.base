@@ -109,7 +109,12 @@ export class Ray3d {
   intersects(other: RayHittable3d | Line3d | Ray3d, a?: number | ArrayLike<number>, b?: number, c?: number): boolean {
     if (other instanceof Line3d) return this.getMinimalDistanceTo(other) < ((a as number | undefined) ?? TINY);
     if (other instanceof Ray3d) return this.minimalDistanceToRay(other).distance < ((a as number | undefined) ?? TINY);
-    if (a === undefined) return this.intersection(other) !== undefined;
+    if (a === undefined) {
+      // Aardvark.Base: with no interval the whole line counts, both ways from the origin; a plane is hit unless parallel.
+      if (other instanceof Plane3d) return !other.normal.isOrthogonalTo(this.direction);
+      if (other instanceof Triangle3d || other instanceof Quad3d || other instanceof Sphere3d) return this.intersects(other, -Number.MAX_VALUE, Number.MAX_VALUE);
+      return this.intersection(other) !== undefined;
+    }
     if (other instanceof Polygon3d && typeof a !== "number") return this.intersectsPolygon(other.points, a, b!, c!);
     if (other instanceof Sphere3d) {
       const tmin = a as number, tmax = b!;
