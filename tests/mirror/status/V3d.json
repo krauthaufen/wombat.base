@@ -14,12 +14,9 @@
   "static .ctor(V2l,Int64)",
   "static .ctor(V3l)",
   "static .ctor(V4l)",
-  "static FromV3l(V3l)",
-  "static op_Equality(Double,V3d)",
-  "static op_Inequality(Double,V3d)"
+  "static FromV3l(V3l)"
  ],
  "different": [
-  "GetValue(Int64)",
   "Pown(V3i)"
  ],
  "untested": [

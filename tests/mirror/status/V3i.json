@@ -47,19 +47,18 @@
   "static op_BitwiseOr(Int32,V3i)",
   "static op_BitwiseOr(V3i,Int32)",
   "static op_BitwiseOr(V3i,V3i)",
-  "static op_Equality(Int32,V3i)",
   "static op_ExclusiveOr(Int32,V3i)",
   "static op_ExclusiveOr(V3i,Int32)",
   "static op_ExclusiveOr(V3i,V3i)",
-  "static op_Inequality(Int32,V3i)",
   "static op_LeftShift(V3i,Int32)",
   "static op_OnesComplement(V3i)",
   "static op_RightShift(V3i,Int32)"
  ],
  "different": [
-  "GetValue(Int64)",
   "Log2Int()",
-  "Pown(V3i)"
+  "Pown(V3i)",
+  "static op_Equality(Int32,V3i)",
+  "static op_Inequality(Int32,V3i)"
  ],
  "untested": [
   "Copy(Func`2)",

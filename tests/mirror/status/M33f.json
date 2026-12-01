@@ -8,13 +8,9 @@
   "static .ctor(M44i)",
   "static Scale(Scale2f)",
   "static Scale(Scale3f)",
-  "static Translation(Shift2f)",
-  "static op_Equality(Single,M33f)",
-  "static op_Inequality(Single,M33f)"
+  "static Translation(Shift2f)"
  ],
  "different": [
-  "GetValue(Int64,Int64)",
-  "Row(Int32)",
   "static op_Addition(Double,M33f)",
   "static op_Addition(M33f,Double)",
   "static op_Division(Double,M33f)",

@@ -131,6 +131,11 @@ let mutable written = 0
 for typeNameArg in args[2..] do
     let t = ty typeNameArg
     let members = List<string>()
+    let indexLimit =
+        let n = typeNameArg
+        if n.Length >= 3 && n[0] = 'V' && Char.IsDigit n[1] then int n[1] - int '0'
+        elif n.Length >= 4 && n[0] = 'M' && Char.IsDigit n[1] && Char.IsDigit n[2] then min (int n[1] - int '0') (int n[2] - int '0')
+        else 0
     let emit (kind: string) (isStatic: bool) (name: string) (ps: ParameterInfo[]) (ret: Type) (from: string) (invoke: obj -> obj[] -> obj) =
         let mutator = ret = typeof<Void> && not isStatic && kind = "method"
         if skipName name || (ret = typeof<Void> && not mutator) || ps |> Array.exists (fun p -> p.ParameterType.IsByRef || p.IsOut) then () else
@@ -148,23 +153,26 @@ for typeNameArg in args[2..] do
                 // A type that holds an array (a hull, a polygon) is copied by its own copy constructor, so the array is not shared.
                 let self = if isStatic then null else (let o = pick typeNameArg 0 in match t.GetConstructor [| t |] with null -> (if o.GetType().IsValueType then Runtime.CompilerServices.RuntimeHelpers.GetObjectValue o else o) | copy -> copy.Invoke [| o |])
                 let a = ps |> Array.mapi (fun j p -> pick (typeName p.ParameterType) (j + 1))
-                let one = StringBuilder()
-                let ok =
-                    try
-                        one.Append("{\"self\":") |> ignore
-                        let s = write one self
-                        one.Append(",\"args\":[") |> ignore
-                        let aok = a |> Array.mapi (fun j x -> (if j > 0 then one.Append ',' |> ignore); write one x) |> Array.forall id
-                        // Copies go in: a member that changes its receiver must not change the samples.
-                        // A few members never return for some values (a polygon's or a cell's enumerations); they are left without a call.
-                        let result = (let work = Threading.Tasks.Task.Run(fun () -> invoke self a) in if work.Wait 3000 then work.Result else failwith "no answer")
-                        let result = if mutator then self else result
-                        one.Append("],\"result\":") |> ignore
-                        let r = write one result
-                        one.Append('}') |> ignore
-                        s && aok && r
-                    with _ -> false
-                if ok then ((if cases > 0 then sb.Append ',' |> ignore); sb.Append(one) |> ignore; cases <- cases + 1)
+                // An index beyond the type's components reads whatever lies behind the value in Aardvark.Base: no such call.
+                let indexed = (name = "GetValue" || name = "SetValue" || name = "Row" || name = "Column" || name = "get_Item") && indexLimit > 0
+                if indexed && a |> Array.exists (function :? int as i -> i >= indexLimit | :? int64 as i -> i >= int64 indexLimit | _ -> false) then () else
+                    let one = StringBuilder()
+                    let ok =
+                        try
+                            one.Append("{\"self\":") |> ignore
+                            let s = write one self
+                            one.Append(",\"args\":[") |> ignore
+                            let aok = a |> Array.mapi (fun j x -> (if j > 0 then one.Append ',' |> ignore); write one x) |> Array.forall id
+                            // Copies go in: a member that changes its receiver must not change the samples.
+                            // A few members never return for some values (a polygon's or a cell's enumerations); they are left without a call.
+                            let result = (let work = Threading.Tasks.Task.Run(fun () -> invoke self a) in if work.Wait 3000 then work.Result else failwith "no answer")
+                            let result = if mutator then self else result
+                            one.Append("],\"result\":") |> ignore
+                            let r = write one result
+                            one.Append('}') |> ignore
+                            s && aok && r
+                        with _ -> false
+                    if ok then ((if cases > 0 then sb.Append ',' |> ignore); sb.Append(one) |> ignore; cases <- cases + 1)
         sb.Append("]}") |> ignore
         members.Add(sb.ToString())
     let emit kind isStatic name ps ret from invoke = try emit kind isStatic name ps ret from invoke with _ -> ()

@@ -50,11 +50,9 @@
   "static op_BitwiseOr(Int32,V4i)",
   "static op_BitwiseOr(V4i,Int32)",
   "static op_BitwiseOr(V4i,V4i)",
-  "static op_Equality(Int32,V4i)",
   "static op_ExclusiveOr(Int32,V4i)",
   "static op_ExclusiveOr(V4i,Int32)",
   "static op_ExclusiveOr(V4i,V4i)",
-  "static op_Inequality(Int32,V4i)",
   "static op_LeftShift(V4i,Int32)",
   "static op_OnesComplement(V4i)",
   "static op_RightShift(V4i,Int32)"

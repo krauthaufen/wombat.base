@@ -81,7 +81,8 @@ function same(actual: unknown, expected: unknown, single: boolean): boolean {
 }
 
 const operators: Record<string, string> = { op_Addition: "+", op_Subtraction: "-", op_Multiply: "*", op_Division: "/", op_Modulus: "%", op_Equality: "==", op_Inequality: "!=", op_UnaryNegation: "neg",
-  op_LessThan: "<", op_GreaterThan: ">", op_LessThanOrEqual: "<=", op_GreaterThanOrEqual: ">=" };
+  op_LessThan: "<", op_GreaterThan: ">", op_LessThanOrEqual: "<=", op_GreaterThanOrEqual: ">=",
+  op_BitwiseAnd: "&", op_BitwiseOr: "|", op_ExclusiveOr: "^", op_LeftShift: "<<", op_RightShift: ">>", op_OnesComplement: "~" };
 
 /** Calls the member; "missing" when the library has no such type or member. */
 function call(type: string, member: Member, c: Case): { missing: true } | { missing: false; value: unknown } {
@@ -93,7 +94,9 @@ function call(type: string, member: Member, c: Case): { missing: true } | { miss
   if (member.kind === "operator") {
     // Equality is the equals method here (an operator "==" would change what == means for every user of the class).
     if (member.name === "op_Equality" || member.name === "op_Inequality") {
-      const equal = typeof (args[0] as any)?.equals === "function" ? (args[0] as any).equals(args[1]) : undefined;
+      // A number against a value (Aardvark.Base: every component equals it) is asked of the value.
+      const [left, right] = typeof args[0] === "number" ? [args[1], args[0]] : [args[0], args[1]];
+      const equal = typeof (left as any)?.equals === "function" ? (left as any).equals(right) : undefined;
       return equal === undefined ? { missing: true } : { missing: false, value: member.name === "op_Equality" ? equal : !equal };
     }
     const name = operators[member.name] === "neg" ? "-" : operators[member.name];

@@ -7,9 +7,7 @@
   "static .ctor(M34i)",
   "static .ctor(M44i)",
   "static Scale(Scale3f)",
-  "static Translation(Shift3f)",
-  "static op_Equality(Single,M44f)",
-  "static op_Inequality(Single,M44f)"
+  "static Translation(Shift3f)"
  ],
  "different": [
   "static RotationEuler(Single,Single,Single)",

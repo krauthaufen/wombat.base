@@ -24,9 +24,7 @@
   "static .ctor(V3l)",
   "static .ctor(V3l,Int64)",
   "static .ctor(V4l)",
-  "static FromV4l(V4l)",
-  "static op_Equality(Single,V4f)",
-  "static op_Inequality(Single,V4f)"
+  "static FromV4l(V4l)"
  ],
  "different": [
   "Pown(V4i)",

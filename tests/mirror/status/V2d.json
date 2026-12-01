@@ -50,12 +50,9 @@
   "static .ctor(V4l)",
   "static FromPolar(Double)",
   "static FromPolar(Double,Double)",
-  "static FromV2l(V2l)",
-  "static op_Equality(Double,V2d)",
-  "static op_Inequality(Double,V2d)"
+  "static FromV2l(V2l)"
  ],
  "different": [
-  "GetValue(Int64)",
   "Pown(V2i)"
  ],
  "untested": [

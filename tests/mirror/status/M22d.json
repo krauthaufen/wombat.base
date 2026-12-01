@@ -5,15 +5,10 @@
   "static .ctor(M23i)",
   "static .ctor(M33i)",
   "static .ctor(M34i)",
-  "static .ctor(M44i)",
-  "static op_Equality(Double,M22d)",
-  "static op_Inequality(Double,M22d)"
+  "static .ctor(M44i)"
  ],
  "different": [
-  "Column(Int32)",
-  "GetValue(Int64,Int64)",
-  "Minor(Int32,Int32)",
-  "Row(Int32)"
+  "Minor(Int32,Int32)"
  ],
  "untested": [
   "Columns()",

@@ -6,13 +6,9 @@
   "static .ctor(M33i)",
   "static .ctor(M34i)",
   "static .ctor(M44i)",
-  "static Translation(Shift2f)",
-  "static op_Equality(Single,M23f)",
-  "static op_Inequality(Single,M23f)"
+  "static Translation(Shift2f)"
  ],
  "different": [
-  "GetValue(Int64,Int64)",
-  "Row(Int32)",
   "static op_Division(Double,M23f)",
   "static op_Division(M23f,Double)"
  ],
