@@ -1,35 +1,8 @@
 {
  "missing": [
-  "ApproximateEquals(Euclidean3d)",
-  "ApproximateEquals(Euclidean3d,Double)",
-  "ApproximateEquals(Euclidean3d,Double,Double)",
-  "InvTransformDir(V3d)",
-  "InvTransformPos(V3d)",
-  "Normalized()",
-  "static .ctor(Euclidean3f)",
-  "static FromM33dAndV3d(M33d,V3d,Double)",
-  "static FromM34d(M34d,Double)",
-  "static FromSimilarity3d(Similarity3d,Double)",
-  "static op_Equality(Euclidean3d,Euclidean3d)",
-  "static op_Inequality(Euclidean3d,Euclidean3d)"
+  "static .ctor(Euclidean3f)"
  ],
- "different": [
-  "Transform(V4d)",
-  "static .ctor(Double,Double,Double)",
-  "static .ctor(Euclidean3d)",
-  "static .ctor(Rot3d,Double,Double,Double)",
-  "static .ctor(V3d)",
-  "static RotateInto(V3d,V3d)",
-  "static Rotation(V3d,Double)",
-  "static RotationInDegrees(V3d,Double)",
-  "static op_Multiply(Euclidean3d,M33d)",
-  "static op_Multiply(Euclidean3d,M34d)",
-  "static op_Multiply(Euclidean3d,Scale3d)",
-  "static op_Multiply(M33d,Euclidean3d)",
-  "static op_Multiply(M34d,Euclidean3d)",
-  "static op_Multiply(M44d,Euclidean3d)",
-  "static op_Multiply(Scale3d,Euclidean3d)"
- ],
+ "different": [],
  "untested": [
   "static FromAffine3d(Affine3d,Double)",
   "static FromM44d(M44d,Double)",

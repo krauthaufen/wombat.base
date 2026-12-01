@@ -13,6 +13,7 @@ import { Rot2d } from "../rotation/rot2d.js";
 import { Shift2d } from "./shift2d.js";
 import { Scale2d } from "./scale2d.js";
 import { combineHash } from "../internal/hash.js";
+import type { Transformation2 } from "./ops.js";
 
 const DEG_TO_RAD = Math.PI / 180;
 
@@ -32,6 +33,20 @@ function transformDir2(m: M33d, d: V2d): V2d {
   return new V2d(a[0]! * x + a[1]! * y, a[3]! * x + a[4]! * y);
 }
 
+function sameElements(a: ArrayLike<number>, b: ArrayLike<number>): boolean {
+  for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return false;
+  return true;
+}
+function closeElements(a: ArrayLike<number>, b: ArrayLike<number>, epsilon: number): boolean {
+  for (let i = 0; i < a.length; i++) if (!(Math.abs(a[i]! - b[i]!) <= epsilon)) return false;
+  return true;
+}
+function posProjFull(m: ArrayLike<number>, p: V2d): V3d {
+  return new V3d(m[0]! * p.x + m[1]! * p.y + m[2]!, m[3]! * p.x + m[4]! * p.y + m[5]!, m[6]! * p.x + m[7]! * p.y + m[8]!);
+}
+function posProj(m: ArrayLike<number>, p: V2d): V2d { const v = posProjFull(m, p), s = 1 / v.z; return new V2d(v.x * s, v.y * s); }
+function transposedDir(m: ArrayLike<number>, v: V2d): V2d { return new V2d(m[0]! * v.x + m[3]! * v.y, m[1]! * v.x + m[4]! * v.y); }
+
 export class Trafo2d {
   static readonly __aardworxMathBrand: "Trafo2d" = "Trafo2d";
 
@@ -40,12 +55,24 @@ export class Trafo2d {
   /** @internal */
   readonly _backward: M33d;
 
-  constructor() {
-    this._forward = M33d.copy(M33d.identity);
-    this._backward = M33d.copy(M33d.identity);
+  /**
+   * The identity; (forward, backward), trusted to be inverses of each other; another Trafo2d; or one of the other
+   * transformations (Affine2d, Euclidean2d, Similarity2d, Rot2d, Scale2d, Shift2d) with its inverse.
+   */
+  constructor();
+  constructor(forward: M33d, backward: M33d);
+  constructor(trafo: Trafo2d | Transformation2);
+  constructor(a?: M33d | Trafo2d | Transformation2, b?: M33d) {
+    if (a === undefined) { this._forward = M33d.copy(M33d.identity); this._backward = M33d.copy(M33d.identity); }
+    else if (a instanceof M33d) { this._forward = M33d.copy(a); this._backward = M33d.copy(b!); }
+    else if (a instanceof Trafo2d) { this._forward = M33d.copy(a._forward); this._backward = M33d.copy(a._backward); }
+    else if (a instanceof Rot2d) { this._forward = a.toMatrixHomogeneous(); this._backward = a.inverse().toMatrixHomogeneous(); }
+    else { this._forward = a.toMatrix(); this._backward = a.inverse().toMatrix(); }
   }
 
-  static readonly identity: Trafo2d = new Trafo2d();
+  // Made on first use: the trafo classes import one another, so nothing of another class may be needed while a module loads.
+  private static _identity: Trafo2d | undefined;
+  static get identity(): Trafo2d { return Trafo2d._identity ??= new Trafo2d(); }
 
   static fromMatrix(m: M33d): Trafo2d {
     return Trafo2d.fromMatrices(m, m.inverse());
@@ -139,7 +166,10 @@ export class Trafo2d {
   get forward(): M33d { return this._forward; }
   get backward(): M33d { return this._backward; }
 
-  transform(p: V2d): V2d { return transformPos2(this._forward, p); }
+  /** A point (as `transformPos`), or a homogeneous vector times the forward matrix. */
+  transform(p: V2d): V2d;
+  transform(v: V3d): V3d;
+  transform(p: V2d | V3d): V2d | V3d { return p instanceof V3d ? this._forward.transform(p) : transformPos2(this._forward, p); }
   transformPos(p: V2d): V2d { return transformPos2(this._forward, p); }
   transformDir(d: V2d): V2d { return transformDir2(this._forward, d); }
   transformHom(v: V3d): V3d { return this._forward.transform(v); }
@@ -191,4 +221,38 @@ export class Trafo2d {
   // ---------- operator overloads (boperators) ----------
 
   static "*"(a: Trafo2d, b: Trafo2d): Trafo2d { return a.mul(b); }
+  static "=="(a: Trafo2d, b: Trafo2d): boolean { return sameElements(a._forward._data, b._forward._data) && sameElements(a._backward._data, b._backward._data); }
+  static "!="(a: Trafo2d, b: Trafo2d): boolean { return !Trafo2d["=="](a, b); }
+
+  // ---------- further members of Aardvark.Base's Trafo2d ----------
+
+  /** A scale (Aardvark.Base's name of `scaling`): one factor, a factor per axis, a vector of factors, or a Scale2d. */
+  static scale(v: V2d | Scale2d): Trafo2d;
+  static scale(s: number): Trafo2d;
+  static scale(sx: number, sy: number): Trafo2d;
+  static scale(a: V2d | Scale2d | number, b?: number): Trafo2d {
+    return typeof a === "number" ? (b === undefined ? Trafo2d.scaling(a) : Trafo2d.scaling(a, b)) : Trafo2d.scaling(a as V2d);
+  }
+
+  /** Every element of both matrices differs by at most epsilon. */
+  approximateEquals(o: Trafo2d, epsilon: number): boolean { return closeElements(this._forward._data, o._forward._data, epsilon) && closeElements(this._backward._data, o._backward._data, epsilon); }
+
+  /** The average length of the two axes of the forward matrix. */
+  getScale(): number { const s = this.getScaleVector(); return (s.x + s.y) / 2; }
+  /** The lengths of the two axes (columns) of the forward matrix. */
+  getScaleVector(): V2d { const m = this._forward._data; return new V2d(Math.hypot(m[0]!, m[3]!), Math.hypot(m[1]!, m[4]!)); }
+
+  /** A point times the forward matrix, divided by the resulting w. */
+  transformPosProj(p: V2d): V2d { return posProj(this._forward._data, p); }
+  /** A point times the forward matrix, with the resulting w. */
+  transformPosProjFull(p: V2d): V3d { return posProjFull(this._forward._data, p); }
+  /** A normal: times the transposed backward matrix. */
+  transformNormal(n: V2d): V2d { return transposedDir(this._backward._data, n); }
+  /** A homogeneous vector times the backward matrix. */
+  invTransform(v: V3d): V3d { return this._backward.transform(v); }
+  invTransformDir(v: V2d): V2d { return transformDir2(this._backward, v); }
+  invTransformPos(p: V2d): V2d { return transformPos2(this._backward, p); }
+  invTransformPosProj(p: V2d): V2d { return posProj(this._backward._data, p); }
+  invTransformPosProjFull(p: V2d): V3d { return posProjFull(this._backward._data, p); }
+  invTransformNormal(n: V2d): V2d { return transposedDir(this._forward._data, n); }
 }

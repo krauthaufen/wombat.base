@@ -30,8 +30,27 @@ import { Rot3d } from "../rotation/rot3d.js";
 import { Shift3d } from "./shift3d.js";
 import { Scale3d } from "./scale3d.js";
 import { combineHash } from "../internal/hash.js";
+import type { Transformation3 } from "./ops.js";
 
 const DEG_TO_RAD = Math.PI / 180;
+
+function sameElements(a: ArrayLike<number>, b: ArrayLike<number>): boolean {
+  for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) return false;
+  return true;
+}
+function closeElements(a: ArrayLike<number>, b: ArrayLike<number>, epsilon: number): boolean {
+  for (let i = 0; i < a.length; i++) if (!(Math.abs(a[i]! - b[i]!) <= epsilon)) return false;
+  return true;
+}
+function posProjFull(m: ArrayLike<number>, p: V3d): V4d {
+  return new V4d(
+    m[0]! * p.x + m[1]! * p.y + m[2]! * p.z + m[3]!, m[4]! * p.x + m[5]! * p.y + m[6]! * p.z + m[7]!,
+    m[8]! * p.x + m[9]! * p.y + m[10]! * p.z + m[11]!, m[12]! * p.x + m[13]! * p.y + m[14]! * p.z + m[15]!);
+}
+function posProj(m: ArrayLike<number>, p: V3d): V3d { const v = posProjFull(m, p), s = 1 / v.w; return new V3d(v.x * s, v.y * s, v.z * s); }
+function transposedDir(m: ArrayLike<number>, v: V3d): V3d {
+  return new V3d(m[0]! * v.x + m[4]! * v.y + m[8]! * v.z, m[1]! * v.x + m[5]! * v.y + m[9]! * v.z, m[2]! * v.x + m[6]! * v.y + m[10]! * v.z);
+}
 
 export class Trafo3d {
   static readonly __aardworxMathBrand: "Trafo3d" = "Trafo3d";
@@ -41,13 +60,24 @@ export class Trafo3d {
   /** @internal */
   readonly _backward: M44d;
 
-  /** Constructs the identity Trafo3d (both matrices identity). */
-  constructor() {
-    this._forward = M44d.copy(M44d.identity);
-    this._backward = M44d.copy(M44d.identity);
+  /**
+   * The identity; (forward, backward), trusted to be inverses of each other; another Trafo3d; or one of the other
+   * transformations (Affine3d, Euclidean3d, Similarity3d, Rot3d, Scale3d, Shift3d) with its inverse.
+   */
+  constructor();
+  constructor(forward: M44d, backward: M44d);
+  constructor(trafo: Trafo3d | Transformation3);
+  constructor(a?: M44d | Trafo3d | Transformation3, b?: M44d) {
+    if (a === undefined) { this._forward = M44d.copy(M44d.identity); this._backward = M44d.copy(M44d.identity); }
+    else if (a instanceof M44d) { this._forward = M44d.copy(a); this._backward = M44d.copy(b!); }
+    else if (a instanceof Trafo3d) { this._forward = M44d.copy(a._forward); this._backward = M44d.copy(a._backward); }
+    else if (a instanceof Rot3d) { this._forward = a.toMatrixHomogeneous(); this._backward = a.inverse().toMatrixHomogeneous(); }
+    else { this._forward = a.toMatrix(); this._backward = a.inverse().toMatrix(); }
   }
 
-  static readonly identity: Trafo3d = new Trafo3d();
+  // Made on first use: the trafo classes import one another, so nothing of another class may be needed while a module loads.
+  private static _identity: Trafo3d | undefined;
+  static get identity(): Trafo3d { return Trafo3d._identity ??= new Trafo3d(); }
 
   /** Computes the inverse via `m.inverse()`. */
   static fromMatrix(m: M44d): Trafo3d {
@@ -119,7 +149,7 @@ export class Trafo3d {
       const bwd = a.inverse().toMatrixHomogeneous();
       return Trafo3d.fromMatrices(fwd, bwd);
     }
-    return Trafo3d.fromMatrices(M44d.rotation(a, rad!), M44d.rotation(a, -rad!));
+    return Trafo3d.fromMatrices(Rot3d.rotation(a, rad!).toMatrixHomogeneous(), Rot3d.rotation(a, -rad!).toMatrixHomogeneous());
   }
 
   /** Rotation around `axis` by `deg` degrees. Axis must be normalized. */
@@ -145,10 +175,8 @@ export class Trafo3d {
   /** Rotation from a roll/pitch/yaw vector in radians. Order: Z·Y·X. */
   static rotationEuler(rollPitchYaw: V3d): Trafo3d;
   static rotationEuler(a: number | V3d, pitch?: number, yaw?: number): Trafo3d {
-    let r: number, p: number, y: number;
-    if (typeof a === "number") { r = a; p = pitch!; y = yaw!; }
-    else { r = a.x; p = a.y; y = a.z; }
-    return Trafo3d.rotationZ(y).mul(Trafo3d.rotationY(p)).mul(Trafo3d.rotationX(r));
+    // The matrix is Z(yaw) * Y(pitch) * X(roll): roll is applied first (as Rot3d.rotationEuler and Aardvark.Base).
+    return Trafo3d.rotation(typeof a === "number" ? Rot3d.rotationEuler(a, pitch!, yaw!) : Rot3d.rotationEuler(a));
   }
   /** Rotation from roll/pitch/yaw in degrees. Order: Z·Y·X. */
   static rotationEulerInDegrees(roll: number, pitch: number, yaw: number): Trafo3d;
@@ -162,7 +190,7 @@ export class Trafo3d {
 
   /** Rotation that takes the unit vector `from` to `into`. */
   static rotateInto(from: V3d, into: V3d): Trafo3d {
-    return Trafo3d.rotation(Rot3d.fromTwoVectors(from, into));
+    return Trafo3d.rotation(Rot3d.rotateInto(from, into));
   }
 
   // ---------- shear ----------
@@ -219,9 +247,13 @@ export class Trafo3d {
    * Right-handed perspective projection. Maps eye-space depth `[-near, -far]`
    * to NDC z `[0, 1]` (D3D / Vulkan convention). `far` may be `Infinity`.
    */
+  static perspectiveProjectionRH(l: number, r: number, b: number, t: number, n: number, f?: number): Trafo3d;
+  /** From the horizontal field of view in radians, the aspect ratio (width / height), near and far. */
+  static perspectiveProjectionRH(horizontalFovRad: number, aspect: number, n: number, f?: number): Trafo3d;
   static perspectiveProjectionRH(
-    l: number, r: number, b: number, t: number, n: number, f: number = Infinity,
+    l: number, r: number, b: number, t: number = Infinity, n?: number, f: number = Infinity,
   ): Trafo3d {
+    if (n === undefined) { const d = Math.tan(0.5 * l) * b; return Trafo3d.perspectiveProjectionRH(-d, d, -d / r, d / r, b, t); }
     let m22: number, m23: number, m32i: number;
     if (!Number.isFinite(f)) {
       m22 = -1; m23 = -n; m32i = -1 / n;
@@ -257,9 +289,13 @@ export class Trafo3d {
    * "greater"` and depth clear 0. Reversed-Z distributes f32 depth precision
    * near-uniformly in view space, eliminating far-field z-fighting.
    */
+  static perspectiveProjectionReversedRH(l: number, r: number, b: number, t: number, n: number, f?: number): Trafo3d;
+  /** From the horizontal field of view in radians, the aspect ratio (width / height), near and far. */
+  static perspectiveProjectionReversedRH(horizontalFovRad: number, aspect: number, n: number, f?: number): Trafo3d;
   static perspectiveProjectionReversedRH(
-    l: number, r: number, b: number, t: number, n: number, f: number = Infinity,
+    l: number, r: number, b: number, t: number = Infinity, n?: number, f: number = Infinity,
   ): Trafo3d {
+    if (n === undefined) { const d = Math.tan(0.5 * l) * b; return Trafo3d.perspectiveProjectionReversedRH(-d, d, -d / r, d / r, b, t); }
     // want z_ndc(-n) = 1, z_ndc(-f) = 0 with w = -z_e:
     //   finite:   m22 = n/(f-n), m23 = f*n/(f-n)
     //   infinite: m22 = 0,       m23 = n
@@ -295,9 +331,13 @@ export class Trafo3d {
   /**
    * OpenGL-convention perspective projection (NDC z in `[-1, 1]`).
    */
+  static perspectiveProjectionGL(l: number, r: number, b: number, t: number, n: number, f?: number): Trafo3d;
+  /** From the horizontal field of view in radians, the aspect ratio (width / height), near and far. */
+  static perspectiveProjectionGL(horizontalFovRad: number, aspect: number, n: number, f?: number): Trafo3d;
   static perspectiveProjectionGL(
-    l: number, r: number, b: number, t: number, n: number, f: number = Infinity,
+    l: number, r: number, b: number, t: number = Infinity, n?: number, f: number = Infinity,
   ): Trafo3d {
+    if (n === undefined) { const d = Math.tan(0.5 * l) * b; return Trafo3d.perspectiveProjectionGL(-d, d, -d / r, d / r, b, t); }
     let m22: number, m23: number, m32i: number;
     if (!Number.isFinite(f)) {
       m22 = -1; m23 = -2 * n; m32i = -1 / (2 * n);
@@ -387,7 +427,10 @@ export class Trafo3d {
 
   // ---------- transformations ----------
 
-  transform(p: V3d): V3d { return this._forward.transformPos(p); }
+  /** A point (as `transformPos`), or a homogeneous vector times the forward matrix. */
+  transform(p: V3d): V3d;
+  transform(v: V4d): V4d;
+  transform(p: V3d | V4d): V3d | V4d { return p instanceof V4d ? this._forward.transform(p) : this._forward.transformPos(p); }
   transformPos(p: V3d): V3d { return this._forward.transformPos(p); }
   transformDir(d: V3d): V3d { return this._forward.transformDir(d); }
   transformHom(v: V4d): V4d { return this._forward.transform(v); }
@@ -453,4 +496,80 @@ export class Trafo3d {
   // ---------- operator overloads (boperators) ----------
 
   static "*"(a: Trafo3d, b: Trafo3d): Trafo3d { return a.mul(b); }
+  static "=="(a: Trafo3d, b: Trafo3d): boolean { return sameElements(a._forward._data, b._forward._data) && sameElements(a._backward._data, b._backward._data); }
+  static "!="(a: Trafo3d, b: Trafo3d): boolean { return !Trafo3d["=="](a, b); }
+
+  // ---------- further members of Aardvark.Base's Trafo3d ----------
+
+  /** A scale (Aardvark.Base's name of `scaling`): one factor, a factor per axis, a vector of factors, or a Scale3d. */
+  static scale(v: V3d | Scale3d): Trafo3d;
+  static scale(s: number): Trafo3d;
+  static scale(sx: number, sy: number, sz: number): Trafo3d;
+  static scale(a: V3d | Scale3d | number, b?: number, c?: number): Trafo3d {
+    return typeof a === "number" ? (b === undefined ? Trafo3d.scaling(a) : Trafo3d.scaling(a, b, c!)) : Trafo3d.scaling(a as V3d);
+  }
+
+  /** A frame at the origin whose Z axis is the normal; X and Y are some normals of it. */
+  static fromNormalFrame(origin: V3d, normal: V3d): Trafo3d {
+    const ax = Math.abs(normal.x), ay = Math.abs(normal.y), az = Math.abs(normal.z);
+    const min = ax < ay ? (ax < az ? new V3d(1, 0, 0) : new V3d(0, 0, 1)) : (ay < az ? new V3d(0, 1, 0) : new V3d(0, 0, 1));
+    const x = normal.cross(min).normalize(), y = normal.cross(x).normalize(), z = normal.normalize();
+    const forward = M44d.fromArray([x.x, y.x, z.x, origin.x, x.y, y.y, z.y, origin.y, x.z, y.z, z.z, origin.z, 0, 0, 0, 1]);
+    const backward = M44d.fromArray([
+      x.x, x.y, x.z, -x.dot(origin),
+      y.x, y.y, y.z, -y.dot(origin),
+      z.x, z.y, z.z, -z.dot(origin),
+      0, 0, 0, 1]);
+    return Trafo3d.fromMatrices(forward, backward);
+  }
+
+  /** REVERSED-Z OpenGL-convention perspective projection (NDC z in `[1, -1]`); also from field of view, aspect, near, far. */
+  static perspectiveProjectionReversedGL(l: number, r: number, b: number, t: number, n: number, f?: number): Trafo3d;
+  static perspectiveProjectionReversedGL(horizontalFovRad: number, aspect: number, n: number, f?: number): Trafo3d;
+  static perspectiveProjectionReversedGL(l: number, r: number, b: number, t: number = Infinity, n?: number, f: number = Infinity): Trafo3d {
+    if (n === undefined) { const d = Math.tan(0.5 * l) * b; return Trafo3d.perspectiveProjectionReversedGL(-d, d, -d / r, d / r, b, t); }
+    let m22: number, m23: number, m32i: number, m33i: number;
+    if (f === Infinity) { m22 = 1; m23 = 2 * n; m32i = 1 / (2 * n); m33i = m32i; }
+    else { m22 = (f + n) / (f - n); m23 = (2 * f * n) / (f - n); m32i = (f - n) / (2 * f * n); m33i = (f + n) / (2 * f * n); }
+    return Trafo3d.fromMatrices(
+      M44d.fromArray([(2 * n) / (r - l), 0, (r + l) / (r - l), 0, 0, (2 * n) / (t - b), (t + b) / (t - b), 0, 0, 0, m22, m23, 0, 0, -1, 0]),
+      M44d.fromArray([(r - l) / (2 * n), 0, 0, (r + l) / (2 * n), 0, (t - b) / (2 * n), 0, (t + b) / (2 * n), 0, 0, 0, -1, 0, 0, m32i, m33i]));
+  }
+
+  /** Every element of both matrices differs by at most epsilon. */
+  approximateEquals(o: Trafo3d, epsilon: number): boolean { return closeElements(this._forward._data, o._forward._data, epsilon) && closeElements(this._backward._data, o._backward._data, epsilon); }
+
+  /** The average length of the three axes of the forward matrix. */
+  getScale(): number { const s = this.getScaleVector(); return (s.x + s.y + s.z) / 3; }
+  /** The lengths of the three axes (columns) of the forward matrix. */
+  getScaleVector(): V3d { const m = this._forward._data; return new V3d(Math.hypot(m[0]!, m[4]!, m[8]!), Math.hypot(m[1]!, m[5]!, m[9]!), Math.hypot(m[2]!, m[6]!, m[10]!)); }
+  /** Of a view transformation: the position of the camera. */
+  getViewPosition(): V3d { const m = this._backward._data; return new V3d(m[3]!, m[7]!, m[11]!); }
+  /** Of a left-handed view transformation: the direction of view. */
+  getViewDirectionLH(): V3d { const m = this._forward._data; return new V3d(m[8]!, m[9]!, m[10]!).normalize(); }
+  /** Of a right-handed view transformation: the direction of view. */
+  getViewDirectionRH(): V3d { const m = this._forward._data; return new V3d(m[8]!, m[9]!, m[10]!).normalize().neg(); }
+  /** The translation of the forward matrix. */
+  getModelOrigin(): V3d { const m = this._forward._data; return new V3d(m[3]!, m[7]!, m[11]!); }
+  /** The orientation without scale and shear: X kept, Y and Z made orthonormal to it. */
+  getOrthoNormalOrientation(): Trafo3d {
+    const m = this._forward._data;
+    const x = new V3d(m[0]!, m[4]!, m[8]!).normalize();
+    const y = new V3d(m[2]!, m[6]!, m[10]!).cross(x).normalize();
+    return Trafo3d.fromOrthoNormalBasis(x, y, x.cross(y).normalize());
+  }
+
+  /** A point times the forward matrix, divided by the resulting w. */
+  transformPosProj(p: V3d): V3d { return posProj(this._forward._data, p); }
+  /** A point times the forward matrix, with the resulting w. */
+  transformPosProjFull(p: V3d): V4d { return posProjFull(this._forward._data, p); }
+  /** A normal: times the transposed backward matrix. */
+  transformNormal(n: V3d): V3d { return transposedDir(this._backward._data, n); }
+  /** A homogeneous vector times the backward matrix. */
+  invTransform(v: V4d): V4d { return this._backward.transform(v); }
+  invTransformDir(v: V3d): V3d { return this._backward.transformDir(v); }
+  invTransformPos(p: V3d): V3d { return this._backward.transformPos(p); }
+  invTransformPosProj(p: V3d): V3d { return posProj(this._backward._data, p); }
+  invTransformPosProjFull(p: V3d): V4d { return posProjFull(this._backward._data, p); }
+  invTransformNormal(n: V3d): V3d { return transposedDir(this._forward._data, n); }
 }
