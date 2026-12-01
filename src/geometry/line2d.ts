@@ -9,6 +9,7 @@ import { Ray2d } from "./ray2d.js";
 import { Plane2d } from "./plane2d.js";
 import { Line3d } from "./line3d.js";
 import type { V3d } from "../vector/v3d.js";
+import type { Polygon2d } from "./polygon2d.js";
 import * as G from "./fun2d.js";
 
 export class Line2d {
@@ -187,6 +188,11 @@ export class Line2d {
     return Math.min(G.distanceToLine(this.p0, other.p0, other.p1), G.distanceToLine(this.p1, other.p0, other.p1),
       G.distanceToLine(other.p0, this.p0, this.p1), G.distanceToLine(other.p1, this.p0, this.p1));
   }
+
+  /** The parts of this segment inside a (counter-clockwise) polygon. */
+  clipWith(poly: Polygon2d): Line2d[] { return poly.clipLine(this); }
+  /** The part of this segment inside a convex (counter-clockwise) polygon; a segment of NaN when there is none. */
+  clipWithConvex(poly: Polygon2d): Line2d { return poly.clipLineConvex(this); }
 
   isParallelTo(other: Line2d, epsilon?: number): boolean { return G.isParallel(this.direction(), other.direction(), epsilon); }
   approximateEquals(other: Line2d, tolerance: number = G.TINY): boolean {
