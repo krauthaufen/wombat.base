@@ -145,7 +145,8 @@ for typeNameArg in args[2..] do
             for i in 0 .. 3 do
                 let pick (n: string) (j: int) = let xs = samples[n] in xs[(i + j) % xs.Length]
                 // A copy goes in (a struct is copied when boxed anew): a mutator must not change the samples.
-                let self = if isStatic then null else (let o = pick typeNameArg 0 in if o.GetType().IsValueType then Runtime.CompilerServices.RuntimeHelpers.GetObjectValue o else o)
+                // A type that holds an array (a hull, a polygon) is copied by its own copy constructor, so the array is not shared.
+                let self = if isStatic then null else (let o = pick typeNameArg 0 in match t.GetConstructor [| t |] with null -> (if o.GetType().IsValueType then Runtime.CompilerServices.RuntimeHelpers.GetObjectValue o else o) | copy -> copy.Invoke [| o |])
                 let a = ps |> Array.mapi (fun j p -> pick (typeName p.ParameterType) (j + 1))
                 let one = StringBuilder()
                 let ok =

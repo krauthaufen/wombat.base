@@ -50,7 +50,12 @@ function decode(value: unknown): unknown {
 /** A result of the library in the fixtures' form: a class is its parts (shapes.json), by its own name. */
 function encode(value: any, type: string): unknown {
   if (value === undefined || value === null || typeof value === "number" || typeof value === "boolean") return value;
-  if (Array.isArray(value) || (type.endsWith("[]") && typeof value.length === "number")) return { t: type, v: Array.from(value as ArrayLike<unknown>, (item) => encode(item, type.endsWith("[]") ? type.slice(0, -2) : "")) };
+  if (Array.isArray(value) || (type.endsWith("[]") && typeof value.length === "number")) {
+    const items = Array.from(value as ArrayLike<any>);
+    // An array inside a value comes without its type: it is an array of what it holds.
+    const of = type.endsWith("[]") ? type.slice(0, -2) : typeof items[0] === "number" ? "Double" : items[0]?.constructor?.name ?? "";
+    return { t: of + "[]", v: items.map((item) => encode(item, of)) };
+  }
   const t = type && lib[type] ? type : value.constructor?.name ?? type;
   if (isMatrix(t)) return { t, v: Array.from(value._data as ArrayLike<number>) };
   const names = shapes[familyOf(t)];
@@ -59,6 +64,7 @@ function encode(value: any, type: string): unknown {
 }
 
 function same(actual: unknown, expected: unknown, single: boolean): boolean {
+  if (expected === null) return actual === null || actual === undefined;
   if (expected === null || typeof expected !== "object") {
     if (typeof expected === "boolean") return actual === expected;
     const e = num(expected), a = actual as number;
