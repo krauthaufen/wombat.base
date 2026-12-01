@@ -503,8 +503,8 @@ export class V4f {
   get p_Y(): number { return this.y; }
   get p_Z(): number { return this.z; }
   get p_W(): number { return this.w; }
-  get majorDim(): number { return ((a) => a.indexOf(Math.max(...a)))([Math.abs(this.x), Math.abs(this.y), Math.abs(this.z), Math.abs(this.w)]); }
-  get minorDim(): number { return ((a) => a.indexOf(Math.min(...a)))([Math.abs(this.x), Math.abs(this.y), Math.abs(this.z), Math.abs(this.w)]); }
+  get majorDim(): number { return ((a) => a.indexOf(Math.max(...a)))([this.x, this.y, this.z, this.w]); }
+  get minorDim(): number { return ((a) => a.indexOf(Math.min(...a)))([this.x, this.y, this.z, this.w]); }
   get minElement(): number { return Math.min(this.x, this.y, this.z, this.w); }
   get maxElement(): number { return Math.max(this.x, this.y, this.z, this.w); }
   get anyFinite(): boolean { return Number.isFinite(this.x) || Number.isFinite(this.y) || Number.isFinite(this.z) || Number.isFinite(this.w); }
@@ -526,8 +526,8 @@ export class V4f {
   get isNegativeInfinity(): boolean { return (this.x === -Infinity) || (this.y === -Infinity) || (this.z === -Infinity) || (this.w === -Infinity); }
   get isFinite(): boolean { return Number.isFinite(this.x) && Number.isFinite(this.y) && Number.isFinite(this.z) && Number.isFinite(this.w); }
   static get half(): V4f { return new V4f(0.5, 0.5, 0.5, 0.5); }
-  static get maxValue(): V4f { return new V4f(3.4028234663852886e38, 3.4028234663852886e38, 3.4028234663852886e38, 3.4028234663852886e38); }
-  static get minValue(): V4f { return new V4f(-3.4028234663852886e38, -3.4028234663852886e38, -3.4028234663852886e38, -3.4028234663852886e38); }
+  static get maxValue(): V4f { return new V4f(3.402820018375656e+38, 3.402820018375656e+38, 3.402820018375656e+38, 3.402820018375656e+38); }
+  static get minValue(): V4f { return new V4f(-3.402820018375656e+38, -3.402820018375656e+38, -3.402820018375656e+38, -3.402820018375656e+38); }
   static get negativeInfinity(): V4f { return new V4f(-Infinity, -Infinity, -Infinity, -Infinity); }
   static get positiveInfinity(): V4f { return new V4f(Infinity, Infinity, Infinity, Infinity); }
   static get naN(): V4f { return new V4f(NaN, NaN, NaN, NaN); }
@@ -1044,6 +1044,7 @@ export class V4f {
   static max(...a: unknown[]): V4f { return new V4f(Math.fround((Math.max as (...p: any[]) => any)(...a.map((v) => comp(v, 0)))), Math.fround((Math.max as (...p: any[]) => any)(...a.map((v) => comp(v, 1)))), Math.fround((Math.max as (...p: any[]) => any)(...a.map((v) => comp(v, 2)))), Math.fround((Math.max as (...p: any[]) => any)(...a.map((v) => comp(v, 3))))); }
   static saturate(v: V4f): V4f { return new V4f(Math.fround(Math.min(1, Math.max(0, v.x))), Math.fround(Math.min(1, Math.max(0, v.y))), Math.fround(Math.min(1, Math.max(0, v.z))), Math.fround(Math.min(1, Math.max(0, v.w)))); }
   static divideByInt(...a: unknown[]): V4f { return new V4f(Math.fround((F.Fun.divideByInt as (...p: any[]) => any)(...a.map((v) => comp(v, 0)))), Math.fround((F.Fun.divideByInt as (...p: any[]) => any)(...a.map((v) => comp(v, 1)))), Math.fround((F.Fun.divideByInt as (...p: any[]) => any)(...a.map((v) => comp(v, 2)))), Math.fround((F.Fun.divideByInt as (...p: any[]) => any)(...a.map((v) => comp(v, 3))))); }
+  set(x: number, y: number, z: number, w: number): void { return (this.x = x, this.y = y, this.z = z, this.w = w, undefined); }
   getValue(index: number): number { return this._data[index]!; }
   ceiling(): V4f { return new V4f(Math.fround(Math.ceil(this.x)), Math.fround(Math.ceil(this.y)), Math.fround(Math.ceil(this.z)), Math.fround(Math.ceil(this.w))); }
   truncate(): V4f { return new V4f(Math.fround(Math.trunc(this.x)), Math.fround(Math.trunc(this.y)), Math.fround(Math.trunc(this.z)), Math.fround(Math.trunc(this.w))); }
@@ -1059,7 +1060,7 @@ export class V4f {
   pow(...a: unknown[]): V4f { return new V4f(Math.fround((F.pow as (...p: any[]) => any)(this.x, ...a.map((v) => comp(v, 0)))), Math.fround((F.pow as (...p: any[]) => any)(this.y, ...a.map((v) => comp(v, 1)))), Math.fround((F.pow as (...p: any[]) => any)(this.z, ...a.map((v) => comp(v, 2)))), Math.fround((F.pow as (...p: any[]) => any)(this.w, ...a.map((v) => comp(v, 3))))); }
   power(...a: unknown[]): V4f { return new V4f(Math.fround((F.power as (...p: any[]) => any)(this.x, ...a.map((v) => comp(v, 0)))), Math.fround((F.power as (...p: any[]) => any)(this.y, ...a.map((v) => comp(v, 1)))), Math.fround((F.power as (...p: any[]) => any)(this.z, ...a.map((v) => comp(v, 2)))), Math.fround((F.power as (...p: any[]) => any)(this.w, ...a.map((v) => comp(v, 3))))); }
   exp(): V4f { return new V4f(Math.fround(Math.exp(this.x)), Math.fround(Math.exp(this.y)), Math.fround(Math.exp(this.z)), Math.fround(Math.exp(this.w))); }
-  log(): V4f { return new V4f(Math.fround(Math.log(this.x)), Math.fround(Math.log(this.y)), Math.fround(Math.log(this.z)), Math.fround(Math.log(this.w))); }
+  log(base?: number): V4f { return new V4f(Math.fround((base === undefined ? Math.log(this.x) : Math.log(this.x) / Math.log(base))), Math.fround((base === undefined ? Math.log(this.y) : Math.log(this.y) / Math.log(base))), Math.fround((base === undefined ? Math.log(this.z) : Math.log(this.z) / Math.log(base))), Math.fround((base === undefined ? Math.log(this.w) : Math.log(this.w) / Math.log(base)))); }
   log2(): V4f { return new V4f(Math.fround(Math.log2(this.x)), Math.fround(Math.log2(this.y)), Math.fround(Math.log2(this.z)), Math.fround(Math.log2(this.w))); }
   log2Int(...a: unknown[]): V4i { return new V4i((F.log2Int as (...p: any[]) => any)(this.x, ...a.map((v) => comp(v, 0))), (F.log2Int as (...p: any[]) => any)(this.y, ...a.map((v) => comp(v, 1))), (F.log2Int as (...p: any[]) => any)(this.z, ...a.map((v) => comp(v, 2))), (F.log2Int as (...p: any[]) => any)(this.w, ...a.map((v) => comp(v, 3)))); }
   log10(): V4f { return new V4f(Math.fround(Math.log10(this.x)), Math.fround(Math.log10(this.y)), Math.fround(Math.log10(this.z)), Math.fround(Math.log10(this.w))); }
@@ -1108,6 +1109,14 @@ export class V4f {
   allDifferent(o: V4f | number): boolean { return (this.x !== (typeof o === "number" ? o : o.x)) && (this.y !== (typeof o === "number" ? o : o.y)) && (this.z !== (typeof o === "number" ? o : o.z)) && (this.w !== (typeof o === "number" ? o : o.w)); }
   anyDifferent(o: V4f | number): boolean { return (this.x !== (typeof o === "number" ? o : o.x)) || (this.y !== (typeof o === "number" ? o : o.y)) || (this.z !== (typeof o === "number" ? o : o.z)) || (this.w !== (typeof o === "number" ? o : o.w)); }
   lexicalCompare(o: V4f): number { return this.x < o.x ? -1 : this.x > o.x ? 1 : this.y < o.y ? -1 : this.y > o.y ? 1 : this.z < o.z ? -1 : this.z > o.z ? 1 : this.w < o.w ? -1 : this.w > o.w ? 1 : 0; }
+  static { const p = V4f.prototype as any;
+    p.clamp = function (this: V4f, a: unknown, b: unknown) { return new V4f(Math.fround((this.x < comp(a, 0) ? comp(a, 0) : this.x > comp(b, 0) ? comp(b, 0) : this.x)), Math.fround((this.y < comp(a, 1) ? comp(a, 1) : this.y > comp(b, 1) ? comp(b, 1) : this.y)), Math.fround((this.z < comp(a, 2) ? comp(a, 2) : this.z > comp(b, 2) ? comp(b, 2) : this.z)), Math.fround((this.w < comp(a, 3) ? comp(a, 3) : this.w > comp(b, 3) ? comp(b, 3) : this.w))); };
+    p.min = function (this: V4f, ...a: unknown[]) { const all = a.flat(); return new V4f(Math.fround(Math.min(this.x, ...all.map((v) => comp(v, 0)))), Math.fround(Math.min(this.y, ...all.map((v) => comp(v, 1)))), Math.fround(Math.min(this.z, ...all.map((v) => comp(v, 2)))), Math.fround(Math.min(this.w, ...all.map((v) => comp(v, 3))))); };
+    p.max = function (this: V4f, ...a: unknown[]) { const all = a.flat(); return new V4f(Math.fround(Math.max(this.x, ...all.map((v) => comp(v, 0)))), Math.fround(Math.max(this.y, ...all.map((v) => comp(v, 1)))), Math.fround(Math.max(this.z, ...all.map((v) => comp(v, 2)))), Math.fround(Math.max(this.w, ...all.map((v) => comp(v, 3))))); };
+    p.round = function (this: V4f, digits: number = 0) { return new V4f(Math.fround(F.roundHalfEven(this.x, digits)), Math.fround(F.roundHalfEven(this.y, digits)), Math.fround(F.roundHalfEven(this.z, digits)), Math.fround(F.roundHalfEven(this.w, digits))); };
+    { const own = p.lerp; p.lerp = function (this: V4f, a: any, b: any) { if (typeof b === "number") return own.call(this, a, b); const C = a.constructor, whole = ArrayBuffer.isView(a._data) && !(a._data instanceof Float32Array); return new C((whole ? F.roundHalfEven(F.lerpOf(this.x, a._data[0], b._data[0])) : F.lerpOf(this.x, a._data[0], b._data[0])), (whole ? F.roundHalfEven(F.lerpOf(this.y, a._data[1], b._data[1])) : F.lerpOf(this.y, a._data[1], b._data[1])), (whole ? F.roundHalfEven(F.lerpOf(this.z, a._data[2], b._data[2])) : F.lerpOf(this.z, a._data[2], b._data[2])), (whole ? F.roundHalfEven(F.lerpOf(this.w, a._data[3], b._data[3])) : F.lerpOf(this.w, a._data[3], b._data[3]))); }; }
+    { const own = p.distance; p.distance = function (this: V4f, o: V4f, power?: number) { if (power === undefined) return own.call(this, o); return Math.pow(Math.pow(Math.abs(this.x - o.x), power) + Math.pow(Math.abs(this.y - o.y), power) + Math.pow(Math.abs(this.z - o.z), power) + Math.pow(Math.abs(this.w - o.w), power), 1 / power); }; }
+  }
   static "+"(a: V4f, b: V4f): V4f;
   static "+"(a: V4f, b: number): V4f;
   static "+"(a: number, b: V4f): V4f;

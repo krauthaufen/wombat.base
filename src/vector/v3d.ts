@@ -503,8 +503,8 @@ export class V3d {
   get p_X(): number { return this.x; }
   get p_Y(): number { return this.y; }
   get p_Z(): number { return this.z; }
-  get majorDim(): number { return ((a) => a.indexOf(Math.max(...a)))([Math.abs(this.x), Math.abs(this.y), Math.abs(this.z)]); }
-  get minorDim(): number { return ((a) => a.indexOf(Math.min(...a)))([Math.abs(this.x), Math.abs(this.y), Math.abs(this.z)]); }
+  get majorDim(): number { return ((a) => a.indexOf(Math.max(...a)))([this.x, this.y, this.z]); }
+  get minorDim(): number { return ((a) => a.indexOf(Math.min(...a)))([this.x, this.y, this.z]); }
   get minElement(): number { return Math.min(this.x, this.y, this.z); }
   get maxElement(): number { return Math.max(this.x, this.y, this.z); }
   get anyFinite(): boolean { return Number.isFinite(this.x) || Number.isFinite(this.y) || Number.isFinite(this.z); }
@@ -526,8 +526,8 @@ export class V3d {
   get isNegativeInfinity(): boolean { return (this.x === -Infinity) || (this.y === -Infinity) || (this.z === -Infinity); }
   get isFinite(): boolean { return Number.isFinite(this.x) && Number.isFinite(this.y) && Number.isFinite(this.z); }
   static get half(): V3d { return new V3d(0.5, 0.5, 0.5); }
-  static get maxValue(): V3d { return new V3d(Number.MAX_VALUE, Number.MAX_VALUE, Number.MAX_VALUE); }
-  static get minValue(): V3d { return new V3d(-Number.MAX_VALUE, -Number.MAX_VALUE, -Number.MAX_VALUE); }
+  static get maxValue(): V3d { return new V3d(1.79769312587385e+308, 1.79769312587385e+308, 1.79769312587385e+308); }
+  static get minValue(): V3d { return new V3d(-1.79769312587385e+308, -1.79769312587385e+308, -1.79769312587385e+308); }
   static get negativeInfinity(): V3d { return new V3d(-Infinity, -Infinity, -Infinity); }
   static get positiveInfinity(): V3d { return new V3d(Infinity, Infinity, Infinity); }
   static get naN(): V3d { return new V3d(NaN, NaN, NaN); }
@@ -871,6 +871,7 @@ export class V3d {
   static max(...a: unknown[]): V3d { return new V3d((Math.max as (...p: any[]) => any)(...a.map((v) => comp(v, 0))), (Math.max as (...p: any[]) => any)(...a.map((v) => comp(v, 1))), (Math.max as (...p: any[]) => any)(...a.map((v) => comp(v, 2)))); }
   static saturate(v: V3d): V3d { return new V3d(Math.min(1, Math.max(0, v.x)), Math.min(1, Math.max(0, v.y)), Math.min(1, Math.max(0, v.z))); }
   static divideByInt(...a: unknown[]): V3d { return new V3d((F.Fun.divideByInt as (...p: any[]) => any)(...a.map((v) => comp(v, 0))), (F.Fun.divideByInt as (...p: any[]) => any)(...a.map((v) => comp(v, 1))), (F.Fun.divideByInt as (...p: any[]) => any)(...a.map((v) => comp(v, 2)))); }
+  set(x: number, y: number, z: number): void { return (this.x = x, this.y = y, this.z = z, undefined); }
   getValue(index: number): number { return this._data[index]!; }
   ceiling(): V3d { return new V3d(Math.ceil(this.x), Math.ceil(this.y), Math.ceil(this.z)); }
   truncate(): V3d { return new V3d(Math.trunc(this.x), Math.trunc(this.y), Math.trunc(this.z)); }
@@ -887,7 +888,7 @@ export class V3d {
   pow(...a: unknown[]): V3d { return new V3d((F.pow as (...p: any[]) => any)(this.x, ...a.map((v) => comp(v, 0))), (F.pow as (...p: any[]) => any)(this.y, ...a.map((v) => comp(v, 1))), (F.pow as (...p: any[]) => any)(this.z, ...a.map((v) => comp(v, 2)))); }
   power(...a: unknown[]): V3d { return new V3d((F.power as (...p: any[]) => any)(this.x, ...a.map((v) => comp(v, 0))), (F.power as (...p: any[]) => any)(this.y, ...a.map((v) => comp(v, 1))), (F.power as (...p: any[]) => any)(this.z, ...a.map((v) => comp(v, 2)))); }
   exp(): V3d { return new V3d(Math.exp(this.x), Math.exp(this.y), Math.exp(this.z)); }
-  log(): V3d { return new V3d(Math.log(this.x), Math.log(this.y), Math.log(this.z)); }
+  log(base?: number): V3d { return new V3d((base === undefined ? Math.log(this.x) : Math.log(this.x) / Math.log(base)), (base === undefined ? Math.log(this.y) : Math.log(this.y) / Math.log(base)), (base === undefined ? Math.log(this.z) : Math.log(this.z) / Math.log(base))); }
   log2(): V3d { return new V3d(Math.log2(this.x), Math.log2(this.y), Math.log2(this.z)); }
   log2Int(...a: unknown[]): V3i { return new V3i((F.log2Int as (...p: any[]) => any)(this.x, ...a.map((v) => comp(v, 0))), (F.log2Int as (...p: any[]) => any)(this.y, ...a.map((v) => comp(v, 1))), (F.log2Int as (...p: any[]) => any)(this.z, ...a.map((v) => comp(v, 2)))); }
   log10(): V3d { return new V3d(Math.log10(this.x), Math.log10(this.y), Math.log10(this.z)); }
@@ -936,6 +937,14 @@ export class V3d {
   allDifferent(o: V3d | number): boolean { return (this.x !== (typeof o === "number" ? o : o.x)) && (this.y !== (typeof o === "number" ? o : o.y)) && (this.z !== (typeof o === "number" ? o : o.z)); }
   anyDifferent(o: V3d | number): boolean { return (this.x !== (typeof o === "number" ? o : o.x)) || (this.y !== (typeof o === "number" ? o : o.y)) || (this.z !== (typeof o === "number" ? o : o.z)); }
   lexicalCompare(o: V3d): number { return this.x < o.x ? -1 : this.x > o.x ? 1 : this.y < o.y ? -1 : this.y > o.y ? 1 : this.z < o.z ? -1 : this.z > o.z ? 1 : 0; }
+  static { const p = V3d.prototype as any;
+    p.clamp = function (this: V3d, a: unknown, b: unknown) { return new V3d((this.x < comp(a, 0) ? comp(a, 0) : this.x > comp(b, 0) ? comp(b, 0) : this.x), (this.y < comp(a, 1) ? comp(a, 1) : this.y > comp(b, 1) ? comp(b, 1) : this.y), (this.z < comp(a, 2) ? comp(a, 2) : this.z > comp(b, 2) ? comp(b, 2) : this.z)); };
+    p.min = function (this: V3d, ...a: unknown[]) { const all = a.flat(); return new V3d(Math.min(this.x, ...all.map((v) => comp(v, 0))), Math.min(this.y, ...all.map((v) => comp(v, 1))), Math.min(this.z, ...all.map((v) => comp(v, 2)))); };
+    p.max = function (this: V3d, ...a: unknown[]) { const all = a.flat(); return new V3d(Math.max(this.x, ...all.map((v) => comp(v, 0))), Math.max(this.y, ...all.map((v) => comp(v, 1))), Math.max(this.z, ...all.map((v) => comp(v, 2)))); };
+    p.round = function (this: V3d, digits: number = 0) { return new V3d(F.roundHalfEven(this.x, digits), F.roundHalfEven(this.y, digits), F.roundHalfEven(this.z, digits)); };
+    { const own = p.lerp; p.lerp = function (this: V3d, a: any, b: any) { if (typeof b === "number") return own.call(this, a, b); const C = a.constructor, whole = ArrayBuffer.isView(a._data) && !(a._data instanceof Float32Array); return new C((whole ? F.roundHalfEven(F.lerpOf(this.x, a._data[0], b._data[0])) : F.lerpOf(this.x, a._data[0], b._data[0])), (whole ? F.roundHalfEven(F.lerpOf(this.y, a._data[1], b._data[1])) : F.lerpOf(this.y, a._data[1], b._data[1])), (whole ? F.roundHalfEven(F.lerpOf(this.z, a._data[2], b._data[2])) : F.lerpOf(this.z, a._data[2], b._data[2]))); }; }
+    { const own = p.distance; p.distance = function (this: V3d, o: V3d, power?: number) { if (power === undefined) return own.call(this, o); return Math.pow(Math.pow(Math.abs(this.x - o.x), power) + Math.pow(Math.abs(this.y - o.y), power) + Math.pow(Math.abs(this.z - o.z), power), 1 / power); }; }
+  }
   static "+"(a: V3d, b: V3d): V3d;
   static "+"(a: V3d, b: number): V3d;
   static "+"(a: number, b: V3d): V3d;

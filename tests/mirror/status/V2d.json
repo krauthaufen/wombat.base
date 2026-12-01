@@ -38,10 +38,6 @@
   "Rot180()",
   "Rot270()",
   "Rot90()",
-  "Set(Double,Double)",
-  "Set(Int32,Int32)",
-  "Set(Int64,Int64)",
-  "Set(Single,Single)",
   "SphericalFromCartesian()",
   "ToCeilingV2l()",
   "ToFloorV2l()",
@@ -59,26 +55,8 @@
   "static op_Inequality(Double,V2d)"
  ],
  "different": [
-  "Clamp(Double,Double)",
-  "Clamp(V2d,V2d)",
-  "Distance(V2d,Double)",
   "GetValue(Int64)",
-  "Lerp(V2d,V2d)",
-  "Lerp(V2i,V2i)",
-  "Log(Double)",
-  "Max(Double)",
-  "Max(V2d,V2d)",
-  "Max(V2d,V2d,V2d)",
-  "Max(V2d[])",
-  "Min(Double)",
-  "Min(V2d,V2d)",
-  "Min(V2d,V2d,V2d)",
-  "Min(V2d[])",
-  "Pown(V2i)",
-  "Round()",
-  "Round(Int32)",
-  "static MaxValue()",
-  "static MinValue()"
+  "Pown(V2i)"
  ],
  "untested": [
   "Copy(Func`2)",

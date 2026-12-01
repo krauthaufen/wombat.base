@@ -444,8 +444,8 @@ export class V4ui {
   get p_Y(): number { return this.y; }
   get p_Z(): number { return this.z; }
   get p_W(): number { return this.w; }
-  get majorDim(): number { return ((a) => a.indexOf(Math.max(...a)))([Math.abs(this.x), Math.abs(this.y), Math.abs(this.z), Math.abs(this.w)]); }
-  get minorDim(): number { return ((a) => a.indexOf(Math.min(...a)))([Math.abs(this.x), Math.abs(this.y), Math.abs(this.z), Math.abs(this.w)]); }
+  get majorDim(): number { return ((a) => a.indexOf(Math.max(...a)))([this.x, this.y, this.z, this.w]); }
+  get minorDim(): number { return ((a) => a.indexOf(Math.min(...a)))([this.x, this.y, this.z, this.w]); }
   get minElement(): number { return Math.min(this.x, this.y, this.z, this.w); }
   get maxElement(): number { return Math.max(this.x, this.y, this.z, this.w); }
   static get maxValue(): V4ui { return new V4ui(4294967295, 4294967295, 4294967295, 4294967295); }
@@ -476,6 +476,7 @@ export class V4ui {
   static min(...a: unknown[]): V4ui { return new V4ui((Math.min as (...p: any[]) => any)(...a.map((v) => comp(v, 0))), (Math.min as (...p: any[]) => any)(...a.map((v) => comp(v, 1))), (Math.min as (...p: any[]) => any)(...a.map((v) => comp(v, 2))), (Math.min as (...p: any[]) => any)(...a.map((v) => comp(v, 3)))); }
   static max(...a: unknown[]): V4ui { return new V4ui((Math.max as (...p: any[]) => any)(...a.map((v) => comp(v, 0))), (Math.max as (...p: any[]) => any)(...a.map((v) => comp(v, 1))), (Math.max as (...p: any[]) => any)(...a.map((v) => comp(v, 2))), (Math.max as (...p: any[]) => any)(...a.map((v) => comp(v, 3)))); }
   static saturate(v: V4ui): V4ui { return new V4ui(Math.min(1, Math.max(0, v.x)), Math.min(1, Math.max(0, v.y)), Math.min(1, Math.max(0, v.z)), Math.min(1, Math.max(0, v.w))); }
+  set(x: number, y: number, z: number, w: number): void { return (this.x = x, this.y = y, this.z = z, this.w = w, undefined); }
   getValue(index: number): number { return this._data[index]!; }
   clampWrap(...a: unknown[]): V4ui { return new V4ui((F.clampWrap as (...p: any[]) => any)(this.x, ...a.map((v) => comp(v, 0))), (F.clampWrap as (...p: any[]) => any)(this.y, ...a.map((v) => comp(v, 1))), (F.clampWrap as (...p: any[]) => any)(this.z, ...a.map((v) => comp(v, 2))), (F.clampWrap as (...p: any[]) => any)(this.w, ...a.map((v) => comp(v, 3)))); }
   saturate(): V4ui { return new V4ui(Math.min(1, Math.max(0, this.x)), Math.min(1, Math.max(0, this.y)), Math.min(1, Math.max(0, this.z)), Math.min(1, Math.max(0, this.w))); }
@@ -501,6 +502,12 @@ export class V4ui {
   allDifferent(o: V4ui | number): boolean { return (this.x !== (typeof o === "number" ? o : o.x)) && (this.y !== (typeof o === "number" ? o : o.y)) && (this.z !== (typeof o === "number" ? o : o.z)) && (this.w !== (typeof o === "number" ? o : o.w)); }
   anyDifferent(o: V4ui | number): boolean { return (this.x !== (typeof o === "number" ? o : o.x)) || (this.y !== (typeof o === "number" ? o : o.y)) || (this.z !== (typeof o === "number" ? o : o.z)) || (this.w !== (typeof o === "number" ? o : o.w)); }
   lexicalCompare(o: V4ui): number { return this.x < o.x ? -1 : this.x > o.x ? 1 : this.y < o.y ? -1 : this.y > o.y ? 1 : this.z < o.z ? -1 : this.z > o.z ? 1 : this.w < o.w ? -1 : this.w > o.w ? 1 : 0; }
+  static { const p = V4ui.prototype as any;
+    p.clamp = function (this: V4ui, a: unknown, b: unknown) { return new V4ui((this.x < comp(a, 0) ? comp(a, 0) : this.x > comp(b, 0) ? comp(b, 0) : this.x), (this.y < comp(a, 1) ? comp(a, 1) : this.y > comp(b, 1) ? comp(b, 1) : this.y), (this.z < comp(a, 2) ? comp(a, 2) : this.z > comp(b, 2) ? comp(b, 2) : this.z), (this.w < comp(a, 3) ? comp(a, 3) : this.w > comp(b, 3) ? comp(b, 3) : this.w)); };
+    p.min = function (this: V4ui, ...a: unknown[]) { const all = a.flat(); return new V4ui(Math.min(this.x, ...all.map((v) => comp(v, 0))), Math.min(this.y, ...all.map((v) => comp(v, 1))), Math.min(this.z, ...all.map((v) => comp(v, 2))), Math.min(this.w, ...all.map((v) => comp(v, 3)))); };
+    p.max = function (this: V4ui, ...a: unknown[]) { const all = a.flat(); return new V4ui(Math.max(this.x, ...all.map((v) => comp(v, 0))), Math.max(this.y, ...all.map((v) => comp(v, 1))), Math.max(this.z, ...all.map((v) => comp(v, 2))), Math.max(this.w, ...all.map((v) => comp(v, 3)))); };
+    { const own = p.distance; p.distance = function (this: V4ui, o: V4ui, power?: number) { if (power === undefined) return own.call(this, o); return Math.pow(Math.pow(Math.abs(this.x - o.x), power) + Math.pow(Math.abs(this.y - o.y), power) + Math.pow(Math.abs(this.z - o.z), power) + Math.pow(Math.abs(this.w - o.w), power), 1 / power); }; }
+  }
   static "+"(a: V4ui, b: V4ui): V4ui;
   static "+"(a: V4ui, b: number): V4ui;
   static "+"(a: number, b: V4ui): V4ui;

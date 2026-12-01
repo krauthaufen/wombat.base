@@ -121,7 +121,10 @@ describe("the mirror of Aardvark.Base", () => {
           if (result.missing) { state = "missing"; break; }
           let encoded: unknown;
           try { encoded = encode(result.value, member.returns); } catch { state = "different"; break; }
-          if (!same(encoded, c.result, /f$|^Single$/.test(member.returns))) { state = "different"; break; }
+          if (!same(encoded, c.result, /f$|^Single$/.test(member.returns))) {
+            if (process.env.MIRROR_DEBUG === `${type}:${member.name}`) console.log(key(member), "self", JSON.stringify(c.self), "args", JSON.stringify(c.args), "expected", JSON.stringify(c.result), "was", JSON.stringify(encoded));
+            state = "different"; break;
+          }
         }
         if (state === "missing") missing.push(key(member)); else if (state === "different") different.push(key(member));
       }

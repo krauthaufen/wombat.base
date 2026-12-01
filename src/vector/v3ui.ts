@@ -429,8 +429,8 @@ export class V3ui {
   get p_X(): number { return this.x; }
   get p_Y(): number { return this.y; }
   get p_Z(): number { return this.z; }
-  get majorDim(): number { return ((a) => a.indexOf(Math.max(...a)))([Math.abs(this.x), Math.abs(this.y), Math.abs(this.z)]); }
-  get minorDim(): number { return ((a) => a.indexOf(Math.min(...a)))([Math.abs(this.x), Math.abs(this.y), Math.abs(this.z)]); }
+  get majorDim(): number { return ((a) => a.indexOf(Math.max(...a)))([this.x, this.y, this.z]); }
+  get minorDim(): number { return ((a) => a.indexOf(Math.min(...a)))([this.x, this.y, this.z]); }
   get minElement(): number { return Math.min(this.x, this.y, this.z); }
   get maxElement(): number { return Math.max(this.x, this.y, this.z); }
   static get maxValue(): V3ui { return new V3ui(4294967295, 4294967295, 4294967295); }
@@ -460,6 +460,7 @@ export class V3ui {
   static min(...a: unknown[]): V3ui { return new V3ui((Math.min as (...p: any[]) => any)(...a.map((v) => comp(v, 0))), (Math.min as (...p: any[]) => any)(...a.map((v) => comp(v, 1))), (Math.min as (...p: any[]) => any)(...a.map((v) => comp(v, 2)))); }
   static max(...a: unknown[]): V3ui { return new V3ui((Math.max as (...p: any[]) => any)(...a.map((v) => comp(v, 0))), (Math.max as (...p: any[]) => any)(...a.map((v) => comp(v, 1))), (Math.max as (...p: any[]) => any)(...a.map((v) => comp(v, 2)))); }
   static saturate(v: V3ui): V3ui { return new V3ui(Math.min(1, Math.max(0, v.x)), Math.min(1, Math.max(0, v.y)), Math.min(1, Math.max(0, v.z))); }
+  set(x: number, y: number, z: number): void { return (this.x = x, this.y = y, this.z = z, undefined); }
   getValue(index: number): number { return this._data[index]!; }
   clampWrap(...a: unknown[]): V3ui { return new V3ui((F.clampWrap as (...p: any[]) => any)(this.x, ...a.map((v) => comp(v, 0))), (F.clampWrap as (...p: any[]) => any)(this.y, ...a.map((v) => comp(v, 1))), (F.clampWrap as (...p: any[]) => any)(this.z, ...a.map((v) => comp(v, 2)))); }
   saturate(): V3ui { return new V3ui(Math.min(1, Math.max(0, this.x)), Math.min(1, Math.max(0, this.y)), Math.min(1, Math.max(0, this.z))); }
@@ -485,6 +486,12 @@ export class V3ui {
   allDifferent(o: V3ui | number): boolean { return (this.x !== (typeof o === "number" ? o : o.x)) && (this.y !== (typeof o === "number" ? o : o.y)) && (this.z !== (typeof o === "number" ? o : o.z)); }
   anyDifferent(o: V3ui | number): boolean { return (this.x !== (typeof o === "number" ? o : o.x)) || (this.y !== (typeof o === "number" ? o : o.y)) || (this.z !== (typeof o === "number" ? o : o.z)); }
   lexicalCompare(o: V3ui): number { return this.x < o.x ? -1 : this.x > o.x ? 1 : this.y < o.y ? -1 : this.y > o.y ? 1 : this.z < o.z ? -1 : this.z > o.z ? 1 : 0; }
+  static { const p = V3ui.prototype as any;
+    p.clamp = function (this: V3ui, a: unknown, b: unknown) { return new V3ui((this.x < comp(a, 0) ? comp(a, 0) : this.x > comp(b, 0) ? comp(b, 0) : this.x), (this.y < comp(a, 1) ? comp(a, 1) : this.y > comp(b, 1) ? comp(b, 1) : this.y), (this.z < comp(a, 2) ? comp(a, 2) : this.z > comp(b, 2) ? comp(b, 2) : this.z)); };
+    p.min = function (this: V3ui, ...a: unknown[]) { const all = a.flat(); return new V3ui(Math.min(this.x, ...all.map((v) => comp(v, 0))), Math.min(this.y, ...all.map((v) => comp(v, 1))), Math.min(this.z, ...all.map((v) => comp(v, 2)))); };
+    p.max = function (this: V3ui, ...a: unknown[]) { const all = a.flat(); return new V3ui(Math.max(this.x, ...all.map((v) => comp(v, 0))), Math.max(this.y, ...all.map((v) => comp(v, 1))), Math.max(this.z, ...all.map((v) => comp(v, 2)))); };
+    { const own = p.distance; p.distance = function (this: V3ui, o: V3ui, power?: number) { if (power === undefined) return own.call(this, o); return Math.pow(Math.pow(Math.abs(this.x - o.x), power) + Math.pow(Math.abs(this.y - o.y), power) + Math.pow(Math.abs(this.z - o.z), power), 1 / power); }; }
+  }
   static "+"(a: V3ui, b: V3ui): V3ui;
   static "+"(a: V3ui, b: number): V3ui;
   static "+"(a: number, b: V3ui): V3ui;
