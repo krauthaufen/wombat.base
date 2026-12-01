@@ -1,35 +1,6 @@
 {
- "missing": [
-  "AngleBetween(V4f)",
-  "AngleBetweenFast(V4f)",
-  "CubeMapped()",
-  "DistanceToInfiniteLine(V4f,V4f)",
-  "DistanceToLine(V4f,V4f)",
-  "FloatToBits()",
-  "Lerp(V4l,V4l)",
-  "Reflect(V4f)",
-  "Refract(V4f,Single)",
-  "ToCeilingV4i()",
-  "ToFloorV4i()",
-  "ToV2l()",
-  "ToV3l()",
-  "ToV3lInhomo()",
-  "ToV4l()",
-  "static .ctor(Int64,Int64,V2l)",
-  "static .ctor(Int64,V2l,Int64)",
-  "static .ctor(Int64,V3l)",
-  "static .ctor(V2l)",
-  "static .ctor(V2l,Int64,Int64)",
-  "static .ctor(V2l,V2l)",
-  "static .ctor(V3l)",
-  "static .ctor(V3l,Int64)",
-  "static .ctor(V4l)",
-  "static FromV4l(V4l)"
- ],
- "different": [
-  "Pown(V4i)",
-  "ToV3dInhomo()"
- ],
+ "missing": [],
+ "different": [],
  "untested": [
   "Copy(Func`2)",
   "Copy(Func`3)",

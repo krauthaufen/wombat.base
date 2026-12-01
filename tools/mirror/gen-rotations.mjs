@@ -19,6 +19,8 @@ const rot3 = [
   ["normalized", false, `  /** This rotation with norm 1; unchanged when its norm is 0. */
   get normalized(): Rot3d { const n = this.norm, s = n > 0 ? 1 / n : 1, d = this._data; return new Rot3d(d[0]! * s, d[1]! * s, d[2]! * s, d[3]! * s); }`],
   ["neg", true, `  static neg(q: Rot3d): Rot3d { return new Rot3d(-q._data[0]!, -q._data[1]!, -q._data[2]!, -q._data[3]!); }`],
+  ["\"-\"", true, `  /** The negated quaternion: the same rotation. */
+  static "-"(q: Rot3d): Rot3d { return new Rot3d(-q._data[0]!, -q._data[1]!, -q._data[2]!, -q._data[3]!); }`],
   ["\"==\"", true, `  /** Equal as rotations: their distance is 0 (q and -q are the same rotation). */
   static "=="(a: Rot3d, b: Rot3d): boolean { return a.distance(b) === 0; }`],
   ["\"!=\"", true, `  static "!="(a: Rot3d, b: Rot3d): boolean { return a.distance(b) !== 0; }`],

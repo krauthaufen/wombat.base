@@ -1,7 +1,5 @@
 {
  "missing": [
-  "GetValue(V2l)",
-  "GetVisualHull()",
   "static .ctor(M22i)",
   "static .ctor(M23i)",
   "static .ctor(M33i)",

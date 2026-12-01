@@ -551,6 +551,8 @@ export class Rot3f {
   /** This rotation with norm 1; unchanged when its norm is 0. */
   get normalized(): Rot3f { const n = this.norm, s = n > 0 ? 1 / n : 1, d = this._data; return new Rot3f(d[0]! * s, d[1]! * s, d[2]! * s, d[3]! * s); }
   static neg(q: Rot3f): Rot3f { return new Rot3f(-q._data[0]!, -q._data[1]!, -q._data[2]!, -q._data[3]!); }
+  /** The negated quaternion: the same rotation. */
+  static "-"(q: Rot3f): Rot3f { return new Rot3f(-q._data[0]!, -q._data[1]!, -q._data[2]!, -q._data[3]!); }
   /** Equal as rotations: their distance is 0 (q and -q are the same rotation). */
   static "=="(a: Rot3f, b: Rot3f): boolean { return a.distance(b) === 0; }
   static "!="(a: Rot3f, b: Rot3f): boolean { return a.distance(b) !== 0; }

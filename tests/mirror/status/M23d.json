@@ -1,13 +1,14 @@
 {
  "missing": [
-  "GetValue(V2l)",
   "static .ctor(M22i)",
   "static .ctor(M23i)",
   "static .ctor(M33i)",
   "static .ctor(M34i)",
   "static .ctor(M44i)"
  ],
- "different": [],
+ "different": [
+  "GetValue(V2l)"
+ ],
  "untested": [
   "Columns()",
   "Copy(Func`2)",

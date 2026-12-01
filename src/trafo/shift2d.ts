@@ -103,6 +103,7 @@ export class Shift2d {
   static get xAxis(): Shift2d { return new Shift2d(1, 0); }
   static get yAxis(): Shift2d { return new Shift2d(0, 1); }
   static neg(a: Shift2d): Shift2d { return new Shift2d(-a._offset.x, -a._offset.y); }
+  static "-"(a: Shift2d): Shift2d { return new Shift2d(-a._offset.x, -a._offset.y); }
   static "/"(a: Shift2d, b: number): Shift2d;
   static "/"(a: number, b: Shift2d): Shift2d;
   static "/"(a: Shift2d | number, b: Shift2d | number): Shift2d {

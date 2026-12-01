@@ -19,6 +19,10 @@ export { V4i } from "./vector/v4i.js";
 export { V2ui } from "./vector/v2ui.js";
 export { V3ui } from "./vector/v3ui.js";
 export { V4ui } from "./vector/v4ui.js";
+// 64-bit whole numbers: the components are bigints.
+export { V2l } from "./vector/v2l.js";
+export { V3l } from "./vector/v3l.js";
+export { V4l } from "./vector/v4l.js";
 export { V2f, V2fOf } from "./vector/v2f.js";
 export { V3f, V3fOf } from "./vector/v3f.js";
 export { V4f, V4fOf } from "./vector/v4f.js";

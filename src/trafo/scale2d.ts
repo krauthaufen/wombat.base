@@ -111,6 +111,7 @@ export class Scale2d {
   static get xAxis(): Scale2d { return new Scale2d(1, 0); }
   static get yAxis(): Scale2d { return new Scale2d(0, 1); }
   static neg(a: Scale2d): Scale2d { return new Scale2d(-a._scale.x, -a._scale.y); }
+  static "-"(a: Scale2d): Scale2d { return new Scale2d(-a._scale.x, -a._scale.y); }
   static "/"(a: Scale2d, b: number): Scale2d;
   static "/"(a: number, b: Scale2d): Scale2d;
   static "/"(a: Scale2d | number, b: Scale2d | number): Scale2d {

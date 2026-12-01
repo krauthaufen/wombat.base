@@ -87,6 +87,7 @@ ${kind === "scale" ? "  constructor(uniform: number);\n" : ""}  constructor(${d.
     ["zero", true, `  static get zero(): ${T} { return new ${T}(${d.each(() => "0")}); }`],
     ...d.c.map((k, i) => [`${k}Axis`, true, `  static get ${k}Axis(): ${T} { return new ${T}(${d.each((_, j) => (i === j ? "1" : "0"))}); }`]),
     ["neg", true, `  static neg(a: ${T}): ${T} { return new ${T}(${d.each((k) => `-a.${f}.${k}`)}); }`],
+    ["\"-\"", true, `  static "-"(a: ${T}): ${T} { return new ${T}(${d.each((k) => `-a.${f}.${k}`)}); }`],
     ["\"/\"", true, `  static "/"(a: ${T}, b: number): ${T};
   static "/"(a: number, b: ${T}): ${T};
   static "/"(a: ${T} | number, b: ${T} | number): ${T} {

@@ -1,7 +1,6 @@
 {
  "missing": [
-  "static .ctor(Scale2f)",
-  "static op_UnaryNegation(Scale2d)"
+  "static .ctor(Scale2f)"
  ],
  "different": [],
  "untested": [

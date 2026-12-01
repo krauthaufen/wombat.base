@@ -120,6 +120,7 @@ export class Scale3d {
   static get yAxis(): Scale3d { return new Scale3d(0, 1, 0); }
   static get zAxis(): Scale3d { return new Scale3d(0, 0, 1); }
   static neg(a: Scale3d): Scale3d { return new Scale3d(-a._scale.x, -a._scale.y, -a._scale.z); }
+  static "-"(a: Scale3d): Scale3d { return new Scale3d(-a._scale.x, -a._scale.y, -a._scale.z); }
   static "/"(a: Scale3d, b: number): Scale3d;
   static "/"(a: number, b: Scale3d): Scale3d;
   static "/"(a: Scale3d | number, b: Scale3d | number): Scale3d {
