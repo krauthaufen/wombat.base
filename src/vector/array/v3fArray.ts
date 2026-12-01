@@ -26,7 +26,7 @@ export class V3fArray implements Iterable<V3f> {
   /** Number of V3f elements. */
   readonly length: number;
 
-  /** Float32 view over the buffer. Length is `3 * length`. @internal */
+  /** Float32 view over the buffer. Length is `3 * length`. */
   readonly _data: Float32Array;
 
   constructor(length: number) {

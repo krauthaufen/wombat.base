@@ -13,7 +13,6 @@ const COMPONENT_COUNT = 2;
 const BYTES = COMPONENT_COUNT * F64_BYTES;
 
 export class Range1d {
-  /** @internal */
   readonly _data: number[];
 
   /**

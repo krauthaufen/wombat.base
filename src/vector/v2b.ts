@@ -13,7 +13,6 @@ export class V2b {
   /** Brand: marks this class as an aardvark math type for the operator plugin. */
   static readonly __aardworxMathBrand: "V2b" = "V2b";
 
-  /** @internal */
   readonly _data: Uint8Array;
 
   constructor(x: boolean = false, y: boolean = false) {

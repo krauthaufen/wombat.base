@@ -25,7 +25,6 @@ const BYTES = COMPONENT_COUNT * 8;
 export class M33d {
   static readonly __aardworxMathBrand: "M33d" = "M33d";
 
-  /** @internal */
   readonly _data: number[];
 
   constructor();

@@ -30,7 +30,6 @@ const BYTES = COMPONENT_COUNT * I32_BYTES;
 export class V2i {
   static readonly __aardworxMathBrand: "V2i" = "V2i";
 
-  /** @internal */
   readonly _data: Int32Array;
 
   constructor(x?: number, y?: number);

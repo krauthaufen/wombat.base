@@ -29,7 +29,6 @@ const BYTES = COMPONENT_COUNT * I32_BYTES;
 export class V4i {
   static readonly __aardworxMathBrand: "V4i" = "V4i";
 
-  /** @internal */
   readonly _data: Int32Array;
 
   /**

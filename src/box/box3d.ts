@@ -22,7 +22,6 @@ const COMPONENT_COUNT = 6;
 const BYTES = COMPONENT_COUNT * F64_BYTES;
 
 export class Box3d {
-  /** @internal */
   readonly _data: number[];
 
   /**

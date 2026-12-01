@@ -32,7 +32,6 @@ const BYTES = COMPONENT_COUNT * F64_BYTES;
 export class M44d {
   static readonly __aardworxMathBrand: "M44d" = "M44d";
 
-  /** @internal */
   readonly _data: number[];
 
   constructor();

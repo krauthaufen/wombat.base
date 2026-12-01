@@ -25,7 +25,6 @@ const I32_MAX = 2147483647;
 const I32_MIN = -2147483648;
 
 export class Range1i {
-  /** @internal */
   readonly _data: Int32Array;
 
   /**

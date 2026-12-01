@@ -32,7 +32,6 @@ const BYTES = COMPONENT_COUNT * U32_BYTES;
 export class V3ui {
   static readonly __aardworxMathBrand: "V3ui" = "V3ui";
 
-  /** @internal */
   readonly _data: Uint32Array;
 
   /** Three scalars or `(V2ui, scalar)` / `(scalar, V2ui)` promotion. */

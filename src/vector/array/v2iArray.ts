@@ -14,7 +14,6 @@ export class V2iArray implements Iterable<V2i> {
 
   readonly length: number;
 
-  /** @internal */
   readonly _data: Int32Array;
 
   constructor(length: number) {

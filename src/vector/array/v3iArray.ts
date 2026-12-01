@@ -14,7 +14,6 @@ export class V3iArray implements Iterable<V3i> {
 
   readonly length: number;
 
-  /** @internal */
   readonly _data: Int32Array;
 
   constructor(length: number) {

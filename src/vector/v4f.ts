@@ -32,7 +32,6 @@ const BYTES = COMPONENT_COUNT * F32_BYTES;
 export class V4f {
   static readonly __aardworxMathBrand: "V4f" = "V4f";
 
-  /** @internal */
   readonly _data: Float32Array;
 
   /**

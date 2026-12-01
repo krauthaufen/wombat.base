@@ -27,7 +27,6 @@ const BYTES = COMPONENT_COUNT * F32_BYTES;
 export class Rot2f {
   static readonly __aardworxMathBrand: "Rot2f" = "Rot2f";
 
-  /** @internal */
   readonly _data: Float32Array;
 
   /** From an angle in radians, or a rotation of either precision. */

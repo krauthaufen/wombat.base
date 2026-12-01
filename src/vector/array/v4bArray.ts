@@ -14,7 +14,6 @@ export class V4bArray implements Iterable<V4b> {
 
   readonly length: number;
 
-  /** @internal */
   readonly _data: Uint8Array;
 
   constructor(length: number) {

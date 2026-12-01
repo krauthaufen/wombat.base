@@ -12,7 +12,6 @@ const BYTES = COMPONENT_COUNT;
 export class V3b {
   static readonly __aardworxMathBrand: "V3b" = "V3b";
 
-  /** @internal */
   readonly _data: Uint8Array;
 
   constructor(x: boolean = false, y: boolean = false, z: boolean = false) {

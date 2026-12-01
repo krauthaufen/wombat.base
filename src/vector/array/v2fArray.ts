@@ -15,7 +15,6 @@ export class V2fArray implements Iterable<V2f> {
 
   readonly length: number;
 
-  /** @internal */
   readonly _data: Float32Array;
 
   constructor(length: number) {

@@ -46,7 +46,6 @@ export class V3d {
    * Backing storage. Length 3. Either freshly allocated (owned form)
    * or a subarray over a larger buffer (view form, returned by
    * `V3dArray.viewAt`).
-   * @internal
    */
   readonly _data: number[];
 

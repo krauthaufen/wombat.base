@@ -42,7 +42,6 @@ export class V2d {
   /** Brand: marks this class as an aardvark math type for the operator plugin. */
   static readonly __aardworxMathBrand: "V2d" = "V2d";
 
-  /** @internal */
   readonly _data: number[];
 
   constructor(x?: number, y?: number);

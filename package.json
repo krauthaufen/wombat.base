@@ -1,6 +1,6 @@
 {
   "name": "@aardworx/wombat.base",
-  "version": "0.7.0",
+  "version": "0.7.1",
   "description": "Math and geometry primitives for the Wombat TypeScript stack — vectors, matrices, quaternions, transformations, bounding boxes, and packed array views, with TypedArray-backed precision. Port of F# Aardvark.Base.",
   "license": "MIT",
   "author": "krauthaufen",
@@ -64,7 +64,8 @@
     "test:watch": "vitest",
     "prepare": "ts-patch install -s",
     "prepack": "npm run build",
-    "prepublishOnly": "npm run typecheck && npm test && npm run build"
+    "prepublishOnly": "npm run typecheck && npm test && npm run build && npm run typecheck:dist",
+    "typecheck:dist": "tsc --noEmit --strict --skipLibCheck --module nodenext --moduleResolution nodenext --target es2022 tests/consumer/consumer.ts"
   },
   "devDependencies": {
     "@boperators/plugin-ts-language-server": "^0.3.2",

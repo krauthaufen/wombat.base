@@ -15,7 +15,6 @@ export class V4dArray implements Iterable<V4d> {
 
   readonly length: number;
 
-  /** @internal */
   readonly _data: Float64Array;
 
   constructor(length: number) {

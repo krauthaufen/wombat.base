@@ -26,7 +26,7 @@ export class V3dArray implements Iterable<V3d> {
   /** Number of V3d elements. */
   readonly length: number;
 
-  /** Float32 view over the buffer. Length is `3 * length`. @internal */
+  /** Float32 view over the buffer. Length is `3 * length`. */
   readonly _data: Float64Array;
 
   constructor(length: number) {

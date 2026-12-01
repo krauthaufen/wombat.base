@@ -14,7 +14,6 @@ export class V4iArray implements Iterable<V4i> {
 
   readonly length: number;
 
-  /** @internal */
   readonly _data: Int32Array;
 
   constructor(length: number) {

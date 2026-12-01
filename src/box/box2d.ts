@@ -21,7 +21,6 @@ const COMPONENT_COUNT = 4;
 const BYTES = COMPONENT_COUNT * F64_BYTES;
 
 export class Box2d {
-  /** @internal */
   readonly _data: number[];
 
   /**

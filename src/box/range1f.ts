@@ -17,7 +17,6 @@ const COMPONENT_COUNT = 2;
 const BYTES = COMPONENT_COUNT * F32_BYTES;
 
 export class Range1f {
-  /** @internal */
   readonly _data: Float32Array;
 
   /**

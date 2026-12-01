@@ -31,7 +31,6 @@ const BYTES = COMPONENT_COUNT * U32_BYTES;
 export class V4ui {
   static readonly __aardworxMathBrand: "V4ui" = "V4ui";
 
-  /** @internal */
   readonly _data: Uint32Array;
 
   /**

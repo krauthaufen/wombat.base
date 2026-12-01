@@ -21,7 +21,6 @@ const COMPONENT_COUNT = 4;
 const BYTES = COMPONENT_COUNT * F32_BYTES;
 
 export class Box2f {
-  /** @internal */
   readonly _data: Float32Array;
 
   /**

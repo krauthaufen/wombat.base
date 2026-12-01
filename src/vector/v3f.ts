@@ -47,7 +47,6 @@ export class V3f {
    * Backing storage. Length 3. Either freshly allocated (owned form)
    * or a subarray over a larger buffer (view form, returned by
    * `V3fArray.viewAt`).
-   * @internal
    */
   readonly _data: Float32Array;
 

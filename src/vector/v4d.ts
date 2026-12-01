@@ -31,7 +31,6 @@ const BYTES = COMPONENT_COUNT * F64_BYTES;
 export class V4d {
   static readonly __aardworxMathBrand: "V4d" = "V4d";
 
-  /** @internal */
   readonly _data: number[];
 
   constructor(x?: number, y?: number, z?: number, w?: number);

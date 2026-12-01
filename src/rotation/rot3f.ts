@@ -53,7 +53,7 @@ const AXIS_INDEX: Record<string, 0 | 1 | 2> = { x: 0, y: 1, z: 2 };
 export class Rot3f {
   static readonly __aardworxMathBrand: "Rot3f" = "Rot3f";
 
-  /** @internal storage = [W, X, Y, Z] */
+  /** storage = [W, X, Y, Z] */
   readonly _data: Float32Array;
 
   /** (w, x, y, z); (w, v); a rotation of either precision; an array [w, x, y, z], optionally from a start index. */

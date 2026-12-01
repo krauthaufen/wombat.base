@@ -27,7 +27,6 @@ const BYTES = COMPONENT_COUNT * F64_BYTES;
 export class Rot2d {
   static readonly __aardworxMathBrand: "Rot2d" = "Rot2d";
 
-  /** @internal */
   readonly _data: number[];
 
   /** From an angle in radians, or a rotation of either precision. */

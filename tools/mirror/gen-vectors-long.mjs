@@ -45,7 +45,6 @@ const COMPONENT_COUNT = ${n};
 const BYTES = COMPONENT_COUNT * 8;
 
 export class ${C} {
-  /** @internal */
   readonly _data: BigInt64Array;
 
   /** The components; one value for all of them; smaller vectors and numbers in a row; another vector of any kind; an array (and the index to start at). */

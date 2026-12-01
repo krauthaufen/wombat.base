@@ -35,7 +35,6 @@ export class V2f {
   /** Brand: marks this class as an aardvark math type for the operator plugin. */
   static readonly __aardworxMathBrand: "V2f" = "V2f";
 
-  /** @internal */
   readonly _data: Float32Array;
 
   constructor(x?: number, y?: number);

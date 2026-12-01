@@ -29,3 +29,9 @@ half-precision numeric types) live in `~/claude/wombat-todo.md`.
 - Spatial indices: KD-tree, octree (a BVH already exists).
 - Color-space conversions beyond linear↔sRGB.
 - File I/O / serialization.
+
+## Types of the widened vector members
+
+`clamp`, `min`, `max`, `round`, `lerp` and `distance` on the vector classes take Aardvark.Base's further overloads
+at run time (tools/mirror/gen-vectors.mjs widens them in a static block), but their TypeScript signatures are still
+the hand-written ones: `v.min(a, 2)` runs and does not type-check. The generator should write overload signatures.

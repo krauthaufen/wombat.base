@@ -25,7 +25,6 @@ const BYTES = COMPONENT_COUNT * 4;
 export class M34f {
   static readonly __aardworxMathBrand: "M34f" = "M34f";
 
-  /** @internal */
   readonly _data: Float32Array;
 
   constructor();

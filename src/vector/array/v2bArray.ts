@@ -14,7 +14,6 @@ export class V2bArray implements Iterable<V2b> {
 
   readonly length: number;
 
-  /** @internal */
   readonly _data: Uint8Array;
 
   constructor(length: number) {

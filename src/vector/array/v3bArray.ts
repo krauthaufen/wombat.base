@@ -14,7 +14,6 @@ export class V3bArray implements Iterable<V3b> {
 
   readonly length: number;
 
-  /** @internal */
   readonly _data: Uint8Array;
 
   constructor(length: number) {

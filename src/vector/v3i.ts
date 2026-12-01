@@ -30,7 +30,6 @@ const BYTES = COMPONENT_COUNT * I32_BYTES;
 export class V3i {
   static readonly __aardworxMathBrand: "V3i" = "V3i";
 
-  /** @internal */
   readonly _data: Int32Array;
 
   /** Three scalars or `(V2i, scalar)` / `(scalar, V2i)` promotion. */
