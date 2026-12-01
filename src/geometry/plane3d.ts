@@ -461,22 +461,17 @@ export class Plane3d {
       const n1 = t.transformDir(this.normal);
       return new Plane3d(n1, this.distance + t.trans.dot(n1));
     }
-    // Transform a point on the plane by forward.
-    const pOnPlane = this.normal.mul(this.distance);
-    const newPoint = t.forward.transformPos(pOnPlane);
-    // Transform normal by backward^T (covariant).
-    const bw = t.backward;
-    // build (backward^T) * normal
-    const nx = this.normal.x, ny = this.normal.y, nz = this.normal.z;
-    // backward is row-major M44d; backward^T means we use columns as rows.
-    // (backward^T)_ij = backward_ji. Apply to direction (no translation).
-    // newN_i = sum_j backward[j*4 + i] * n_j
-    const fwd = bw._data;
-    const nxN = fwd[0]! * nx + fwd[4]! * ny + fwd[8]! * nz;
-    const nyN = fwd[1]! * nx + fwd[5]! * ny + fwd[9]! * nz;
-    const nzN = fwd[2]! * nx + fwd[6]! * ny + fwd[10]! * nz;
-    const nNew = new V3d(nxN, nyN, nzN).normalize();
-    return new Plane3d(nNew, nNew.dot(newPoint));
+    // Aardvark.Base: the plane's four coefficients through the transposed backward matrix; the normal is not
+    // normalised, so under a scale the result has a normal of another length (call normalized on it then).
+    const b = t.backward._data, n = this.normal, d = this.distance;
+    return new Plane3d(
+      new V3d(
+        b[0]! * n.x + b[4]! * n.y + b[8]! * n.z - b[12]! * d,
+        b[1]! * n.x + b[5]! * n.y + b[9]! * n.z - b[13]! * d,
+        b[2]! * n.x + b[6]! * n.y + b[10]! * n.z - b[14]! * d,
+      ),
+      b[15]! * d - b[3]! * n.x - b[7]! * n.y - b[11]! * n.z,
+    );
   }
 
   equals(other: unknown): boolean {

@@ -30,13 +30,8 @@ export class Cylinder3d {
   get isValid(): boolean { return this.radius >= 0; }
   get isInvalid(): boolean { return this.radius < 0; }
 
-  /**
-   * Axis vector p1 - p0 (NOT normalised). Aardvark.Base's Axis is the segment from P0 to P1: that is
-   * {@link axisLine} here.
-   */
-  axis(): V3d { return this.p1.sub(this.p0); }
   /** The axis as the segment from P0 to P1 (Aardvark.Base's Axis). */
-  get axisLine(): Line3d { return new Line3d(this.p0, this.p1); }
+  get axis(): Line3d { return new Line3d(this.p0, this.p1); }
 
   /** Length of the cylinder along its axis. */
   height(): number { return this.p1.sub(this.p0).length(); }

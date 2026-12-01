@@ -2,8 +2,6 @@
  "missing": [
   "static .ctor(Cylinder3f)"
  ],
- "different": [
-  "Axis()"
- ],
+ "different": [],
  "untested": []
 }

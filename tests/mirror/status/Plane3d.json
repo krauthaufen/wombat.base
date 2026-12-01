@@ -2,9 +2,7 @@
  "missing": [
   "static .ctor(Plane3f)"
  ],
- "different": [
-  "Transformed(Trafo3d)"
- ],
+ "different": [],
  "untested": [
   "Intersects(Polygon3d)",
   "Intersects(Polygon3d,Double)",
