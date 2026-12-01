@@ -1,5 +1,10 @@
 {
- "missing": [],
+ "missing": [
+  "II()",
+  "IO()",
+  "OI()",
+  "OO()"
+ ],
  "different": [],
  "untested": [
   "Corners()",

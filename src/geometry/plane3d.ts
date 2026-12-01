@@ -24,6 +24,7 @@ import { Ellipse3d } from "./ellipse3d.js";
 import { Polygon3d } from "./polygon3d.js";
 import { combineHash, hashNumber } from "../internal/hash.js";
 import { TINY, isTiny, normalFrame, unit } from "./support3d.js";
+import { Plane3f } from "./plane3f.js";
 
 export class Plane3d {
   normal: V3d;
@@ -38,7 +39,10 @@ export class Plane3d {
   /** From the coefficients (a, b, c, d) of a x + b y + c z + d = 0. */
   constructor(coefficients: V4d);
   constructor(plane: Plane3d);
-  constructor(a: V3d | V4d | Plane3d, b?: number | V3d, c?: V3d) {
+  constructor(other: Plane3f);
+  constructor(a: V3d | V4d | Plane3d | Plane3f, b?: number | V3d, c?: V3d) {
+    // The Plane3 of the other precision: its parts, converted.
+    if (a instanceof Plane3f) a = new Plane3d(new V3d(a.normal), a.distance);
     if (c !== undefined) {
       const p0 = a as V3d;
       this.normal = unit((b as V3d).sub(p0).cross(c.sub(p0)));

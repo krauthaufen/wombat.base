@@ -4,13 +4,16 @@ import { V2d } from "../vector/v2d.js";
 import { Box2d } from "./box2d.js";
 import { Rot2d } from "../rotation/rot2d.js";
 import { Euclidean2d } from "../trafo/euclidean2d.js";
+import { OrientedBox2f } from "./orientedBox2f.js";
 
 export class OrientedBox2d {
   box: Box2d;
   trafo: Euclidean2d;
 
   /** (box), (box, rotation), (box, translation), (box, rotation, translation), (box, transform), or a copy. */
-  constructor(box: Box2d | OrientedBox2d, a?: Rot2d | V2d | Euclidean2d, b?: V2d) {
+  constructor(box: Box2d | OrientedBox2d | OrientedBox2f, a?: Rot2d | V2d | Euclidean2d, b?: V2d) {
+    // The OrientedBox2 of the other precision: its parts, converted.
+    if (box instanceof OrientedBox2f) box = new OrientedBox2d(new Box2d(box.box), new Euclidean2d(box.trafo));
     if (box instanceof OrientedBox2d) { this.box = box.box; this.trafo = box.trafo; return; }
     this.box = box;
     if (a === undefined) this.trafo = Euclidean2d.identity;

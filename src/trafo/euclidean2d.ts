@@ -14,6 +14,7 @@ import { M23d } from "../matrix/m23d.js";
 import { Similarity2d } from "../trafo/similarity2d.js";
 import { Affine2d } from "../trafo/affine2d.js";
 import { Scale2d } from "../trafo/scale2d.js";
+import { Euclidean2f } from "../trafo/euclidean2f.js";
 import { TINY, isMatrix, isTransformation, compose, transformationTimesMatrix, matrixTimesTransformation } from "./ops.js";
 // </generated imports>
 
@@ -124,9 +125,10 @@ export class Euclidean2d {
   constructor(rot: Rot2d, tX: number, tY: number);
   constructor(trans: V2d);
   constructor(tX: number, tY: number);
-  constructor(e: Euclidean2d);
+  constructor(e: Euclidean2d | Euclidean2f);
   constructor(a?: unknown, b?: unknown, c?: number) {
     if (a instanceof Euclidean2d) { this._rot = new Rot2d(a._rot); this._trans = V2d.copy(a._trans); }
+    else if (a instanceof Euclidean2f) { this._rot = new Rot2d(a._rot); this._trans = new V2d(a._trans); }
     else if (a instanceof Rot2d) { this._rot = new Rot2d(a); this._trans = b === undefined ? new V2d(0, 0) : b instanceof V2d ? V2d.copy(b) : new V2d(b as number, c!); }
     else if (a instanceof V2d) { this._rot = new Rot2d(); this._trans = V2d.copy(a); }
     else if (typeof a === "number") { this._rot = new Rot2d(); this._trans = new V2d(a, b as number); }

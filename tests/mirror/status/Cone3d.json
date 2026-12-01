@@ -1,7 +1,5 @@
 {
- "missing": [
-  "static .ctor(Cone3f)"
- ],
+ "missing": [],
  "different": [],
  "untested": []
 }

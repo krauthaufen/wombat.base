@@ -14,6 +14,7 @@ import { combineHash } from "../internal/hash.js";
 import { Trafo3d } from "./trafo3d.js";
 // <generated imports>
 import { M34d } from "../matrix/m34d.js";
+import { Affine3f } from "../trafo/affine3f.js";
 import { TINY, isMatrix, isTransformation, compose, transformationTimesMatrix, matrixTimesTransformation } from "./ops.js";
 // </generated imports>
 
@@ -189,9 +190,10 @@ export class Affine3d {
   /** (linear, trans); (linear, tx, ty, ...); a linear map; another Affine3d. */
   constructor(linear?: M33d, trans?: V3d);
   constructor(linear: M33d, tX: number, tY: number, tZ: number);
-  constructor(affine: Affine3d);
-  constructor(a?: M33d | Affine3d, b?: V3d | number, c?: number, e?: number) {
+  constructor(affine: Affine3d | Affine3f);
+  constructor(a?: M33d | Affine3d | Affine3f, b?: V3d | number, c?: number, e?: number) {
     if (a instanceof Affine3d) { this._linear = M33d.copy(a._linear); this._trans = V3d.copy(a._trans); }
+    else if (a instanceof Affine3f) { this._linear = new M33d(a._linear); this._trans = new V3d(a._trans); }
     else {
       this._linear = M33d.copy(a ?? M33d.identity);
       this._trans = b === undefined ? new V3d(0, 0, 0) : typeof b === "number" ? new V3d(b, c!, e!) : V3d.copy(b);

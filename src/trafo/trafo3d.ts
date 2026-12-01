@@ -32,6 +32,7 @@ import { Scale3d } from "./scale3d.js";
 import { combineHash } from "../internal/hash.js";
 import type { Transformation3 } from "./ops.js";
 import type { Hull3d } from "../geometry/hull3d.js";
+import { Trafo3f } from "./trafo3f.js";
 
 const DEG_TO_RAD = Math.PI / 180;
 
@@ -67,11 +68,12 @@ export class Trafo3d {
    */
   constructor();
   constructor(forward: M44d, backward: M44d);
-  constructor(trafo: Trafo3d | Transformation3);
-  constructor(a?: M44d | Trafo3d | Transformation3, b?: M44d) {
+  constructor(trafo: Trafo3d | Trafo3f | Transformation3);
+  constructor(a?: M44d | Trafo3d | Trafo3f | Transformation3, b?: M44d) {
     if (a === undefined) { this._forward = M44d.copy(M44d.identity); this._backward = M44d.copy(M44d.identity); }
     else if (a instanceof M44d) { this._forward = M44d.copy(a); this._backward = M44d.copy(b!); }
     else if (a instanceof Trafo3d) { this._forward = M44d.copy(a._forward); this._backward = M44d.copy(a._backward); }
+    else if (a instanceof Trafo3f) { this._forward = new M44d(a._forward); this._backward = new M44d(a._backward); }
     else if (a instanceof Rot3d) { this._forward = a.toMatrixHomogeneous(); this._backward = a.inverse().toMatrixHomogeneous(); }
     else { this._forward = a.toMatrix(); this._backward = a.inverse().toMatrix(); }
   }

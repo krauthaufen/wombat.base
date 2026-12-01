@@ -9,13 +9,16 @@ import type { Line2d } from "./line2d.js";
 import type { Ray2d } from "./ray2d.js";
 import { combineHash, hashNumber } from "../internal/hash.js";
 import * as G from "./fun2d.js";
+import { Plane2f } from "./plane2f.js";
 
 export class Plane2d {
   normal: V2d;
   distance: number;
 
   /** (normal, distance), (normal, a point on the line), or a copy. */
-  constructor(normal: V2d | Plane2d, distanceOrPoint?: number | V2d) {
+  constructor(normal: V2d | Plane2d | Plane2f, distanceOrPoint?: number | V2d) {
+    // The Plane2 of the other precision: its parts, converted.
+    if (normal instanceof Plane2f) normal = new Plane2d(new V2d(normal.normal), normal.distance);
     if (normal instanceof Plane2d) { this.normal = normal.normal; this.distance = normal.distance; return; }
     this.normal = normal;
     this.distance = typeof distanceOrPoint === "number" ? distanceOrPoint

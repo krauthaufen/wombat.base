@@ -1,7 +1,5 @@
 {
- "missing": [
-  "static .ctor(Cylinder3f)"
- ],
+ "missing": [],
  "different": [],
  "untested": []
 }

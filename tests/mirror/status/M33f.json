@@ -4,21 +4,9 @@
   "static .ctor(M23i)",
   "static .ctor(M33i)",
   "static .ctor(M34i)",
-  "static .ctor(M44i)",
-  "static Scale(Scale2f)",
-  "static Scale(Scale3f)",
-  "static Translation(Shift2f)"
+  "static .ctor(M44i)"
  ],
- "different": [
-  "static op_Addition(Double,M33f)",
-  "static op_Addition(M33f,Double)",
-  "static op_Division(Double,M33f)",
-  "static op_Division(M33f,Double)",
-  "static op_Multiply(Double,M33f)",
-  "static op_Multiply(M33f,Double)",
-  "static op_Subtraction(Double,M33f)",
-  "static op_Subtraction(M33f,Double)"
- ],
+ "different": [],
  "untested": [
   "Columns()",
   "Copy(Func`2)",

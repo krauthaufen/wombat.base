@@ -10,6 +10,7 @@ import { Line3d } from "./line3d.js";
 import { Circle3d } from "./circle3d.js";
 import { combineHash, hashNumber } from "../internal/hash.js";
 import { TINY, boxOfBoxes, unit } from "./support3d.js";
+import { Cylinder3f } from "./cylinder3f.js";
 
 export class Cylinder3d {
   p0: V3d;
@@ -20,7 +21,10 @@ export class Cylinder3d {
   constructor(p0: V3d, p1: V3d, radius: number);
   constructor(axis: Line3d, radius: number);
   constructor(cylinder: Cylinder3d);
-  constructor(a: V3d | Line3d | Cylinder3d, b?: V3d | number, c?: number) {
+  constructor(other: Cylinder3f);
+  constructor(a: V3d | Line3d | Cylinder3d | Cylinder3f, b?: V3d | number, c?: number) {
+    // The Cylinder3 of the other precision: its parts, converted.
+    if (a instanceof Cylinder3f) a = new Cylinder3d(new V3d(a.p0), new V3d(a.p1), a.radius);
     if (a instanceof Cylinder3d) { this.p0 = a.p0; this.p1 = a.p1; this.radius = a.radius; }
     else if (a instanceof Line3d) { this.p0 = a.p0; this.p1 = a.p1; this.radius = b as number; }
     else { this.p0 = a; this.p1 = b as V3d; this.radius = c!; }

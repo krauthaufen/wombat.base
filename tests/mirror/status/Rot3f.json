@@ -1,8 +1,5 @@
 {
- "missing": [
-  "static op_Multiply(Rot3f,Scale3f)",
-  "static op_Multiply(Rot3f,Shift3f)"
- ],
+ "missing": [],
  "different": [],
  "untested": [
   "static .ctor(QuaternionD)",

@@ -18,6 +18,7 @@ import { M33d } from "../matrix/m33d.js";
 import { M34d } from "../matrix/m34d.js";
 import { Affine3d } from "../trafo/affine3d.js";
 import { Scale3d } from "../trafo/scale3d.js";
+import { Similarity3f } from "../trafo/similarity3f.js";
 import { TINY, isMatrix, isTransformation, compose, transformationTimesMatrix, matrixTimesTransformation } from "./ops.js";
 // </generated imports>
 
@@ -182,9 +183,10 @@ export class Similarity3d {
   constructor(scale: number, rot: Rot3d, tX: number, tY: number, tZ: number);
   constructor(rot: Rot3d, trans: V3d);
   constructor(rot: Rot3d, tX: number, tY: number, tZ: number);
-  constructor(s: Similarity3d);
+  constructor(s: Similarity3d | Similarity3f);
   constructor(a?: unknown, b?: unknown, c?: unknown, e?: number, f?: number, g?: number) {
     if (a instanceof Similarity3d) { this._scale = a._scale; this._euclidean = a._euclidean; }
+    else if (a instanceof Similarity3f) { this._scale = a._scale; this._euclidean = new Euclidean3d(a._euclidean); }
     else if (typeof a === "number") { this._scale = a; this._euclidean = b === undefined ? Euclidean3d.identity : b instanceof Euclidean3d ? b : c instanceof V3d ? new Euclidean3d(b as Rot3d, c) : new Euclidean3d(b as Rot3d, c as number, e!, f!); }
     else if (a instanceof Euclidean3d) { this._euclidean = a; this._scale = typeof b === "number" ? b : 1; }
     else if (a instanceof Rot3d) { this._scale = 1; this._euclidean = b instanceof V3d ? new Euclidean3d(a, b) : new Euclidean3d(a, b as number, c as number, e!); }

@@ -1,0 +1,10 @@
+{
+ "missing": [],
+ "different": [],
+ "untested": [
+  "Copy(Func`2)",
+  "Points()",
+  "ToLine2d(Func`2)",
+  "static .ctor(IEnumerable`1)"
+ ]
+}

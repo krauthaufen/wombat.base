@@ -17,6 +17,7 @@ import { M33d } from "../matrix/m33d.js";
 import { M34d } from "../matrix/m34d.js";
 import { Similarity3d } from "../trafo/similarity3d.js";
 import { Affine3d } from "../trafo/affine3d.js";
+import { Euclidean3f } from "../trafo/euclidean3f.js";
 import { TINY, isMatrix, isTransformation, compose, transformationTimesMatrix, matrixTimesTransformation } from "./ops.js";
 // </generated imports>
 
@@ -164,9 +165,10 @@ export class Euclidean3d {
   constructor(rot: Rot3d, tX: number, tY: number, tZ: number);
   constructor(trans: V3d);
   constructor(tX: number, tY: number, tZ: number);
-  constructor(e: Euclidean3d);
+  constructor(e: Euclidean3d | Euclidean3f);
   constructor(a?: unknown, b?: unknown, c?: number, e?: number) {
     if (a instanceof Euclidean3d) { this._rot = new Rot3d(a._rot); this._trans = V3d.copy(a._trans); }
+    else if (a instanceof Euclidean3f) { this._rot = new Rot3d(a._rot); this._trans = new V3d(a._trans); }
     else if (a instanceof Rot3d) { this._rot = new Rot3d(a); this._trans = b === undefined ? new V3d(0, 0, 0) : b instanceof V3d ? V3d.copy(b) : new V3d(b as number, c!, e!); }
     else if (a instanceof V3d) { this._rot = new Rot3d(); this._trans = V3d.copy(a); }
     else if (typeof a === "number") { this._rot = new Rot3d(); this._trans = new V3d(a, b as number, c!); }

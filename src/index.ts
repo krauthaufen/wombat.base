@@ -77,19 +77,31 @@ export { Box2d } from "./box/box2d.js";
 export { Box3d } from "./box/box3d.js";
 
 // 3D transformations
+export { Shift3f } from "./trafo/shift3f.js";
 export { Shift3d } from "./trafo/shift3d.js";
+export { Scale3f } from "./trafo/scale3f.js";
 export { Scale3d } from "./trafo/scale3d.js";
+export { Euclidean3f } from "./trafo/euclidean3f.js";
 export { Euclidean3d } from "./trafo/euclidean3d.js";
+export { Similarity3f } from "./trafo/similarity3f.js";
 export { Similarity3d } from "./trafo/similarity3d.js";
+export { Affine3f } from "./trafo/affine3f.js";
 export { Affine3d } from "./trafo/affine3d.js";
+export { Trafo3f } from "./trafo/trafo3f.js";
 export { Trafo3d } from "./trafo/trafo3d.js";
 
 // 2D transformations
+export { Shift2f } from "./trafo/shift2f.js";
 export { Shift2d } from "./trafo/shift2d.js";
+export { Scale2f } from "./trafo/scale2f.js";
 export { Scale2d } from "./trafo/scale2d.js";
+export { Euclidean2f } from "./trafo/euclidean2f.js";
 export { Euclidean2d } from "./trafo/euclidean2d.js";
+export { Similarity2f } from "./trafo/similarity2f.js";
 export { Similarity2d } from "./trafo/similarity2d.js";
+export { Affine2f } from "./trafo/affine2f.js";
 export { Affine2d } from "./trafo/affine2d.js";
+export { Trafo2f } from "./trafo/trafo2f.js";
 export { Trafo2d } from "./trafo/trafo2d.js";
 
 // Linear algebra
@@ -107,30 +119,55 @@ export {
 } from "./linalg/matrix-view.js";
 
 // Geometry primitives
+export { Plane3f } from "./geometry/plane3f.js";
 export { Plane3d } from "./geometry/plane3d.js";
+export { Hull3f, FastHull3f } from "./geometry/hull3f.js";
 export { Hull3d, FastHull3d } from "./geometry/hull3d.js";
+export { OrientedBox3f } from "./box/orientedBox3f.js";
 export { OrientedBox3d } from "./box/orientedBox3d.js";
+export { OrientedBox2f } from "./box/orientedBox2f.js";
 export { OrientedBox2d } from "./box/orientedBox2d.js";
+export { Plane2f } from "./geometry/plane2f.js";
 export { Plane2d } from "./geometry/plane2d.js";
+export { Hull2f } from "./geometry/hull2f.js";
 export { Hull2d } from "./geometry/hull2d.js";
+export { Ellipse2f } from "./geometry/ellipse2f.js";
 export { Ellipse2d } from "./geometry/ellipse2d.js";
+export { Ray2f } from "./geometry/ray2f.js";
 export { Ray2d } from "./geometry/ray2d.js";
+export { Ray3f } from "./geometry/ray3f.js";
 export { Ray3d } from "./geometry/ray3d.js";
+export { Line2f } from "./geometry/line2f.js";
 export { Line2d } from "./geometry/line2d.js";
+export { Line3f } from "./geometry/line3f.js";
 export { Line3d } from "./geometry/line3d.js";
+export { Triangle2f } from "./geometry/triangle2f.js";
 export { Triangle2d } from "./geometry/triangle2d.js";
+export { Triangle3f } from "./geometry/triangle3f.js";
 export { Triangle3d } from "./geometry/triangle3d.js";
+export { Sphere3f } from "./geometry/sphere3f.js";
 export { Sphere3d } from "./geometry/sphere3d.js";
+export { Circle2f } from "./geometry/circle2f.js";
 export { Circle2d } from "./geometry/circle2d.js";
+export { Circle3f } from "./geometry/circle3f.js";
 export { Circle3d } from "./geometry/circle3d.js";
+export { Quad2f } from "./geometry/quad2f.js";
 export { Quad2d } from "./geometry/quad2d.js";
+export { Quad3f } from "./geometry/quad3f.js";
 export { Quad3d } from "./geometry/quad3d.js";
+export { Polygon2f } from "./geometry/polygon2f.js";
 export { Polygon2d } from "./geometry/polygon2d.js";
+export { Polygon3f } from "./geometry/polygon3f.js";
 export { Polygon3d } from "./geometry/polygon3d.js";
+export { Cylinder3f } from "./geometry/cylinder3f.js";
 export { Cylinder3d } from "./geometry/cylinder3d.js";
+export { Cone3f } from "./geometry/cone3f.js";
 export { Cone3d } from "./geometry/cone3d.js";
+export { Capsule3f } from "./geometry/capsule3f.js";
 export { Capsule3d } from "./geometry/capsule3d.js";
+export { Ellipse3f } from "./geometry/ellipse3f.js";
 export { Ellipse3d } from "./geometry/ellipse3d.js";
+export { Torus3f } from "./geometry/torus3f.js";
 export { Torus3d } from "./geometry/torus3d.js";
 export {
   type IIntersectable,

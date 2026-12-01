@@ -13,6 +13,7 @@ import { V3d } from "../vector/v3d.js";
 import { M23d } from "../matrix/m23d.js";
 import { Euclidean2d } from "../trafo/euclidean2d.js";
 import { Similarity2d } from "../trafo/similarity2d.js";
+import { Affine2f } from "../trafo/affine2f.js";
 import { TINY, isMatrix, isTransformation, compose, transformationTimesMatrix, matrixTimesTransformation } from "./ops.js";
 // </generated imports>
 
@@ -138,9 +139,10 @@ export class Affine2d {
   /** (linear, trans); (linear, tx, ty, ...); a linear map; another Affine2d. */
   constructor(linear?: M22d, trans?: V2d);
   constructor(linear: M22d, tX: number, tY: number);
-  constructor(affine: Affine2d);
-  constructor(a?: M22d | Affine2d, b?: V2d | number, c?: number) {
+  constructor(affine: Affine2d | Affine2f);
+  constructor(a?: M22d | Affine2d | Affine2f, b?: V2d | number, c?: number) {
     if (a instanceof Affine2d) { this._linear = M22d.copy(a._linear); this._trans = V2d.copy(a._trans); }
+    else if (a instanceof Affine2f) { this._linear = new M22d(a._linear); this._trans = new V2d(a._trans); }
     else {
       this._linear = M22d.copy(a ?? M22d.identity);
       this._trans = b === undefined ? new V2d(0, 0) : typeof b === "number" ? new V2d(b, c!) : V2d.copy(b);

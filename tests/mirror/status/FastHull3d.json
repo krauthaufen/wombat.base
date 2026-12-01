@@ -1,7 +1,5 @@
 {
- "missing": [
-  "static .ctor(FastHull3f)"
- ],
+ "missing": [],
  "different": [],
  "untested": []
 }

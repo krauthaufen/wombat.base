@@ -1,24 +1,25 @@
 {
  "missing": [
-  "GetClosestPointOn(Circle2f)",
-  "GetClosestPointOn(Plane2f)",
-  "GetClosestPointOn(Ray2f)",
   "GetClosestPointTOn(Ray2f)",
+  "GetMinimalDistanceTo(Line2f)",
+  "GetMinimalDistanceTo(Triangle2f)",
   "IsInsideInwardHull(Hull2f,Single)"
  ],
- "different": [],
+ "different": [
+  "GetClosestPointOn(Circle2f)",
+  "GetClosestPointOn(Line2f)",
+  "GetClosestPointOn(Plane2f)",
+  "GetClosestPointOn(Quad2f)",
+  "GetClosestPointOn(Ray2f)",
+  "GetClosestPointOn(Triangle2f)"
+ ],
  "untested": [
   "Copy(Func`2)",
   "Copy(Func`3)",
   "DirFlags()",
   "Elements()",
   "FloatToUnsignedBits()",
-  "GetClosestPointOn(Line2f)",
   "GetClosestPointOn(Polygon2f)",
-  "GetClosestPointOn(Quad2f)",
-  "GetClosestPointOn(Triangle2f)",
-  "GetMinimalDistanceTo(Line2f)",
-  "GetMinimalDistanceTo(Triangle2f)",
   "Lerp(V2ui,V2ui)",
   "Round(Int32,MidpointRounding)",
   "Round(MidpointRounding)",

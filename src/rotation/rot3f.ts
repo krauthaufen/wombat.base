@@ -13,6 +13,12 @@ import type { EulerOrder } from "./rot3d.js";
 // <generated imports>
 import { M34f } from "../matrix/m34f.js";
 import { Rot3d } from "../rotation/rot3d.js";
+import { Euclidean3f } from "../trafo/euclidean3f.js";
+import { Similarity3f } from "../trafo/similarity3f.js";
+import { Affine3f } from "../trafo/affine3f.js";
+import { Scale3f } from "../trafo/scale3f.js";
+import { Shift3f } from "../trafo/shift3f.js";
+import { Trafo3f } from "../trafo/trafo3f.js";
 // </generated imports>
 
 const F32_BYTES = 4;
@@ -632,7 +638,7 @@ export class Rot3f {
     return n > 0 ? new Rot3f(w / n, x / n, y / n, z / n) : new Rot3f(w, x, y, z);
   }
   /** From a homogeneous matrix without translation and perspective; throws otherwise. */
-  static fromM44f(m: M44f, epsilon: number = 1e-12): Rot3f {
+  static fromM44f(m: M44f, epsilon: number = 1e-5): Rot3f {
     const d = m._data;
     if (!(Math.abs(d[12]!) < epsilon && Math.abs(d[13]!) < epsilon && Math.abs(d[14]!) < epsilon)) throw new Error("Matrix contains perspective components.");
     if (!(Math.abs(d[3]!) <= epsilon && Math.abs(d[7]!) <= epsilon && Math.abs(d[11]!) <= epsilon)) throw new Error("Matrix contains translational component.");
@@ -640,6 +646,19 @@ export class Rot3f {
     const s = d[15]!;
     return Rot3f.fromM33f(M33f.fromArray([d[0]! / s, d[1]! / s, d[2]! / s, d[4]! / s, d[5]! / s, d[6]! / s, d[8]! / s, d[9]! / s, d[10]! / s]));
   }
+  static fromEuclidean3f(euclidean: Euclidean3f, epsilon: number = 1e-5): Rot3f {
+    const t = euclidean.trans;
+    if (!(Math.abs(t.x) <= epsilon && Math.abs(t.y) <= epsilon && Math.abs(t.z) <= epsilon)) throw new Error("Euclidean transformation contains translational component");
+    return euclidean.rot;
+  }
+  static fromSimilarity3f(similarity: Similarity3f, epsilon: number = 1e-5): Rot3f {
+    if (!(Math.abs(similarity.scale - 1) <= epsilon)) throw new Error("Similarity transformation contains scaling component");
+    const t = similarity.trans;
+    if (!(Math.abs(t.x) <= epsilon && Math.abs(t.y) <= epsilon && Math.abs(t.z) <= epsilon)) throw new Error("Similarity transformation contains translational component");
+    return similarity.rot;
+  }
+  static fromAffine3f(affine: Affine3f, epsilon: number = 1e-5): Rot3f { return Rot3f.fromM44f(affine.toMatrix(), epsilon); }
+  static fromTrafo3f(trafo: Trafo3f, epsilon: number = 1e-5): Rot3f { return Rot3f.fromM44f(trafo.forward, epsilon); }
   /** From roll (X), pitch (Y), yaw (Z) in radians: Z(yaw) * Y(pitch) * X(roll). */
   static rotationEuler(rollPitchYaw: V3f): Rot3f;
   static rotationEuler(roll: number, pitch: number, yaw: number): Rot3f;
@@ -684,6 +703,8 @@ export class Rot3f {
       if (b instanceof M33f) return M33f.fromArray(Rot3f._rotMul(r, b._data, 3));
       if (b instanceof M34f) return M34f.fromArray(Rot3f._rotMul(r, b._data, 4));
       if (b instanceof M44f) return M44f.fromArray(Rot3f._rotMul(r, b._data, 4));
+      if (b instanceof Shift3f) return new Euclidean3f(a, a.transform(b.v));
+      if (b instanceof Scale3f) { const s = b.v; return new Affine3f(M33f.fromArray([r[0]! * s.x, r[1]! * s.y, r[2]! * s.z, r[3]! * s.x, r[4]! * s.y, r[5]! * s.z, r[6]! * s.x, r[7]! * s.y, r[8]! * s.z]), new V3f(0, 0, 0)); }
       throw new Error("Rot3f *: unsupported operand");
     }
     const r = (b as Rot3f).toMatrix()._data;

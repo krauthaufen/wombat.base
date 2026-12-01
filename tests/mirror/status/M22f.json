@@ -4,15 +4,9 @@
   "static .ctor(M23i)",
   "static .ctor(M33i)",
   "static .ctor(M34i)",
-  "static .ctor(M44i)",
-  "static Scale(Scale2f)"
+  "static .ctor(M44i)"
  ],
- "different": [
-  "GetValue(V2l)",
-  "Minor(Int32,Int32)",
-  "static op_Division(Double,M22f)",
-  "static op_Division(M22f,Double)"
- ],
+ "different": [],
  "untested": [
   "Columns()",
   "Copy(Func`2)",

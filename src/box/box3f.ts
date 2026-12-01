@@ -12,6 +12,7 @@ import type { Box3d } from "../box/box3d.js";
 import type { Box3i } from "../box/box3i.js";
 // <generated imports>
 import { Range1f } from "../box/range1f.js";
+import { Sphere3f } from "../geometry/sphere3f.js";
 import type { M44f } from "../matrix/m44f.js";
 // </generated imports>
 
@@ -245,6 +246,11 @@ export class Box3f {
   minorDim(): number { const x = this.sizeX(), y = this.sizeY(), z = this.sizeZ(); let minor = 0; if (y < x) minor = 1; if (z < (minor === 1 ? y : x)) minor = 2; return minor; }
   boundingBox3f(): Box3f { const d = this._data; return new Box3f(d[0]!, d[1]!, d[2]!, d[3]!, d[4]!, d[5]!); }
   size3f(): V3f { return this.size(); }
+  boundingSphere3f(): Sphere3f {
+    if (this.isInvalid()) return new Sphere3f(new V3f(NaN, NaN, NaN), -1);
+    const c = this.center(), s = this.size();
+    return new Sphere3f(new V3f(c.x, c.y, c.z), 0.5 * Math.sqrt(s.x * s.x + s.y * s.y + s.z * s.z));
+  }
   /** By a vector or a number on every side, by one vector for min and one for max, or by a number per side (minX, maxX, minY, maxY, minZ, maxZ). */
   enlargedBy(a0: V3f | number, a1?: V3f | number, a2?: number, a3?: number, a4?: number, a5?: number): Box3f {
     const d = this._data;

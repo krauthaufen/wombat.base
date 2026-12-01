@@ -1,7 +1,5 @@
 {
- "missing": [
-  "static .ctor(Trafo2f)"
- ],
+ "missing": [],
  "different": [],
  "untested": []
 }

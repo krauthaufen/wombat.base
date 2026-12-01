@@ -1,0 +1,12 @@
+{"type":"Ellipse2f","members":[
+{"kind":"ctor","static":true,"name":".ctor","from":"Ellipse2f","params":["V2f","V2f","V2f"],"returns":"Ellipse2f","cases":[]},
+{"kind":"ctor","static":true,"name":".ctor","from":"Ellipse2f","params":["Ellipse2f"],"returns":"Ellipse2f","cases":[]},
+{"kind":"ctor","static":true,"name":".ctor","from":"Ellipse2f","params":["Ellipse2d"],"returns":"Ellipse2f","cases":[]},
+{"kind":"property","static":true,"name":"Zero","from":"Ellipse2f","params":[],"returns":"Ellipse2f","cases":[]},
+{"kind":"method","static":true,"name":"FromConjugateDiameters","from":"Ellipse2f","params":["V2f","V2f","V2f"],"returns":"Ellipse2f","cases":[]},
+{"kind":"mutator","static":false,"name":"ForEachVector","from":"Ellipse2f","params":["Int32","Action`2"],"returns":"Ellipse2f","cases":[]},
+{"kind":"operator","static":true,"name":"op_Equality","from":"Ellipse2f","params":["Ellipse2f","Ellipse2f"],"returns":"Boolean","cases":[]},
+{"kind":"operator","static":true,"name":"op_Inequality","from":"Ellipse2f","params":["Ellipse2f","Ellipse2f"],"returns":"Boolean","cases":[]},
+{"kind":"extension","static":false,"name":"ApproximateEquals","from":"Fun","params":["Ellipse2f","Single"],"returns":"Boolean","cases":[]},
+{"kind":"extension","static":false,"name":"ApproximateEquals","from":"Fun","params":["Ellipse2f"],"returns":"Boolean","cases":[]}
+]}

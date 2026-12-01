@@ -9,6 +9,7 @@ import { initMatrix, type MatrixLike } from "./support.js";
 import * as S from "./support.js";
 import { M22d } from "./m22d.js";
 import type { Rot2f } from "../rotation/rot2f.js";
+import type { Scale2f } from "../trafo/scale2f.js";
 import { V2i } from "../vector/v2i.js";
 import { V3f } from "../vector/v3f.js";
 import { V4f } from "../vector/v4f.js";
@@ -369,7 +370,7 @@ export class M22f {
   static fromAntiDiagonal(v: V2f): M22f;
   static fromAntiDiagonal(...args: number[] | [V2f]): M22f { const v = S.values(args, 2); const m = new M22f(); for (let i = 0; i < 2; i++) m._data[i * 2 + 1 - i] = v[i]!; return m; }
   /** A scaling matrix from factors, a vector or a Scale. */
-  static scale(...args: number[] | [V2f]): M22f { const v = S.values(args, 2); const m = new M22f(); for (let i = 0; i < 2; i++) m._data[i * 3] = i < v.length ? v[i]! : 1; return m; }
+  static scale(...args: number[] | [V2f | Scale2f]): M22f { const v = S.values(args, 2); const m = new M22f(); for (let i = 0; i < 2; i++) m._data[i * 3] = i < v.length ? v[i]! : 1; return m; }
   /** A rotation matrix: by an angle in radians (2D), from a Rot,. */
   static rotation(angleInRadians: number): M22f;
   static rotation(r: Rot2f): M22f;

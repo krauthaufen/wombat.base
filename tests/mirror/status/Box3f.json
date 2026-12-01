@@ -1,23 +1,10 @@
 {
- "missing": [
-  "BoundingSphere3f()",
-  "Contains(Cylinder3f)",
-  "Contains(Sphere3f)",
-  "Intersects(Cylinder3f)",
-  "Intersects(Plane3f,Single)",
-  "Intersects(Sphere3f)",
-  "Transformed(Trafo3f)"
- ],
+ "missing": [],
  "different": [],
  "untested": [
-  "Contains(Quad3f)",
-  "Contains(Triangle3f)",
   "Corners()",
   "GetIntersectionSignsWithPlane(Plane3f,Single)",
-  "Intersects(Line3f)",
   "Intersects(Polygon3f)",
-  "Intersects(Quad3f)",
-  "Intersects(Triangle3f)",
   "IntersectsLine(V3f,V3f,Flags,Flags)",
   "IntersectsQuad(V3f,V3f,V3f,V3f,Flags,Flags,Flags,Flags)",
   "IntersectsTriangle(V3f,V3f,V3f,Flags,Flags,Flags)",

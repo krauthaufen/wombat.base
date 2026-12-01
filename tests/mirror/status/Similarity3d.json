@@ -1,7 +1,5 @@
 {
- "missing": [
-  "static .ctor(Similarity3f)"
- ],
+ "missing": [],
  "different": [],
  "untested": []
 }

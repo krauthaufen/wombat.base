@@ -1,7 +1,5 @@
 {
- "missing": [
-  "static .ctor(Ray2f)"
- ],
+ "missing": [],
  "different": [],
  "untested": []
 }

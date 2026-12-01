@@ -1,7 +1,5 @@
 {
- "missing": [
-  "static .ctor(OrientedBox2f)"
- ],
+ "missing": [],
  "different": [],
  "untested": []
 }

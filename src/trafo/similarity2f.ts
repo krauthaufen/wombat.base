@@ -1,0 +1,229 @@
+// Do not edit; generated from src/trafo/similarity2d.ts by tools/mirror/gen-float.mjs.
+// Similarity2f — Euclidean2f composed with a uniform scalar scale.
+// Action: scale-then-rotate-then-translate.
+
+import { V2f } from "../vector/v2f.js";
+import { Rot2f } from "../rotation/rot2f.js";
+import { M33f } from "../matrix/m33f.js";
+import { Shift2f } from "./shift2f.js";
+import { combineHash, hashNumber } from "../internal/hash.js";
+import { Euclidean2f } from "./euclidean2f.js";
+import { Trafo2f } from "./trafo2f.js";
+// <generated imports>
+import { V3f } from "../vector/v3f.js";
+import { M22f } from "../matrix/m22f.js";
+import { M23f } from "../matrix/m23f.js";
+import { Affine2f } from "../trafo/affine2f.js";
+import { Scale2f } from "../trafo/scale2f.js";
+import { Similarity2d } from "../trafo/similarity2d.js";
+import { TINY, isMatrix, isTransformation, compose, transformationTimesMatrix, matrixTimesTransformation } from "./opsf.js";
+// </generated imports>
+
+const DEG_TO_RAD = Math.PI / 180;
+
+export class Similarity2f {
+  static readonly __aardworxMathBrand: "Similarity2f" = "Similarity2f";
+
+  /** @internal */
+  readonly _euclidean: Euclidean2f;
+  /** @internal */
+  readonly _scale: number;
+
+
+  // Made on first use: the trafo classes import one another, so nothing of another class may be needed while a module loads.
+  private static _identity: Similarity2f | undefined;
+  static get identity(): Similarity2f { return Similarity2f._identity ??= new Similarity2f(Euclidean2f.identity, 1); }
+
+  static fromEuclideanAndScale(e: Euclidean2f, s: number): Similarity2f {
+    return new Similarity2f(e, s);
+  }
+
+  static translation(v: V2f): Similarity2f;
+  static translation(tx: number, ty: number): Similarity2f;
+  static translation(shift: Shift2f): Similarity2f;
+  static translation(a: V2f | number | Shift2f, b?: number): Similarity2f {
+    let v: V2f;
+    if (typeof a === "number") v = new V2f(a, b!);
+    else if (a instanceof Shift2f) v = a.offset;
+    else v = a;
+    return new Similarity2f(Euclidean2f.fromTranslation(v), 1);
+  }
+  static rotation(rad: number): Similarity2f;
+  static rotation(r: Rot2f): Similarity2f;
+  static rotation(arg: number | Rot2f): Similarity2f {
+    const r = typeof arg === "number" ? Rot2f.fromRadians(arg) : arg;
+    return new Similarity2f(Euclidean2f.fromRotation(r), 1);
+  }
+  static rotationInDegrees(deg: number): Similarity2f {
+    return Similarity2f.rotation(deg * DEG_TO_RAD);
+  }
+  /** Uniform scaling. */
+  static scaling(s: number): Similarity2f {
+    return new Similarity2f(Euclidean2f.identity, s);
+  }
+
+  get euclidean(): Euclidean2f { return this._euclidean; }
+  get scale(): number { return Math.fround(this._scale); }
+  get rot(): Rot2f { return this._euclidean.rot; }
+  get trans(): V2f { return this._euclidean.trans; }
+
+  transformPos(p: V2f): V2f { return this.transform(p); }
+  transformDir(d: V2f): V2f {
+    return this._euclidean.rot.transform(d.mul(this._scale));
+  }
+
+  mul(other: Similarity2f): Similarity2f {
+    const a = this, b = other;
+    const newRot = a._euclidean.rot.mul(b._euclidean.rot);
+    const newTrans = a._euclidean.rot.transform(b._euclidean.trans).mul(a._scale).add(a._euclidean.trans);
+    return new Similarity2f(
+      Euclidean2f.fromRotationAndTranslation(newRot, newTrans),
+      a._scale * b._scale,
+    );
+  }
+
+  then(other: Similarity2f): Similarity2f { return other.mul(this); }
+
+  inverse(): Similarity2f {
+    const invScale = 1 / this._scale;
+    const invRot = this._euclidean.rot.inverse();
+    const invTrans = invRot.transform(this._euclidean.trans).mul(-invScale);
+    return new Similarity2f(
+      Euclidean2f.fromRotationAndTranslation(invRot, invTrans),
+      invScale,
+    );
+  }
+
+  toMatrix(): M33f {
+    const a = this._euclidean.rot.radians;
+    const c = Math.cos(a), s = Math.sin(a);
+    const sc = this._scale;
+    const m = new M33f();
+    const d = m._data;
+    d[0] = c * sc; d[1] = -s * sc; d[2] = this._euclidean.trans.x;
+    d[3] = s * sc; d[4] =  c * sc; d[5] = this._euclidean.trans.y;
+    d[6] = 0;      d[7] =  0;      d[8] = 1;
+    return m;
+  }
+
+  toTrafo2f(): Trafo2f {
+    return Trafo2f.fromMatrices(this.toMatrix(), this.inverse().toMatrix());
+  }
+
+  equals(other: unknown): boolean {
+    if (this === other) return true;
+    if (!(other instanceof Similarity2f)) return false;
+    return this._euclidean.equals(other._euclidean) && this._scale === other._scale;
+  }
+
+  approxEqual(other: Similarity2f, eps: number): boolean {
+    return this._euclidean.approxEqual(other._euclidean, eps)
+        && Math.abs(this._scale - other._scale) <= eps;
+  }
+
+  getHashCode(): number {
+    return combineHash(this._euclidean.getHashCode(), hashNumber(this._scale));
+  }
+
+  toString(): string {
+    return `Similarity2f(${this._euclidean.toString()}, ${this._scale})`;
+  }
+
+  *[Symbol.iterator](): Iterator<number> {
+    yield* this._euclidean;
+    yield this._scale;
+  }
+
+  // ---------- operator overloads (boperators) ----------
+  // <generated by tools/mirror/gen-trafos.mjs: do not edit>
+  /** (scale, euclidean); (scale, rot, trans); (scale, rot, tx, ty, ...); the same without the scale (1); a scale; another Similarity2f; and (euclidean, scale). */
+  constructor(euclidean?: Euclidean2f, scale?: number);
+  constructor(scale: number, euclidean?: Euclidean2f);
+  constructor(scale: number, rot: Rot2f, trans: V2f);
+  constructor(scale: number, rot: Rot2f, tX: number, tY: number);
+  constructor(rot: Rot2f, trans: V2f);
+  constructor(rot: Rot2f, tX: number, tY: number);
+  constructor(s: Similarity2f | Similarity2d);
+  constructor(a?: unknown, b?: unknown, c?: unknown, e?: number, f?: number) {
+    if (a instanceof Similarity2f) { this._scale = Math.fround(a._scale); this._euclidean = a._euclidean; }
+    else if (a instanceof Similarity2d) { this._scale = Math.fround(a._scale); this._euclidean = new Euclidean2f(a._euclidean); }
+    else if (typeof a === "number") { this._scale = Math.fround(a); this._euclidean = b === undefined ? Euclidean2f.identity : b instanceof Euclidean2f ? b : c instanceof V2f ? new Euclidean2f(b as Rot2f, c) : new Euclidean2f(b as Rot2f, c as number, e!); }
+    else if (a instanceof Euclidean2f) { this._euclidean = a; this._scale = Math.fround(typeof b === "number" ? b : 1); }
+    else if (a instanceof Rot2f) { this._scale = 1; this._euclidean = b instanceof V2f ? new Euclidean2f(a, b) : new Euclidean2f(a, b as number, c as number); }
+    else if (a === undefined) { this._euclidean = Euclidean2f.identity; this._scale = Math.fround(typeof b === "number" ? b : 1); }
+    else throw new Error("Similarity2f: unsupported constructor arguments");
+  }
+  static "=="(a: Similarity2f, b: Similarity2f): boolean { return a._scale === b._scale && Euclidean2f["=="](a._euclidean, b._euclidean); }
+  static "!="(a: Similarity2f, b: Similarity2f): boolean { return !Similarity2f["=="](a, b); }
+  /** Within the tolerance; with three tolerances they are for the rotation's angle, the translation and the scale. */
+  approximateEquals(o: Similarity2f, tolerance: number = TINY, posTolerance: number = tolerance, scaleTolerance: number = tolerance): boolean {
+    return Math.abs(this._scale - o._scale) <= scaleTolerance && this._euclidean.approximateEquals(o._euclidean, tolerance, posTolerance);
+  }
+  /** From a rotation matrix times a uniform scale (within epsilon, else it throws) and a translation. */
+  static fromM22fAndV2f(m: M22f, trans: V2f, epsilon: number = 1e-5): Similarity2f {
+    const a = m._data;
+    const s0 = Math.sqrt(a[0]! * a[0]! + a[2]! * a[2]!); const s1 = Math.sqrt(a[1]! * a[1]! + a[3]! * a[3]!);
+    const s = Math.pow(s0 * s1, 1 / 2); // geometric mean of the scales
+    if (!(Math.abs(s0 / s - 1) < epsilon && Math.abs(s1 / s - 1) < epsilon)) throw new Error("Matrix features non-uniform scaling");
+    return new Similarity2f(s, Euclidean2f.fromM22fAndV2f(M22f.fromArray(Array.from(a, (x) => x / s)), trans));
+  }
+  static fromM23f(m: M23f, epsilon: number = 1e-5): Similarity2f {
+    const a = m._data;
+    return Similarity2f.fromM22fAndV2f(M22f.fromArray([a[0]!, a[1]!, a[3]!, a[4]!]), new V2f(a[2]!, a[5]!), epsilon);
+  }
+  /** From a homogeneous matrix without perspective; throws otherwise. */
+  static fromM33f(m: M33f, epsilon: number = 1e-5): Similarity2f {
+    const h = m._data;
+    if (!(Math.abs(h[6]!) < epsilon && Math.abs(h[7]!) < epsilon)) throw new Error("Matrix contains perspective components.");
+    if (Math.abs(h[8]!) < epsilon) throw new Error("Matrix is not homogeneous.");
+    const w = h[8]!;
+    return Similarity2f.fromM22fAndV2f(M22f.fromArray([h[0]! / w, h[1]! / w, h[3]! / w, h[4]! / w]), new V2f(h[2]!, h[5]!), epsilon);
+  }
+  /** From a scale with the same factor on every axis (within epsilon, else it throws). */
+  static fromScale2f(scale: Scale2f, epsilon: number = 1e-5): Similarity2f {
+    const s = Math.pow(scale.x * scale.y, 1 / 2);
+    if (!(Math.abs(scale.x - s) <= epsilon && Math.abs(scale.y - s) <= epsilon)) throw new Error("Matrix features non-uniform scaling");
+    return new Similarity2f(s, Euclidean2f.identity);
+  }
+  static fromAffine2f(affine: Affine2f, epsilon: number = 1e-5): Similarity2f { return Similarity2f.fromM33f(affine.toMatrix(), epsilon); }
+  static fromTrafo2f(trafo: Trafo2f, epsilon: number = 1e-5): Similarity2f { return Similarity2f.fromM33f(trafo.forward, epsilon); }
+  /** A point (scaled, rotated, then translated); for a homogeneous vector the translation counts with its last component. */
+  transform(p: V2f): V2f;
+  transform(p: V3f): V3f;
+  transform(p: V2f | V3f): V2f | V3f {
+    const s = this._scale;
+    if (p instanceof V2f) return this._euclidean.transform(new V2f(p.x * s, p.y * s));
+    return this._euclidean.transform(new V3f(p.x * s, p.y * s, p.z));
+  }
+  invTransformDir(v: V2f): V2f { const r = this._euclidean.invTransformDir(v), s = this._scale; return new V2f(r.x / s, r.y / s); }
+  invTransformPos(p: V2f): V2f { const r = this._euclidean.invTransformPos(p), s = this._scale; return new V2f(r.x / s, r.y / s); }
+  static "*"(a: Similarity2f, b: Similarity2f): Similarity2f;
+  static "*"(a: Similarity2f, v: V3f): V3f;
+  static "*"(a: Similarity2f, b: M22f): M23f;
+  static "*"(a: M22f, b: Similarity2f): M23f;
+  static "*"(a: Similarity2f, b: M23f): M23f;
+  static "*"(a: M23f, b: Similarity2f): M23f;
+  static "*"(a: Similarity2f, b: M33f): M33f;
+  static "*"(a: M33f, b: Similarity2f): M33f;
+  static "*"(a: Similarity2f, b: Rot2f): Similarity2f;
+  static "*"(a: Rot2f, b: Similarity2f): Similarity2f;
+  static "*"(a: Similarity2f, b: Shift2f): Similarity2f;
+  static "*"(a: Shift2f, b: Similarity2f): Similarity2f;
+  static "*"(a: Similarity2f, b: Euclidean2f): Similarity2f;
+  static "*"(a: Euclidean2f, b: Similarity2f): Similarity2f;
+  static "*"(a: Similarity2f, b: Scale2f): Affine2f;
+  static "*"(a: Scale2f, b: Similarity2f): Affine2f;
+  static "*"(a: unknown, b: unknown): unknown {
+    if (a instanceof Similarity2f) {
+      if (b instanceof Similarity2f) return a.mul(b);
+      if (b instanceof V3f) return a.transform(b);
+      if (isMatrix(b)) return transformationTimesMatrix(a, b);
+      if (isTransformation(b)) return compose(a, b);
+    } else if (b instanceof Similarity2f) {
+      if (isMatrix(a)) return matrixTimesTransformation(a, b);
+      if (isTransformation(a)) return compose(a, b);
+    }
+    throw new Error("Similarity2f *: unsupported operands");
+  }
+  // </generated>
+}

@@ -7,12 +7,15 @@ import { Box2d } from "../box/box2d.js";
 import { Plane2d } from "./plane2d.js";
 import type { Trafo2d } from "../trafo/trafo2d.js";
 import { combineHash } from "../internal/hash.js";
+import { Hull2f } from "./hull2f.js";
 
 export class Hull2d {
   planeArray: Plane2d[] | null;
 
   /** A hull of count planes still to set, of the planes given, around a box (normals pointing in), or a copy of a hull. */
-  constructor(planes: number | Plane2d[] | Box2d | Hull2d | null) {
+  constructor(planes: number | Plane2d[] | Box2d | Hull2d | null | Hull2f) {
+    // The Hull2 of the other precision: its parts, converted.
+    if (planes instanceof Hull2f) planes = new Hull2d(planes.planeArray === null ? null : planes.planeArray.map((p) => new Plane2d(p)));
     if (planes === null) this.planeArray = null;
     else if (typeof planes === "number") this.planeArray = Array.from({ length: planes }, () => new Plane2d(new V2d(0, 0), 0));
     else if (Array.isArray(planes)) this.planeArray = planes;

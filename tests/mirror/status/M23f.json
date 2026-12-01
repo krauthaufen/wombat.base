@@ -4,14 +4,9 @@
   "static .ctor(M23i)",
   "static .ctor(M33i)",
   "static .ctor(M34i)",
-  "static .ctor(M44i)",
-  "static Translation(Shift2f)"
+  "static .ctor(M44i)"
  ],
- "different": [
-  "GetValue(V2l)",
-  "static op_Division(Double,M23f)",
-  "static op_Division(M23f,Double)"
- ],
+ "different": [],
  "untested": [
   "Columns()",
   "Copy(Func`2)",

@@ -6,6 +6,7 @@ import { Box3d } from "../box/box3d.js";
 import { Circle3d } from "./circle3d.js";
 import { combineHash, hashNumber } from "../internal/hash.js";
 import { TINY, unit } from "./support3d.js";
+import { Torus3f } from "./torus3f.js";
 
 export class Torus3d {
   position: V3d;
@@ -15,7 +16,10 @@ export class Torus3d {
 
   constructor(position: V3d, direction: V3d, majorRadius: number, minorRadius: number);
   constructor(torus: Torus3d);
-  constructor(a: V3d | Torus3d, direction?: V3d, majorRadius?: number, minorRadius?: number) {
+  constructor(other: Torus3f);
+  constructor(a: V3d | Torus3d | Torus3f, direction?: V3d, majorRadius?: number, minorRadius?: number) {
+    // The Torus3 of the other precision: its parts, converted.
+    if (a instanceof Torus3f) a = new Torus3d(new V3d(a.position), new V3d(a.direction), a.majorRadius, a.minorRadius);
     if (a instanceof Torus3d) { this.position = a.position; this.direction = a.direction; this.majorRadius = a.majorRadius; this.minorRadius = a.minorRadius; }
     else { this.position = a; this.direction = direction!; this.majorRadius = majorRadius!; this.minorRadius = minorRadius!; }
   }

@@ -1,7 +1,5 @@
 {
- "missing": [
-  "static .ctor(Euclidean3f)"
- ],
+ "missing": [],
  "different": [],
  "untested": [
   "static FromAffine3d(Affine3d,Double)",

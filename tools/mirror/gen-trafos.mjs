@@ -31,6 +31,8 @@ function names(n) {
   d.byVector = (p, f) => d.vectors.map((cls, i) => (i < d.vectors.length - 1 ? `${p} instanceof ${cls} ? ${d.vec(cls, p, f)} : ` : d.vec(cls, p, f))).join("");
   d.vectorOverloads = (name) => d.vectors.map((cls) => `  ${name}(p: ${cls}): ${cls};`).join("\n");
   d.vectorUnion = d.vectors.join(" | ");
+  /** The class of the other precision (tools/mirror/gen-float.mjs writes it from this one, with the names swapped). */
+  d.twin = (cls) => cls.slice(0, -1) + "f";
   /** Index of row i, column j in the flat n x n, n x (n+1) or (n+1) x (n+1) matrix. */
   d.m = (i, j) => i * n + j; d.ma = (i, j) => i * (n + 1) + j; d.mh = (i, j) => i * (n + 1) + j;
   /** Throws unless the bottom row of the homogeneous matrix (flat array h) is (0 .. 0 w) with w not tiny. */
@@ -64,14 +66,14 @@ function vectorTrafo(d, kind) {
   const op = kind === "shift" ? "+" : "*", inv = kind === "shift" ? "-" : "/";
   const members = [
     ["constructor", false, `  /** ${kind === "shift" ? "(x, y, ...)" : "(x, y, ...); one factor for all axes"}; a vector; another ${T}; an array, optionally from a start index. */
-  constructor(${kind === "shift" ? "offset" : "scale"}?: ${d.V} | ${T} | { readonly v: ${d.V} | { ${d.each((k) => `readonly ${k}: number`, "; ")} } });
+  constructor(${kind === "shift" ? "offset" : "scale"}?: ${d.V} | ${d.twin(d.V)} | ${T} | ${d.twin(T)} | { readonly v: ${d.V} | { ${d.each((k) => `readonly ${k}: number`, "; ")} } });
 ${kind === "scale" ? "  constructor(uniform: number);\n" : ""}  constructor(${d.params("s")});
   constructor(array: ArrayLike<number>, start?: number);
   constructor(a?: unknown, b?: number${d.is3 ? ", c?: number" : ""}) {
     if (a === undefined) this.${f} = new ${d.V}(${d.each(() => (kind === "shift" ? "0" : "1"))});
     else if (typeof a === "number") this.${f} = ${kind === "scale" ? `b === undefined ? new ${d.V}(${d.each(() => "a")}) : ` : ""}new ${d.V}(a, b!${d.is3 ? ", c!" : ""});
-    else if (a instanceof ${d.V}) this.${f} = ${d.V}.copy(a);
-    else if (a instanceof ${T}) this.${f} = ${d.V}.copy(a.${f});
+    else if (a instanceof ${d.V} || a instanceof ${d.twin(d.V)}) this.${f} = new ${d.V}(${d.each((k) => `a.${k}`)});
+    else if (a instanceof ${T} || a instanceof ${d.twin(T)}) this.${f} = new ${d.V}(${d.each((k) => `a.${f}.${k}`)});
     else if ((a as { v?: unknown }).v !== undefined) { const v = (a as { v: ${d.V} }).v; this.${f} = new ${d.V}(${d.each((k) => `v.${k}`)}); }
     else { const array = a as ArrayLike<number>, start = b ?? 0; this.${f} = new ${d.V}(${d.each((_, i) => `array[start + ${i}]!`)}); }
   }`],
@@ -179,9 +181,10 @@ function euclidean(d) {
   constructor(rot: ${d.Rot}, ${d.params("t")});
   constructor(trans: ${d.V});
   constructor(${d.params("t")});
-  constructor(e: ${T});
+  constructor(e: ${T} | ${d.twin(T)});
   constructor(a?: unknown, b?: unknown, ${d.is3 ? "c?: number, e?: number" : "c?: number"}) {
     if (a instanceof ${T}) { this._rot = new ${d.Rot}(a._rot); this._trans = ${d.V}.copy(a._trans); }
+    else if (a instanceof ${d.twin(T)}) { this._rot = new ${d.Rot}(a._rot); this._trans = new ${d.V}(a._trans); }
     else if (a instanceof ${d.Rot}) { this._rot = new ${d.Rot}(a); this._trans = b === undefined ? ${zero} : b instanceof ${d.V} ? ${d.V}.copy(b) : new ${d.V}(b as number, c!${d.is3 ? ", e!" : ""}); }
     else if (a instanceof ${d.V}) { this._rot = new ${d.Rot}(); this._trans = ${d.V}.copy(a); }
     else if (typeof a === "number") { this._rot = new ${d.Rot}(); this._trans = new ${d.V}(a, b as number${d.is3 ? ", c!" : ""}); }
@@ -253,9 +256,10 @@ function similarity(d) {
   constructor(scale: number, rot: ${d.Rot}, ${d.params("t")});
   constructor(rot: ${d.Rot}, trans: ${d.V});
   constructor(rot: ${d.Rot}, ${d.params("t")});
-  constructor(s: ${T});
+  constructor(s: ${T} | ${d.twin(T)});
   constructor(a?: unknown, b?: unknown, c?: unknown, e?: number, f?: number${d.is3 ? ", g?: number" : ""}) {
     if (a instanceof ${T}) { this._scale = a._scale; this._euclidean = a._euclidean; }
+    else if (a instanceof ${d.twin(T)}) { this._scale = a._scale; this._euclidean = new ${E}(a._euclidean); }
     else if (typeof a === "number") { this._scale = a; this._euclidean = b === undefined ? ${E}.identity : b instanceof ${E} ? b : c instanceof ${d.V} ? new ${E}(b as ${d.Rot}, c) : new ${E}(b as ${d.Rot}, c as number, e!${d.is3 ? ", f!" : ""}); }
     else if (a instanceof ${E}) { this._euclidean = a; this._scale = typeof b === "number" ? b : 1; }
     else if (a instanceof ${d.Rot}) { this._scale = 1; this._euclidean = b instanceof ${d.V} ? new ${E}(a, b) : new ${E}(a, b as number, c as number${d.is3 ? ", e!" : ""}); }
@@ -343,9 +347,10 @@ function affine(d) {
     ["constructor", false, `  /** (linear, trans); (linear, tx, ty, ...); a linear map; another ${T}. */
   constructor(linear?: ${d.M}, trans?: ${d.V});
   constructor(linear: ${d.M}, ${d.params("t")});
-  constructor(affine: ${T});
-  constructor(a?: ${d.M} | ${T}, b?: ${d.V} | number, ${d.is3 ? "c?: number, e?: number" : "c?: number"}) {
+  constructor(affine: ${T} | ${d.twin(T)});
+  constructor(a?: ${d.M} | ${T} | ${d.twin(T)}, b?: ${d.V} | number, ${d.is3 ? "c?: number, e?: number" : "c?: number"}) {
     if (a instanceof ${T}) { this._linear = ${d.M}.copy(a._linear); this._trans = ${d.V}.copy(a._trans); }
+    else if (a instanceof ${d.twin(T)}) { this._linear = new ${d.M}(a._linear); this._trans = new ${d.V}(a._trans); }
     else {
       this._linear = ${d.M}.copy(a ?? ${d.M}.identity);
       this._trans = b === undefined ? ${zero} : typeof b === "number" ? new ${d.V}(b, c!${d.is3 ? ", e!" : ""}) : ${d.V}.copy(b);
@@ -431,7 +436,9 @@ const families = [
 const dirs = { rotation: /^Rot/, trafo: /^(Euclidean|Similarity|Affine|Scale|Shift|Trafo)/, matrix: /^M\d\d/, vector: /^V\d/ };
 const dirOf = (cls) => Object.keys(dirs).find((k) => dirs[k].test(cls));
 const importable = ["V2d", "V3d", "V4d", "M22d", "M23d", "M33d", "M34d", "M44d", "Rot2d", "Rot3d",
-  "Euclidean2d", "Euclidean3d", "Similarity2d", "Similarity3d", "Affine2d", "Affine3d", "Scale2d", "Scale3d", "Shift2d", "Shift3d", "Trafo2d", "Trafo3d"];
+  "Euclidean2d", "Euclidean3d", "Similarity2d", "Similarity3d", "Affine2d", "Affine3d", "Scale2d", "Scale3d", "Shift2d", "Shift3d", "Trafo2d", "Trafo3d",
+  // the twins of the other precision, which the constructors take
+  "V2f", "V3f", "Euclidean2f", "Euclidean3f", "Similarity2f", "Similarity3f", "Affine2f", "Affine3f", "Scale2f", "Scale3f", "Shift2f", "Shift3f"];
 const fromOps = ["TINY", "isMatrix", "isTransformation", "compose", "transformationTimesMatrix", "matrixTimesTransformation"];
 const escape = (s) => s.replace(/[.*+?^${}()|[\]\\/]/g, "\\$&");
 

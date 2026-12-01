@@ -6,10 +6,7 @@
   "static .ctor(M34i)",
   "static .ctor(M44i)"
  ],
- "different": [
-  "GetValue(V2l)",
-  "Minor(Int32,Int32)"
- ],
+ "different": [],
  "untested": [
   "Columns()",
   "Copy(Func`2)",

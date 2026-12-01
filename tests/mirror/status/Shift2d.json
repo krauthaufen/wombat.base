@@ -1,7 +1,5 @@
 {
- "missing": [
-  "static .ctor(Shift2f)"
- ],
+ "missing": [],
  "different": [],
  "untested": [
   "static FromAffine2d(Affine2d,Double)",

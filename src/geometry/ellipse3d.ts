@@ -4,6 +4,7 @@
 import { V3d } from "../vector/v3d.js";
 import { combineHash } from "../internal/hash.js";
 import { TINY, isTiny } from "./support3d.js";
+import { Ellipse3f } from "./ellipse3f.js";
 
 export class Ellipse3d {
   center: V3d;
@@ -13,7 +14,10 @@ export class Ellipse3d {
 
   constructor(center: V3d, normal: V3d, axis0: V3d, axis1: V3d);
   constructor(ellipse: Ellipse3d);
-  constructor(a: V3d | Ellipse3d, normal?: V3d, axis0?: V3d, axis1?: V3d) {
+  constructor(other: Ellipse3f);
+  constructor(a: V3d | Ellipse3d | Ellipse3f, normal?: V3d, axis0?: V3d, axis1?: V3d) {
+    // The Ellipse3 of the other precision: its parts, converted.
+    if (a instanceof Ellipse3f) a = new Ellipse3d(new V3d(a.center), new V3d(a.normal), new V3d(a.axis0), new V3d(a.axis1));
     if (a instanceof Ellipse3d) { this.center = a.center; this.normal = a.normal; this.axis0 = a.axis0; this.axis1 = a.axis1; }
     else { this.center = a; this.normal = normal!; this.axis0 = axis0!; this.axis1 = axis1!; }
   }

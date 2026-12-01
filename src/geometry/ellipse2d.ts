@@ -3,6 +3,7 @@
 
 import { V2d } from "../vector/v2d.js";
 import { combineHash } from "../internal/hash.js";
+import { Ellipse2f } from "./ellipse2f.js";
 
 const TINY = 4 * 2.220446049250313e-16;
 
@@ -12,7 +13,9 @@ export class Ellipse2d {
   axis1: V2d;
 
   /** (center, axis0, axis1), or a copy. */
-  constructor(center: V2d | Ellipse2d, axis0?: V2d, axis1?: V2d) {
+  constructor(center: V2d | Ellipse2d | Ellipse2f, axis0?: V2d, axis1?: V2d) {
+    // The Ellipse2 of the other precision: its parts, converted.
+    if (center instanceof Ellipse2f) center = new Ellipse2d(new V2d(center.center), new V2d(center.axis0), new V2d(center.axis1));
     if (center instanceof Ellipse2d) { this.center = center.center; this.axis0 = center.axis0; this.axis1 = center.axis1; return; }
     this.center = center;
     this.axis0 = axis0!;
