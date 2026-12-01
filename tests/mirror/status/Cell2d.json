@@ -1,26 +1,15 @@
 {
  "missing": [
-  "Exponent()",
-  "GetCenter()",
-  "GetQuadrant(Cell2d)",
-  "GetQuadrant(Int32)",
-  "IsCenteredAtOrigin()",
-  "IsInvalid()",
-  "IsValid()",
-  "Quadrant()",
-  "TouchesOrigin()",
   "static .ctor(V2l,Int32)",
-  "static GetCommonRoot(Cell2d,Cell2d)",
-  "static GetCommonRoot(Cell2d[])",
-  "static Invalid()",
   "static op_LeftShift(Cell2d,Int32)",
   "static op_RightShift(Cell2d,Int32)"
  ],
  "different": [
-  "BoundingBox()",
   "Children()",
-  "Intersects(Cell2d)",
+  "GetQuadrant(Int32)",
   "Parent()",
+  "X()",
+  "Y()",
   "static .ctor(Box2d)",
   "static .ctor(Box2f)",
   "static .ctor(Cell2d)",
@@ -33,6 +22,9 @@
   "static .ctor(V2d[])",
   "static .ctor(V2f[])",
   "static .ctor(V2i,Int32)",
+  "static GetCommonRoot(Cell2d,Cell2d)",
+  "static GetCommonRoot(Cell2d[])",
+  "static Invalid()",
   "static Unit()"
  ],
  "untested": [
