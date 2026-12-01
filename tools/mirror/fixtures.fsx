@@ -125,6 +125,7 @@ let rec write (sb: StringBuilder) (v: obj) : bool =
 let rec typeName (t: Type) = if t.IsArray then typeName (t.GetElementType()) + "[]" else t.Name
 let flags = BindingFlags.Public ||| BindingFlags.Instance ||| BindingFlags.Static ||| BindingFlags.DeclaredOnly
 let swizzle = Text.RegularExpressions.Regex "^[XYZWOIN]{2,4}$"
+let isSwizzle (t: Type) (n: string) = t.Name.Length >= 3 && t.Name[0] = 'V' && Char.IsDigit t.Name[1] && swizzle.IsMatch n   // a cell's XYZ is a member like any other
 let skipName (n: string) = n = "Equals" || n = "GetHashCode" || n = "ToString" || n = "Parse" || n = "GetObjectData" || n = "CopyTo" || n = "GetEnumerator" || n.StartsWith "set_" || n = "op_Explicit" || n = "op_Implicit"
 IO.Directory.CreateDirectory outDir |> ignore
 let mutable written = 0
@@ -138,6 +139,10 @@ for typeNameArg in args[2..] do
         else 0
     let emit (kind: string) (isStatic: bool) (name: string) (ps: ParameterInfo[]) (ret: Type) (from: string) (invoke: obj -> obj[] -> obj) =
         let mutator = ret = typeof<Void> && not isStatic && kind = "method"
+        // A float matrix with a double number (Aardvark.Base answers with the double matrix) cannot be told from the
+        // same call with a float number where every number is a double: only the float form is mirrored.
+        let floatMatrix = typeNameArg.Length = 4 && typeNameArg[0] = 'M' && typeNameArg.EndsWith "f"
+        if floatMatrix && kind = "operator" && ps |> Array.exists (fun p -> p.ParameterType = typeof<float>) then () else
         if skipName name || (ret = typeof<Void> && not mutator) || ps |> Array.exists (fun p -> p.ParameterType.IsByRef || p.IsOut) then () else
         let kind = if mutator then "mutator" else kind
         let ret = if mutator then t else ret
@@ -154,8 +159,15 @@ for typeNameArg in args[2..] do
                 let self = if isStatic then null else (let o = pick typeNameArg 0 in match t.GetConstructor [| t |] with null -> (if o.GetType().IsValueType then Runtime.CompilerServices.RuntimeHelpers.GetObjectValue o else o) | copy -> copy.Invoke [| o |])
                 let a = ps |> Array.mapi (fun j p -> pick (typeName p.ParameterType) (j + 1))
                 // An index beyond the type's components reads whatever lies behind the value in Aardvark.Base: no such call.
-                let indexed = (name = "GetValue" || name = "SetValue" || name = "Row" || name = "Column" || name = "get_Item") && indexLimit > 0
-                if indexed && a |> Array.exists (function :? int as i -> i >= indexLimit | :? int64 as i -> i >= int64 indexLimit | _ -> false) then () else
+                let indexed = (name = "GetValue" || name = "SetValue" || name = "Row" || name = "Column" || name = "get_Item" || name = "Minor") && indexLimit > 0
+                let beyond (x: obj) =
+                    match x with
+                    | :? int as i -> i >= indexLimit
+                    | :? int64 as i -> i >= int64 indexLimit
+                    | null -> false
+                    | v when v.GetType().Name.StartsWith "V2" && (v.GetType().Name.EndsWith "l" || v.GetType().Name.EndsWith "i") -> Convert.ToInt64(prop v "X") >= int64 indexLimit || Convert.ToInt64(prop v "Y") >= int64 indexLimit || Convert.ToInt64(prop v "X") < 0L || Convert.ToInt64(prop v "Y") < 0L
+                    | _ -> false
+                if indexed && a |> Array.exists beyond then () else
                     let one = StringBuilder()
                     let ok =
                         try
@@ -178,8 +190,8 @@ for typeNameArg in args[2..] do
     let emit kind isStatic name ps ret from invoke = try emit kind isStatic name ps ret from invoke with _ -> ()
     for c in t.GetConstructors flags do emit "ctor" true ".ctor" (c.GetParameters()) t t.Name (fun _ a -> c.Invoke a)
     for p in t.GetProperties flags do
-        if p.GetIndexParameters().Length = 0 && not (isNull p.GetMethod) && not (swizzle.IsMatch p.Name) then emit "property" p.GetMethod.IsStatic p.Name [||] p.PropertyType t.Name (fun s _ -> p.GetValue s)
-    for f in t.GetFields flags do if not (swizzle.IsMatch f.Name) then emit "property" f.IsStatic f.Name [||] f.FieldType t.Name (fun s _ -> f.GetValue s)
+        if p.GetIndexParameters().Length = 0 && not (isNull p.GetMethod) && not (isSwizzle t p.Name) then emit "property" p.GetMethod.IsStatic p.Name [||] p.PropertyType t.Name (fun s _ -> p.GetValue s)
+    for f in t.GetFields flags do if not (isSwizzle t f.Name) then emit "property" f.IsStatic f.Name [||] f.FieldType t.Name (fun s _ -> f.GetValue s)
     for m in t.GetMethods flags do
         if not m.IsSpecialName && not m.IsGenericMethod then emit "method" m.IsStatic m.Name (m.GetParameters()) m.ReturnType t.Name (fun s a -> m.Invoke(s, a))
         elif m.Name.StartsWith "op_" then emit "operator" true m.Name (m.GetParameters()) m.ReturnType t.Name (fun _ a -> m.Invoke(null, a))
