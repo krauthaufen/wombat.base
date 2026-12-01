@@ -90,6 +90,14 @@ function members({ cls: T, n, s }) {
   // ---- the sentinels ----
   add("invalid", true, `  /** Aardvark.Base's invalid ${isBox ? "box" : "range"}: min above max at the largest parseable values. */\n  static get invalid(): ${T} { return ${mk(idx.map(() => MAX[s]), idx.map(() => MIN[s]))}; }`);
   add("infinite", true, `  static get infinite(): ${T} { return ${mk(idx.map(() => MIN[s]), idx.map(() => MAX[s]))}; }`);
+  if (isBox) {
+    // Corners by name: O takes the minimum, I the maximum of a coordinate (OOI of a Box3: min.x, min.y, max.z).
+    const words = (k) => (k === 0 ? [""] : words(k - 1).flatMap((w) => [w + "O", w + "I"]));
+    for (const w of words(n)) add(w.toLowerCase(), false, `  get ${w.toLowerCase()}(): ${V} { ${D} return ${mkV([...w].map((l, i) => (l === "O" ? lo(i) : hi(i))))}; }`);
+    // A Box3 seen along an axis: the box of two of its coordinates.
+    if (n === 3) for (const [a, b] of [[0, 1], [0, 2], [1, 0], [1, 2], [2, 0], [2, 1]])
+      add(ax[a] + ax[b], false, `  get ${ax[a]}${ax[b]}(): Box2${s} { ${D} return new Box2${s}(${lo(a)}, ${lo(b)}, ${hi(a)}, ${hi(b)}); }`);
+  }
   add("unit", true, `  static get unit(): ${T} { return ${mk(idx.map(() => "0"), idx.map(() => "1"))}; }`);
 
   // ---- factories ----
@@ -561,7 +569,7 @@ function members({ cls: T, n, s }) {
   return out;
 }
 
-const known = ["V2d", "V3d", "V2f", "V3f", "V2i", "V3i", "Range1d", "Range1f", "Range1i", "Box2d", "Box3d", "Sphere3d", "Sphere3f", "Circle2d", "Circle2f"];
+const known = ["V2d", "V3d", "V2f", "V3f", "V2i", "V3i", "Range1d", "Range1f", "Range1i", "Box2d", "Box3d", "Box2f", "Box2i", "Sphere3d", "Sphere3f", "Circle2d", "Circle2f"];
 const typeOnly = ["M33d", "M33f", "M44d", "M44f"];
 let generated = 0;
 for (const c of classes) {

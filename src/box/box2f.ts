@@ -200,6 +200,10 @@ export class Box2f {
   /** Aardvark.Base's invalid box: min above max at the largest parseable values. */
   static get invalid(): Box2f { return new Box2f(3.402820018375656e+38, 3.402820018375656e+38, -3.402820018375656e+38, -3.402820018375656e+38); }
   static get infinite(): Box2f { return new Box2f(-3.402820018375656e+38, -3.402820018375656e+38, 3.402820018375656e+38, 3.402820018375656e+38); }
+  get oo(): V2f { const d = this._data; return new V2f(d[0]!, d[1]!); }
+  get oi(): V2f { const d = this._data; return new V2f(d[0]!, d[3]!); }
+  get io(): V2f { const d = this._data; return new V2f(d[2]!, d[1]!); }
+  get ii(): V2f { const d = this._data; return new V2f(d[2]!, d[3]!); }
   static get unit(): Box2f { return new Box2f(0, 0, 1, 1); }
   /** @internal */
   static _size(a: any, b?: number): V2f { return typeof a === "number" ? new V2f(a, b!) : typeof a.x === "number" ? a : a.size2f(); }

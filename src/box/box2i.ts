@@ -213,6 +213,10 @@ export class Box2i {
   /** Aardvark.Base's invalid box: min above max at the largest parseable values. */
   static get invalid(): Box2i { return new Box2i(2147483647, 2147483647, -2147483648, -2147483648); }
   static get infinite(): Box2i { return new Box2i(-2147483648, -2147483648, 2147483647, 2147483647); }
+  get oo(): V2i { const d = this._data; return new V2i(d[0]!, d[1]!); }
+  get oi(): V2i { const d = this._data; return new V2i(d[0]!, d[3]!); }
+  get io(): V2i { const d = this._data; return new V2i(d[2]!, d[1]!); }
+  get ii(): V2i { const d = this._data; return new V2i(d[2]!, d[3]!); }
   static get unit(): Box2i { return new Box2i(0, 0, 1, 1); }
   /** @internal */
   static _size(a: any, b?: number): V2i { return typeof a === "number" ? new V2i(a, b!) : typeof a.x === "number" ? a : a.size2i(); }

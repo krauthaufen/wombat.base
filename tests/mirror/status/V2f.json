@@ -1,18 +1,6 @@
 {
- "missing": [
-  "GetClosestPointTOn(Ray2f)",
-  "GetMinimalDistanceTo(Line2f)",
-  "GetMinimalDistanceTo(Triangle2f)",
-  "IsInsideInwardHull(Hull2f,Single)"
- ],
- "different": [
-  "GetClosestPointOn(Circle2f)",
-  "GetClosestPointOn(Line2f)",
-  "GetClosestPointOn(Plane2f)",
-  "GetClosestPointOn(Quad2f)",
-  "GetClosestPointOn(Ray2f)",
-  "GetClosestPointOn(Triangle2f)"
- ],
+ "missing": [],
+ "different": [],
  "untested": [
   "Copy(Func`2)",
   "Copy(Func`3)",

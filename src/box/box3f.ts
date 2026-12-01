@@ -12,6 +12,7 @@ import type { Box3d } from "../box/box3d.js";
 import type { Box3i } from "../box/box3i.js";
 // <generated imports>
 import { Range1f } from "../box/range1f.js";
+import { Box2f } from "../box/box2f.js";
 import { Sphere3f } from "../geometry/sphere3f.js";
 import type { M44f } from "../matrix/m44f.js";
 // </generated imports>
@@ -217,6 +218,20 @@ export class Box3f {
   /** Aardvark.Base's invalid box: min above max at the largest parseable values. */
   static get invalid(): Box3f { return new Box3f(3.402820018375656e+38, 3.402820018375656e+38, 3.402820018375656e+38, -3.402820018375656e+38, -3.402820018375656e+38, -3.402820018375656e+38); }
   static get infinite(): Box3f { return new Box3f(-3.402820018375656e+38, -3.402820018375656e+38, -3.402820018375656e+38, 3.402820018375656e+38, 3.402820018375656e+38, 3.402820018375656e+38); }
+  get ooo(): V3f { const d = this._data; return new V3f(d[0]!, d[1]!, d[2]!); }
+  get ooi(): V3f { const d = this._data; return new V3f(d[0]!, d[1]!, d[5]!); }
+  get oio(): V3f { const d = this._data; return new V3f(d[0]!, d[4]!, d[2]!); }
+  get oii(): V3f { const d = this._data; return new V3f(d[0]!, d[4]!, d[5]!); }
+  get ioo(): V3f { const d = this._data; return new V3f(d[3]!, d[1]!, d[2]!); }
+  get ioi(): V3f { const d = this._data; return new V3f(d[3]!, d[1]!, d[5]!); }
+  get iio(): V3f { const d = this._data; return new V3f(d[3]!, d[4]!, d[2]!); }
+  get iii(): V3f { const d = this._data; return new V3f(d[3]!, d[4]!, d[5]!); }
+  get xy(): Box2f { const d = this._data; return new Box2f(d[0]!, d[1]!, d[3]!, d[4]!); }
+  get xz(): Box2f { const d = this._data; return new Box2f(d[0]!, d[2]!, d[3]!, d[5]!); }
+  get yx(): Box2f { const d = this._data; return new Box2f(d[1]!, d[0]!, d[4]!, d[3]!); }
+  get yz(): Box2f { const d = this._data; return new Box2f(d[1]!, d[2]!, d[4]!, d[5]!); }
+  get zx(): Box2f { const d = this._data; return new Box2f(d[2]!, d[0]!, d[5]!, d[3]!); }
+  get zy(): Box2f { const d = this._data; return new Box2f(d[2]!, d[1]!, d[5]!, d[4]!); }
   static get unit(): Box3f { return new Box3f(0, 0, 0, 1, 1, 1); }
   /** @internal */
   static _size(a: any, b?: number): V3f { return typeof a.x === "number" ? a : a.size3f(); }

@@ -14,6 +14,7 @@ import type { Box3f } from "../box/box3f.js";
 import { V3d } from "../vector/v3d.js";
 import { V3f } from "../vector/v3f.js";
 import { Range1i } from "../box/range1i.js";
+import { Box2i } from "../box/box2i.js";
 import { Sphere3d } from "../geometry/sphere3d.js";
 import type { M44d } from "../matrix/m44d.js";
 // </generated imports>
@@ -224,6 +225,20 @@ export class Box3i {
   /** Aardvark.Base's invalid box: min above max at the largest parseable values. */
   static get invalid(): Box3i { return new Box3i(2147483647, 2147483647, 2147483647, -2147483648, -2147483648, -2147483648); }
   static get infinite(): Box3i { return new Box3i(-2147483648, -2147483648, -2147483648, 2147483647, 2147483647, 2147483647); }
+  get ooo(): V3i { const d = this._data; return new V3i(d[0]!, d[1]!, d[2]!); }
+  get ooi(): V3i { const d = this._data; return new V3i(d[0]!, d[1]!, d[5]!); }
+  get oio(): V3i { const d = this._data; return new V3i(d[0]!, d[4]!, d[2]!); }
+  get oii(): V3i { const d = this._data; return new V3i(d[0]!, d[4]!, d[5]!); }
+  get ioo(): V3i { const d = this._data; return new V3i(d[3]!, d[1]!, d[2]!); }
+  get ioi(): V3i { const d = this._data; return new V3i(d[3]!, d[1]!, d[5]!); }
+  get iio(): V3i { const d = this._data; return new V3i(d[3]!, d[4]!, d[2]!); }
+  get iii(): V3i { const d = this._data; return new V3i(d[3]!, d[4]!, d[5]!); }
+  get xy(): Box2i { const d = this._data; return new Box2i(d[0]!, d[1]!, d[3]!, d[4]!); }
+  get xz(): Box2i { const d = this._data; return new Box2i(d[0]!, d[2]!, d[3]!, d[5]!); }
+  get yx(): Box2i { const d = this._data; return new Box2i(d[1]!, d[0]!, d[4]!, d[3]!); }
+  get yz(): Box2i { const d = this._data; return new Box2i(d[1]!, d[2]!, d[4]!, d[5]!); }
+  get zx(): Box2i { const d = this._data; return new Box2i(d[2]!, d[0]!, d[5]!, d[3]!); }
+  get zy(): Box2i { const d = this._data; return new Box2i(d[2]!, d[1]!, d[5]!, d[4]!); }
   static get unit(): Box3i { return new Box3i(0, 0, 0, 1, 1, 1); }
   /** @internal */
   static _size(a: any, b?: number): V3i { return typeof a.x === "number" ? a : a.size3i(); }
