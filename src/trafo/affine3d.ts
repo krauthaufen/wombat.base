@@ -113,21 +113,9 @@ export class Affine3d {
 
   // ---------- shear ----------
 
-  static shearYZ(factorY: number, factorZ: number): Affine3d {
-    const m = M33d.copy(M33d.identity);
-    m._data[1] = factorY; m._data[2] = factorZ;
-    return new Affine3d(m, V3d.zero);
-  }
-  static shearXZ(factorX: number, factorZ: number): Affine3d {
-    const m = M33d.copy(M33d.identity);
-    m._data[3] = factorX; m._data[5] = factorZ;
-    return new Affine3d(m, V3d.zero);
-  }
-  static shearXY(factorX: number, factorY: number): Affine3d {
-    const m = M33d.copy(M33d.identity);
-    m._data[6] = factorX; m._data[7] = factorY;
-    return new Affine3d(m, V3d.zero);
-  }
+  static shearYZ(factorY: number, factorZ: number): Affine3d { return new Affine3d(M33d.shearYZ(factorY, factorZ), V3d.zero); }
+  static shearXZ(factorX: number, factorZ: number): Affine3d { return new Affine3d(M33d.shearXZ(factorX, factorZ), V3d.zero); }
+  static shearXY(factorX: number, factorY: number): Affine3d { return new Affine3d(M33d.shearXY(factorX, factorY), V3d.zero); }
 
   get linear(): M33d { return this._linear; }
   get trans(): V3d { return this._trans; }

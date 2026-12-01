@@ -109,25 +109,6 @@ export class M44f {
     return m;
   }
 
-  /** Shear along the x-axis: x' = x + factorY*y + factorZ*z. */
-  static shearYZ(factorY: number, factorZ: number): M44f {
-    const m = M44f.copy(M44f.identity);
-    m._data[1] = factorY; m._data[2] = factorZ;
-    return m;
-  }
-  /** Shear along the y-axis: y' = y + factorX*x + factorZ*z. */
-  static shearXZ(factorX: number, factorZ: number): M44f {
-    const m = M44f.copy(M44f.identity);
-    m._data[4] = factorX; m._data[6] = factorZ;
-    return m;
-  }
-  /** Shear along the z-axis: z' = z + factorX*x + factorY*y. */
-  static shearXY(factorX: number, factorY: number): M44f {
-    const m = M44f.copy(M44f.identity);
-    m._data[8] = factorX; m._data[9] = factorY;
-    return m;
-  }
-
   static rotationX(rad: number): M44f {
     const c = Math.cos(rad), s = Math.sin(rad);
     const m = new M44f();
@@ -165,11 +146,6 @@ export class M44f {
     m._data[10] = 1;
     m._data[15] = 1;
     return m;
-  }
-
-  /** Rotation from yaw/pitch/roll (Z·Y·X intrinsic). */
-  static rotationEuler(yaw: number, pitch: number, roll: number): M44f {
-    return M44f.rotationZ(yaw).mul(M44f.rotationY(pitch)).mul(M44f.rotationX(roll));
   }
 
   // ---------- element accessors (row-major: index = r*4 + c) ----------
@@ -711,6 +687,13 @@ export class M44f {
   static rotationInDegrees(a: V3f, angle: number): M44f {
     return M44f.rotation(a, angle * (Math.PI / 180));
   }
+  /** From roll (X), pitch (Y) and yaw (Z) in radians, or a vector of them; the rotation order is Z, Y, X. */
+  static rotationEuler(rollInRadians: number, pitchInRadians: number, yawInRadians: number): M44f;
+  static rotationEuler(rollPitchYawInRadians: V3f): M44f;
+  static rotationEuler(a: number | V3f, pitch?: number, yaw?: number): M44f {
+    const [w, x, y, z] = typeof a === "number" ? S.eulerQuat(a, pitch!, yaw!) : S.eulerQuat(a._data[0]!, a._data[1]!, a._data[2]!);
+    const m = new M44f(); S.setIdentity(m._data, 4, 4); S.setRotation(m._data, 4, w, x, y, z); return m;
+  }
   /** From roll (X), pitch (Y) and yaw (Z) in degrees, or a vector of them; the rotation order is Z, Y, X. */
   static rotationEulerInDegrees(rollInDegrees: number, pitchInDegrees: number, yawInDegrees: number): M44f;
   static rotationEulerInDegrees(rollPitchYawInDegrees: V3f): M44f;
@@ -723,6 +706,9 @@ export class M44f {
   static rotationXInDegrees(angleDegrees: number): M44f { return M44f.rotationX(angleDegrees * (Math.PI / 180)); }
   static rotationYInDegrees(angleDegrees: number): M44f { return M44f.rotationY(angleDegrees * (Math.PI / 180)); }
   static rotationZInDegrees(angleDegrees: number): M44f { return M44f.rotationZ(angleDegrees * (Math.PI / 180)); }
+  static shearXY(factorX: number, factorY: number): M44f { const m = new M44f(); S.setIdentity(m._data, 4, 4); m._data[2] = factorX; m._data[6] = factorY; return m; }
+  static shearXZ(factorX: number, factorZ: number): M44f { const m = new M44f(); S.setIdentity(m._data, 4, 4); m._data[1] = factorX; m._data[9] = factorZ; return m; }
+  static shearYZ(factorY: number, factorZ: number): M44f { const m = new M44f(); S.setIdentity(m._data, 4, 4); m._data[4] = factorY; m._data[8] = factorZ; return m; }
   static divideByInt(m: M44f, x: number): M44f { return S.elementwise(new M44f(), m, x, (a, b) => a / b); }
   static neg(a: M44f): M44f { return a.neg(); }
   static "+"(a: M44f, b: M44f): M44f;

@@ -207,9 +207,10 @@ describe("parity — rotation(Rot*) overload + InDegrees", () => {
 
 describe("parity — shear, view, projection, basis", () => {
   it("shearXY/XZ/YZ on Trafo3d", () => {
-    expect(Trafo3d.shearXY(2, 0).transform(new V3d(1, 0, 0)).toArray()).toEqual([1, 0, 2]);
-    expect(Trafo3d.shearXZ(2, 0).transform(new V3d(1, 0, 0)).toArray()).toEqual([1, 2, 0]);
-    expect(Trafo3d.shearYZ(2, 0).transform(new V3d(0, 1, 0)).toArray()).toEqual([2, 1, 0]);
+    // As Aardvark.Base: shearXY adds z times the factors to x and y, shearXZ y to x and z, shearYZ x to y and z.
+    expect(Trafo3d.shearXY(2, 0).transform(new V3d(0, 0, 1)).toArray()).toEqual([2, 0, 1]);
+    expect(Trafo3d.shearXZ(2, 0).transform(new V3d(0, 1, 0)).toArray()).toEqual([2, 1, 0]);
+    expect(Trafo3d.shearYZ(2, 0).transform(new V3d(1, 0, 0)).toArray()).toEqual([1, 2, 0]);
   });
   it("viewTrafoRH places eye at origin, looks toward -Z", () => {
     const eye = new V3d(0, 0, 5);
@@ -282,7 +283,7 @@ describe("parity — M44d/M44f/M33d/M33f overloads", () => {
     expect(M44d.translation(1, 2, 3).transformPos(V3d.zero).toArray()).toEqual([1, 2, 3]);
     expect(M44f.translation(1, 2, 3).transformPos(new V3f(0, 0, 0)).toArray()).toEqual([1, 2, 3]);
     expect(M44d.scaling(2, 3, 4).transformDir(new V3d(1, 1, 1)).toArray()).toEqual([2, 3, 4]);
-    expect(M44d.shearXY(2, 0).transformDir(new V3d(1, 0, 0)).toArray()).toEqual([1, 0, 2]);
+    expect(M44d.shearXY(2, 0).transformDir(new V3d(0, 0, 1)).toArray()).toEqual([2, 0, 1]);
   });
   it("M33d translation(x,y) + scaling(x,y)", () => {
     expect(M33d.translation(1, 2)._data[2]).toBe(1);

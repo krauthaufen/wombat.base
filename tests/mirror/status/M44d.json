@@ -10,13 +10,7 @@
   "static op_Equality(Double,M44d)",
   "static op_Inequality(Double,M44d)"
  ],
- "different": [
-  "static RotationEuler(Double,Double,Double)",
-  "static RotationEuler(V3d)",
-  "static ShearXY(Double,Double)",
-  "static ShearXZ(Double,Double)",
-  "static ShearYZ(Double,Double)"
- ],
+ "different": [],
  "untested": [
   "Columns()",
   "Copy(Func`2)",
