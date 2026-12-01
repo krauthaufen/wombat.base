@@ -9,6 +9,7 @@ import { Circle3d } from "./circle3d.js";
 import { Triangle3d } from "./triangle3d.js";
 import { combineHash, hashNumber } from "../internal/hash.js";
 import { TINY } from "./support3d.js";
+import { Sphere3f } from "./sphere3f.js";
 
 export class Sphere3d {
   center: V3d;
@@ -19,7 +20,10 @@ export class Sphere3d {
   constructor(center: V3d, pointOnSurface: V3d);
   constructor(centerAndPointOnSurface: Iterable<V3d>);
   constructor(sphere: Sphere3d);
-  constructor(a: V3d | Sphere3d | Iterable<V3d>, b?: number | V3d) {
+  constructor(other: Sphere3f);
+  constructor(a: V3d | Sphere3d | Iterable<V3d> | Sphere3f, b?: number | V3d) {
+    // The Sphere3 of the other precision: its parts, converted.
+    if (a instanceof Sphere3f) a = new Sphere3d(new V3d(a.center), a.radius);
     if (b === undefined) {
       if (a instanceof Sphere3d) { this.center = a.center; this.radius = a.radius; }
       else { const va = Array.from(a as Iterable<V3d>); this.center = va[0]!; this.radius = va[1]!.sub(va[0]!).length(); }

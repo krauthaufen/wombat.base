@@ -4,13 +4,16 @@ import { V3d } from "../vector/v3d.js";
 import { Box3d } from "./box3d.js";
 import { Rot3d } from "../rotation/rot3d.js";
 import { Euclidean3d } from "../trafo/euclidean3d.js";
+import { OrientedBox3f } from "./orientedBox3f.js";
 
 export class OrientedBox3d {
   box: Box3d;
   trafo: Euclidean3d;
 
   /** (box), (box, rotation), (box, translation), (box, rotation, translation), (box, transform), or a copy. */
-  constructor(box: Box3d | OrientedBox3d, a?: Rot3d | V3d | Euclidean3d, b?: V3d) {
+  constructor(box: Box3d | OrientedBox3d | OrientedBox3f, a?: Rot3d | V3d | Euclidean3d, b?: V3d) {
+    // The OrientedBox3 of the other precision: its parts, converted.
+    if (box instanceof OrientedBox3f) box = new OrientedBox3d(new Box3d(box.box), new Euclidean3d(box.trafo));
     if (box instanceof OrientedBox3d) { this.box = box.box; this.trafo = box.trafo; return; }
     this.box = box;
     if (a === undefined) this.trafo = Euclidean3d.identity;

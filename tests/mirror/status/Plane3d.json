@@ -1,7 +1,5 @@
 {
- "missing": [
-  "static .ctor(Plane3f)"
- ],
+ "missing": [],
  "different": [],
  "untested": [
   "Intersects(Polygon3d)",

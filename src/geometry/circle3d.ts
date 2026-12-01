@@ -6,6 +6,7 @@ import { Trafo3d } from "../trafo/trafo3d.js";
 import { Plane3d } from "./plane3d.js";
 import { combineHash, hashNumber } from "../internal/hash.js";
 import { TINY, boxOfPoints, unit } from "./support3d.js";
+import { Circle3f } from "./circle3f.js";
 
 export class Circle3d {
   center: V3d;
@@ -17,7 +18,10 @@ export class Circle3d {
   /** This library's earlier order: center, radius, normal. */
   constructor(center: V3d, radius: number, normal: V3d);
   constructor(circle: Circle3d);
-  constructor(a: V3d | Circle3d, b?: V3d | number, c?: V3d | number) {
+  constructor(other: Circle3f);
+  constructor(a: V3d | Circle3d | Circle3f, b?: V3d | number, c?: V3d | number) {
+    // The Circle3 of the other precision: its parts, converted.
+    if (a instanceof Circle3f) a = new Circle3d(new V3d(a.center), new V3d(a.normal), a.radius);
     if (a instanceof Circle3d) { this.center = a.center; this.normal = a.normal; this.radius = a.radius; }
     else if (typeof b === "number") { this.center = a; this.radius = b; this.normal = c as V3d; }
     else { this.center = a; this.normal = b as V3d; this.radius = c as number; }

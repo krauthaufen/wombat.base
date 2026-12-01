@@ -12,6 +12,7 @@ import type { Box2d } from "../box/box2d.js";
 import type { Box2i } from "../box/box2i.js";
 // <generated imports>
 import { Range1f } from "../box/range1f.js";
+import { Circle2f } from "../geometry/circle2f.js";
 import type { M33f } from "../matrix/m33f.js";
 // </generated imports>
 
@@ -234,6 +235,11 @@ export class Box2f {
   minorDim(): number { return this.sizeY() < this.sizeX() ? 1 : 0; }
   boundingBox2f(): Box2f { const d = this._data; return new Box2f(d[0]!, d[1]!, d[2]!, d[3]!); }
   size2f(): V2f { return this.size(); }
+  boundingCircle2f(): Circle2f {
+    if (this.isInvalid()) return new Circle2f(new V2f(NaN, NaN), -1);
+    const c = this.center(), s = this.size();
+    return new Circle2f(new V2f(c.x, c.y), 0.5 * Math.sqrt(s.x * s.x + s.y * s.y));
+  }
   /** By a vector or a number on every side, by one vector for min and one for max, or by a number per side (minX, maxX, minY, maxY). */
   enlargedBy(a0: V2f | number, a1?: V2f | number, a2?: number, a3?: number): Box2f {
     const d = this._data;

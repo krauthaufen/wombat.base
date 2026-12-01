@@ -1,17 +1,9 @@
 {
- "missing": [
-  "BoundingCircle2f()",
-  "Intersects(Plane2f)",
-  "Intersects(Ray2f)",
-  "Transformed(Trafo2f)"
- ],
+ "missing": [],
  "different": [],
  "untested": [
   "Corners()",
-  "Intersects(Line2f)",
   "Intersects(Line2f,Flags,Flags)",
-  "Intersects(Quad2f)",
-  "Intersects(Triangle2f)",
   "OutsideFlags(Box2f)",
   "OutsideFlags(V2f)",
   "ToPolygon2fCCW()",

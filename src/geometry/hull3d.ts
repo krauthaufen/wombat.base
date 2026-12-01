@@ -9,6 +9,7 @@ import type { Ray3d } from "./ray3d.js";
 import type { Line3d } from "./line3d.js";
 import type { Sphere3d } from "./sphere3d.js";
 import type { Trafo3d } from "../trafo/trafo3d.js";
+import { Hull3f, FastHull3f } from "./hull3f.js";
 
 const TINY = 4 * 2.220446049250313e-16;
 const height = (p: Plane3d, v: V3d): number => p.normal.x * v.x + p.normal.y * v.y + p.normal.z * v.z - p.distance;
@@ -21,7 +22,9 @@ export class Hull3d {
   planeArray: Plane3d[] | null;
 
   /** A hull of count planes still to set, of the planes given, around a box, or a copy of a hull. */
-  constructor(planes: number | Plane3d[] | Box3d | Hull3d | null) {
+  constructor(planes: number | Plane3d[] | Box3d | Hull3d | null | Hull3f) {
+    // The Hull3 of the other precision: its parts, converted.
+    if (planes instanceof Hull3f) planes = new Hull3d(planes.planeArray === null ? null : planes.planeArray.map((p) => new Plane3d(p)));
     if (planes === null) this.planeArray = null;
     else if (typeof planes === "number") this.planeArray = Array.from({ length: planes }, () => new Plane3d(new V3d(0, 0, 0), 0));
     else if (Array.isArray(planes)) this.planeArray = planes;
@@ -128,7 +131,9 @@ export class FastHull3d {
   hull: Hull3d;
   minCornerIndexArray: number[];
 
-  constructor(hull: number | Hull3d | FastHull3d) {
+  constructor(hull: number | Hull3d | FastHull3d | FastHull3f) {
+    // The FastHull3 of the other precision: its parts, converted.
+    if (hull instanceof FastHull3f) hull = new FastHull3d(new Hull3d(hull.hull));
     if (typeof hull === "number") { this.hull = new Hull3d(hull); this.minCornerIndexArray = new Array<number>(hull).fill(0); }
     else if (hull instanceof FastHull3d) { this.hull = new Hull3d(hull.hull); this.minCornerIndexArray = hull.minCornerIndexArray.slice(); }
     else { this.hull = hull; this.minCornerIndexArray = FastHull3d.minCorners(hull.planeArray!); }

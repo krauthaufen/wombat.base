@@ -19,6 +19,7 @@ import { combineHash } from "../internal/hash.js";
 import { Plane2d } from "./plane2d.js";
 import type { Range1d } from "../box/range1d.js";
 import * as G from "./fun2d.js";
+import { Ray2f } from "./ray2f.js";
 
 type RayHittable2d =
   | Ray2d | Box2d | Circle2d | Triangle2d
@@ -29,7 +30,9 @@ export class Ray2d {
   readonly direction: V2d;
 
   /** (origin, direction), or a copy of a ray. */
-  constructor(origin: V2d | Ray2d, direction?: V2d) {
+  constructor(origin: V2d | Ray2d | Ray2f, direction?: V2d) {
+    // The Ray2 of the other precision: its parts, converted.
+    if (origin instanceof Ray2f) origin = new Ray2d(new V2d(origin.origin), new V2d(origin.direction));
     if (origin instanceof Ray2d) { this.origin = origin.origin; this.direction = origin.direction; return; }
     this.origin = origin;
     this.direction = direction!;

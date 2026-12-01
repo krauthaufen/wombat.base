@@ -12,6 +12,12 @@ import { V3f } from "../vector/v3f.js";
 import { V4f } from "../vector/v4f.js";
 import { M23f } from "../matrix/m23f.js";
 import { Rot2d } from "../rotation/rot2d.js";
+import { Euclidean2f } from "../trafo/euclidean2f.js";
+import { Similarity2f } from "../trafo/similarity2f.js";
+import { Affine2f } from "../trafo/affine2f.js";
+import { Scale2f } from "../trafo/scale2f.js";
+import { Shift2f } from "../trafo/shift2f.js";
+import { Trafo2f } from "../trafo/trafo2f.js";
 // </generated imports>
 
 const F32_BYTES = 4;
@@ -176,13 +182,26 @@ export class Rot2f {
   /** The rotation of a 2x2 matrix (the direction of its first column). */
   static fromM22f(m: M22f): Rot2f { return new Rot2f(Math.atan2(m._data[2]!, m._data[0]!)); }
   /** From a homogeneous matrix without translation and perspective; throws otherwise. */
-  static fromM33f(m: M33f, epsilon: number = 1e-12): Rot2f {
+  static fromM33f(m: M33f, epsilon: number = 1e-5): Rot2f {
     const d = m._data;
     if (!(Math.abs(d[6]!) < epsilon && Math.abs(d[7]!) < epsilon)) throw new Error("Matrix contains perspective components.");
     if (!(Math.abs(d[2]!) <= epsilon && Math.abs(d[5]!) <= epsilon)) throw new Error("Matrix contains translational component.");
     if (Math.abs(d[8]!) < epsilon) throw new Error("Matrix is not homogeneous.");
     return new Rot2f(Math.atan2(d[3]! / d[8]!, d[0]! / d[8]!));
   }
+  static fromEuclidean2f(euclidean: Euclidean2f, epsilon: number = 1e-5): Rot2f {
+    const t = euclidean.trans;
+    if (!(Math.abs(t.x) <= epsilon && Math.abs(t.y) <= epsilon)) throw new Error("Euclidean transformation contains translational component");
+    return euclidean.rot;
+  }
+  static fromSimilarity2f(similarity: Similarity2f, epsilon: number = 1e-5): Rot2f {
+    if (!(Math.abs(similarity.scale - 1) <= epsilon)) throw new Error("Similarity transformation contains scaling component");
+    const t = similarity.trans;
+    if (!(Math.abs(t.x) <= epsilon && Math.abs(t.y) <= epsilon)) throw new Error("Similarity transformation contains translational component");
+    return similarity.rot;
+  }
+  static fromAffine2f(affine: Affine2f, epsilon: number = 1e-5): Rot2f { return Rot2f.fromM33f(affine.toMatrix(), epsilon); }
+  static fromTrafo2f(trafo: Trafo2f, epsilon: number = 1e-5): Rot2f { return Rot2f.fromM33f(trafo.forward, epsilon); }
   toM23f(): M23f { const a = Math.cos(this._data[0]!), b = Math.sin(this._data[0]!); return M23f.fromArray([a, -b, 0, b, a, 0]); }
   toRot2d(): Rot2d { return new Rot2d(this._data[0]!); }
   /** @internal [a -b; b a] times a matrix with 2 or 3 rows */
@@ -205,6 +224,8 @@ export class Rot2f {
   static "*"(a: M23f, b: Rot2f): M23f;
   static "*"(a: Rot2f, b: M33f): M33f;
   static "*"(a: M33f, b: Rot2f): M33f;
+  static "*"(a: Rot2f, b: Shift2f): Euclidean2f;
+  static "*"(a: Rot2f, b: Scale2f): Affine2f;
   static "*"(a: Rot2f | M22f | M23f | M33f, b: unknown): unknown {
     if (a instanceof Rot2f) {
       const angle = a._data[0]!;
@@ -213,6 +234,8 @@ export class Rot2f {
       if (b instanceof M22f) return M22f.fromArray(Rot2f._rotMul(angle, b._data, 2));
       if (b instanceof M23f) return M23f.fromArray(Rot2f._rotMul(angle, b._data, 3));
       if (b instanceof M33f) return M33f.fromArray(Rot2f._rotMul(angle, b._data, 3));
+      if (b instanceof Shift2f) return new Euclidean2f(a, a.transform(b.v));
+      if (b instanceof Scale2f) { const c = Math.cos(angle), s = Math.sin(angle), k = b.v; return new Affine2f(M22f.fromArray([c * k.x, -s * k.y, s * k.x, c * k.y]), new V2f(0, 0)); }
       throw new Error("Rot2f *: unsupported operand");
     }
     const angle = (b as Rot2f)._data[0]!;

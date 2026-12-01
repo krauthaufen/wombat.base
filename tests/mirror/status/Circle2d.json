@@ -1,7 +1,5 @@
 {
- "missing": [
-  "static .ctor(Circle2f)"
- ],
+ "missing": [],
  "different": [],
  "untested": []
 }

@@ -8,6 +8,7 @@ import type { Line2d } from "./line2d.js";
 import type { Triangle2d } from "./triangle2d.js";
 import type { Quad2d } from "./quad2d.js";
 import * as G from "./fun2d.js";
+import { Circle2f } from "./circle2f.js";
 
 export class Circle2d {
   readonly center: V2d;
@@ -18,7 +19,10 @@ export class Circle2d {
   constructor(center: V2d, pointOnCircle: V2d);
   constructor(a: V2d, b: V2d, c: V2d);
   constructor(circle: Circle2d);
-  constructor(a: V2d | Circle2d, b?: number | V2d, c?: V2d) {
+  constructor(other: Circle2f);
+  constructor(a: V2d | Circle2d | Circle2f, b?: number | V2d, c?: V2d) {
+    // The Circle2 of the other precision: its parts, converted.
+    if (a instanceof Circle2f) a = new Circle2d(new V2d(a.center), a.radius);
     if (a instanceof Circle2d) { this.center = a.center; this.radius = a.radius; return; }
     if (typeof b === "number") { this.center = a; this.radius = b; return; }
     if (c === undefined) { this.center = a; this.radius = b!.sub(a).length(); return; }

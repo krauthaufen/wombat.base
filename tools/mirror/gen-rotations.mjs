@@ -269,7 +269,8 @@ const rot2 = [
 const dirs = { rotation: /^Rot/, trafo: /^(Euclidean|Similarity|Affine|Scale|Shift|Trafo)/, matrix: /^M\d\d/, vector: /^V\d/ };
 const dirOf = (cls) => Object.keys(dirs).find((d) => dirs[d].test(cls));
 const importable = ["V2d", "V3d", "V4d", "V2f", "V3f", "V4f", "M22d", "M23d", "M33d", "M34d", "M44d", "M22f", "M23f", "M33f", "M34f", "M44f", "Rot2d", "Rot2f", "Rot3d", "Rot3f",
-  "Euclidean2d", "Euclidean3d", "Similarity2d", "Similarity3d", "Affine2d", "Affine3d", "Scale2d", "Scale3d", "Shift2d", "Shift3d", "Trafo2d", "Trafo3d"];
+  "Euclidean2d", "Euclidean3d", "Similarity2d", "Similarity3d", "Affine2d", "Affine3d", "Scale2d", "Scale3d", "Shift2d", "Shift3d", "Trafo2d", "Trafo3d",
+  "Euclidean2f", "Euclidean3f", "Similarity2f", "Similarity3f", "Affine2f", "Affine3f", "Scale2f", "Scale3f", "Shift2f", "Shift3f", "Trafo2f", "Trafo3f"];
 const families = [{ template: rot3, double: "Rot3d", single: "Rot3f" }, { template: rot2, double: "Rot2d", single: "Rot2f" }];
 const escape = (s) => s.replace(/[.*+?^${}()|[\]\\/]/g, "\\$&");
 
@@ -277,9 +278,11 @@ let generated = 0;
 for (const { template, double, single } of families) for (const cls of [double, single]) {
   const isSingle = cls === single, other = isSingle ? double : single;
   const adapt = (text) => {
-    let t = text.split("\n").filter((line) => !(isSingle && /\/\/d\s*$/.test(line))).map((line) => line.replace(/\s*\/\/d\s*$/, "")).join("\n");
+    // A line ending in "//d" names a transformation class; they exist in both precisions now, so both classes get it.
+    let t = text.split("\n").map((line) => line.replace(/\s*\/\/d\s*$/, "")).join("\n");
     t = t.replace(/OTHER/g, "\u0001").replace(/TINY/g, isSingle ? "4.76837158203125e-7" : "8.881784197001252e-16");
-    if (isSingle) t = t.replace(/(Rot[23]|V[234]|M[234][234])d\b/g, "$1f");
+    // The single class: its own types, and Aardvark.Base's float default (1e-5f where the double one is 1e-12).
+    if (isSingle) t = t.replace(/(Rot[23]|V[234]|M[234][234]|Euclidean[23]|Similarity[23]|Affine[23]|Scale[23]|Shift[23]|Trafo[23])d(?![a-z0-9])/g, "$1f").replace(/(epsilon: number = )1e-12/g, "$11e-5");
     return t.replace(/\u0001/g, other);
   };
   const file = path.join(root, "src", "rotation", cls.toLowerCase() + ".ts");

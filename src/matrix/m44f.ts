@@ -17,6 +17,8 @@ import { initMatrix, type MatrixLike } from "./support.js";
 import * as S from "./support.js";
 import { M44d } from "./m44d.js";
 import type { Rot3f } from "../rotation/rot3f.js";
+import type { Scale3f } from "../trafo/scale3f.js";
+import type { Shift3f } from "../trafo/shift3f.js";
 import { V2f } from "../vector/v2f.js";
 import { V2i } from "../vector/v2i.js";
 // </generated imports>
@@ -669,11 +671,11 @@ export class M44f {
   static fromAntiDiagonal(v: V4f): M44f;
   static fromAntiDiagonal(...args: number[] | [V4f]): M44f { const v = S.values(args, 4); const m = new M44f(); for (let i = 0; i < 4; i++) m._data[i * 4 + 3 - i] = v[i]!; return m; }
   /** A scaling matrix from factors, a vector or a Scale; with one factor less than columns (or a single one) the last diagonal element is 1. */
-  static scale(...args: number[] | [V4f | V3f]): M44f { const v = S.values(args, 4); const m = new M44f(); for (let i = 0; i < 4; i++) m._data[i * 5] = args.length === 1 && typeof args[0] === "number" ? (i === 3 ? 1 : args[0]) : i < v.length ? v[i]! : 1; return m; }
+  static scale(...args: number[] | [V4f | V3f | Scale3f]): M44f { const v = S.values(args, 4); const m = new M44f(); for (let i = 0; i < 4; i++) m._data[i * 5] = args.length === 1 && typeof args[0] === "number" ? (i === 3 ? 1 : args[0]) : i < v.length ? v[i]! : 1; return m; }
   /** The identity with the translation in the last column: from 3 numbers, a vector or a Shift. */
-  static translation(v: V3f): M44f;
+  static translation(v: V3f | Shift3f): M44f;
   static translation(t0: number, t1: number, t2: number): M44f;
-  static translation(...args: number[] | [V3f]): M44f { const t = S.values(args, 3); const m = new M44f(); S.setIdentity(m._data, 4, 4); for (let i = 0; i < 3; i++) m._data[i * 4 + 3] = t[i]!; return m; }
+  static translation(...args: number[] | [V3f | Shift3f]): M44f { const t = S.values(args, 3); const m = new M44f(); S.setIdentity(m._data, 4, 4); for (let i = 0; i < 3; i++) m._data[i * 4 + 3] = t[i]!; return m; }
   /** A rotation matrix: from a Rot, or about a normalized axis by an angle in radians. */
   static rotation(r: Rot3f): M44f;
   static rotation(normalizedAxis: V3f, angleInRadians: number): M44f;

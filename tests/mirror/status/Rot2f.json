@@ -1,8 +1,5 @@
 {
- "missing": [
-  "static op_Multiply(Rot2f,Scale2f)",
-  "static op_Multiply(Rot2f,Shift2f)"
- ],
+ "missing": [],
  "different": [],
  "untested": [
   "static FromAffine2f(Affine2f,Single)",

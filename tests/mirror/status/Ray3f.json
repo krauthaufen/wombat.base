@@ -1,0 +1,8 @@
+{
+ "missing": [],
+ "different": [],
+ "untested": [
+  "Intersects(Polygon3f,Int32[],Single,Single)",
+  "Intersects(Polygon3f,Single,Single)"
+ ]
+}

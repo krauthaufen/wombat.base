@@ -14,6 +14,7 @@ import { Shift2d } from "./shift2d.js";
 import { Scale2d } from "./scale2d.js";
 import { combineHash } from "../internal/hash.js";
 import type { Transformation2 } from "./ops.js";
+import { Trafo2f } from "./trafo2f.js";
 
 const DEG_TO_RAD = Math.PI / 180;
 
@@ -61,11 +62,12 @@ export class Trafo2d {
    */
   constructor();
   constructor(forward: M33d, backward: M33d);
-  constructor(trafo: Trafo2d | Transformation2);
-  constructor(a?: M33d | Trafo2d | Transformation2, b?: M33d) {
+  constructor(trafo: Trafo2d | Trafo2f | Transformation2);
+  constructor(a?: M33d | Trafo2d | Trafo2f | Transformation2, b?: M33d) {
     if (a === undefined) { this._forward = M33d.copy(M33d.identity); this._backward = M33d.copy(M33d.identity); }
     else if (a instanceof M33d) { this._forward = M33d.copy(a); this._backward = M33d.copy(b!); }
     else if (a instanceof Trafo2d) { this._forward = M33d.copy(a._forward); this._backward = M33d.copy(a._backward); }
+    else if (a instanceof Trafo2f) { this._forward = new M33d(a._forward); this._backward = new M33d(a._backward); }
     else if (a instanceof Rot2d) { this._forward = a.toMatrixHomogeneous(); this._backward = a.inverse().toMatrixHomogeneous(); }
     else { this._forward = a.toMatrix(); this._backward = a.inverse().toMatrix(); }
   }

@@ -1,7 +1,5 @@
 {
- "missing": [
-  "static .ctor(Plane2f)"
- ],
+ "missing": [],
  "different": [],
  "untested": [
   "Divides(IEnumerable`1)"

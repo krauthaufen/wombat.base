@@ -1,6 +1,5 @@
 {
  "missing": [
-  "static .ctor(Shift3f)",
   "static op_UnaryNegation(Shift3d)"
  ],
  "different": [],

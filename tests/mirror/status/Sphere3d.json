@@ -1,7 +1,5 @@
 {
- "missing": [
-  "static .ctor(Sphere3f)"
- ],
+ "missing": [],
  "different": [],
  "untested": [
   "static .ctor(IEnumerable`1)",

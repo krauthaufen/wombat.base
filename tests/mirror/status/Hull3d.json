@@ -1,7 +1,5 @@
 {
- "missing": [
-  "static .ctor(Hull3f)"
- ],
+ "missing": [],
  "different": [],
  "untested": [
   "ComputeCorners()"

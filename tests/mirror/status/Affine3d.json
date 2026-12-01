@@ -1,7 +1,5 @@
 {
- "missing": [
-  "static .ctor(Affine3f)"
- ],
+ "missing": [],
  "different": [],
  "untested": []
 }

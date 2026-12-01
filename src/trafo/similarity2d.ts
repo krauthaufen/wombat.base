@@ -14,6 +14,7 @@ import { M22d } from "../matrix/m22d.js";
 import { M23d } from "../matrix/m23d.js";
 import { Affine2d } from "../trafo/affine2d.js";
 import { Scale2d } from "../trafo/scale2d.js";
+import { Similarity2f } from "../trafo/similarity2f.js";
 import { TINY, isMatrix, isTransformation, compose, transformationTimesMatrix, matrixTimesTransformation } from "./ops.js";
 // </generated imports>
 
@@ -141,9 +142,10 @@ export class Similarity2d {
   constructor(scale: number, rot: Rot2d, tX: number, tY: number);
   constructor(rot: Rot2d, trans: V2d);
   constructor(rot: Rot2d, tX: number, tY: number);
-  constructor(s: Similarity2d);
+  constructor(s: Similarity2d | Similarity2f);
   constructor(a?: unknown, b?: unknown, c?: unknown, e?: number, f?: number) {
     if (a instanceof Similarity2d) { this._scale = a._scale; this._euclidean = a._euclidean; }
+    else if (a instanceof Similarity2f) { this._scale = a._scale; this._euclidean = new Euclidean2d(a._euclidean); }
     else if (typeof a === "number") { this._scale = a; this._euclidean = b === undefined ? Euclidean2d.identity : b instanceof Euclidean2d ? b : c instanceof V2d ? new Euclidean2d(b as Rot2d, c) : new Euclidean2d(b as Rot2d, c as number, e!); }
     else if (a instanceof Euclidean2d) { this._euclidean = a; this._scale = typeof b === "number" ? b : 1; }
     else if (a instanceof Rot2d) { this._scale = 1; this._euclidean = b instanceof V2d ? new Euclidean2d(a, b) : new Euclidean2d(a, b as number, c as number); }

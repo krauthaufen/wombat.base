@@ -1,0 +1,11 @@
+{
+ "missing": [
+  "static op_UnaryNegation(Shift2f)"
+ ],
+ "different": [],
+ "untested": [
+  "static FromAffine2f(Affine2f,Single)",
+  "static FromM33f(M33f,Single)",
+  "static FromTrafo2f(Trafo2f,Single)"
+ ]
+}

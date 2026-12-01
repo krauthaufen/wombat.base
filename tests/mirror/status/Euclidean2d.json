@@ -1,7 +1,5 @@
 {
- "missing": [
-  "static .ctor(Euclidean2f)"
- ],
+ "missing": [],
  "different": [],
  "untested": []
 }

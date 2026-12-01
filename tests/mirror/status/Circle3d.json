@@ -1,7 +1,5 @@
 {
- "missing": [
-  "static .ctor(Circle3f)"
- ],
+ "missing": [],
  "different": [],
  "untested": [
   "Points(Int32,Boolean)"

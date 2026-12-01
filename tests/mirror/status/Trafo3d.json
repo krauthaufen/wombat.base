@@ -1,7 +1,6 @@
 {
  "missing": [
-  "GetVisualHull()",
-  "static .ctor(Trafo3f)"
+  "GetVisualHull()"
  ],
  "different": [],
  "untested": []

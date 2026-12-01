@@ -13,6 +13,7 @@ import { M22f } from "./m22f.js";
 import { M23d } from "./m23d.js";
 import { M33f } from "./m33f.js";
 import type { Rot2f } from "../rotation/rot2f.js";
+import type { Shift2f } from "../trafo/shift2f.js";
 import { V2i } from "../vector/v2i.js";
 import { V4f } from "../vector/v4f.js";
 // </generated imports>
@@ -315,9 +316,9 @@ export class M23f {
   static fromDiagonal(v: V2f): M23f;
   static fromDiagonal(...args: number[] | [V2f]): M23f { const v = S.values(args, 2); const m = new M23f(); for (let i = 0; i < 2; i++) m._data[i * 4] = v[i]!; return m; }
   /** The identity with the translation in the last column: from 2 numbers, a vector or a Shift. */
-  static translation(v: V2f): M23f;
+  static translation(v: V2f | Shift2f): M23f;
   static translation(t0: number, t1: number): M23f;
-  static translation(...args: number[] | [V2f]): M23f { const t = S.values(args, 2); const m = new M23f(); S.setIdentity(m._data, 2, 3); for (let i = 0; i < 2; i++) m._data[i * 3 + 2] = t[i]!; return m; }
+  static translation(...args: number[] | [V2f | Shift2f]): M23f { const t = S.values(args, 2); const m = new M23f(); S.setIdentity(m._data, 2, 3); for (let i = 0; i < 2; i++) m._data[i * 3 + 2] = t[i]!; return m; }
   /** A rotation matrix: by an angle in radians (2D), from a Rot,. */
   static rotation(angleInRadians: number): M23f;
   static rotation(r: Rot2f): M23f;

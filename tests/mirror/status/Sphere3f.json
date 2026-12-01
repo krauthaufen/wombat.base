@@ -1,0 +1,8 @@
+{
+ "missing": [],
+ "different": [],
+ "untested": [
+  "static .ctor(IEnumerable`1)",
+  "static FromPoints(IEnumerable`1)"
+ ]
+}

@@ -12,6 +12,9 @@ import { M22f } from "./m22f.js";
 import { M33d } from "./m33d.js";
 import type { Rot2f } from "../rotation/rot2f.js";
 import type { Rot3f } from "../rotation/rot3f.js";
+import type { Scale2f } from "../trafo/scale2f.js";
+import type { Scale3f } from "../trafo/scale3f.js";
+import type { Shift2f } from "../trafo/shift2f.js";
 import { V2i } from "../vector/v2i.js";
 import { V4f } from "../vector/v4f.js";
 // </generated imports>
@@ -484,11 +487,11 @@ export class M33f {
   static fromAntiDiagonal(v: V3f): M33f;
   static fromAntiDiagonal(...args: number[] | [V3f]): M33f { const v = S.values(args, 3); const m = new M33f(); for (let i = 0; i < 3; i++) m._data[i * 3 + 2 - i] = v[i]!; return m; }
   /** A scaling matrix from factors, a vector or a Scale; with one factor less than columns (or a single one) the last diagonal element is 1. */
-  static scale(...args: number[] | [V3f | V2f]): M33f { const v = S.values(args, 3); const m = new M33f(); for (let i = 0; i < 3; i++) m._data[i * 4] = args.length === 1 && typeof args[0] === "number" ? (i === 2 ? 1 : args[0]) : i < v.length ? v[i]! : 1; return m; }
+  static scale(...args: number[] | [V3f | Scale3f | V2f | Scale2f]): M33f { const v = S.values(args, 3); const m = new M33f(); for (let i = 0; i < 3; i++) m._data[i * 4] = args.length === 1 && typeof args[0] === "number" ? (i === 2 ? 1 : args[0]) : i < v.length ? v[i]! : 1; return m; }
   /** The identity with the translation in the last column: from 2 numbers, a vector or a Shift. */
-  static translation(v: V2f): M33f;
+  static translation(v: V2f | Shift2f): M33f;
   static translation(t0: number, t1: number): M33f;
-  static translation(...args: number[] | [V2f]): M33f { const t = S.values(args, 2); const m = new M33f(); S.setIdentity(m._data, 3, 3); for (let i = 0; i < 2; i++) m._data[i * 3 + 2] = t[i]!; return m; }
+  static translation(...args: number[] | [V2f | Shift2f]): M33f { const t = S.values(args, 2); const m = new M33f(); S.setIdentity(m._data, 3, 3); for (let i = 0; i < 2; i++) m._data[i * 3 + 2] = t[i]!; return m; }
   /** A rotation matrix: by an angle in radians (2D), from a Rot, or about a normalized axis by an angle in radians. */
   static rotation(angleInRadians: number): M33f;
   static rotation(r: Rot3f | Rot2f): M33f;

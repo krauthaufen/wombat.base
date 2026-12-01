@@ -1,10 +1,6 @@
 {
  "missing": [
   "FloatToBits()",
-  "GetClosestPointOn(Cylinder3f)",
-  "GetClosestPointOn(Plane3f)",
-  "GetClosestPointOn(Sphere3f)",
-  "GetMinimalDistanceTo(Plane3f)",
   "Lerp(V3l,V3l)",
   "ToCeilingV3i()",
   "ToFloorV3i()",
@@ -30,12 +26,6 @@
   "DirFlags()",
   "Elements()",
   "FloatToUnsignedBits()",
-  "GetClosestPointOn(Line3f)",
-  "GetClosestPointOn(Ray3f)",
-  "GetClosestPointOn(Triangle3f)",
-  "GetMinimalDistanceTo(Line3f)",
-  "GetMinimalDistanceTo(Ray3f)",
-  "GetMinimalDistanceTo(Triangle3f)",
   "Lerp(C3b,C3b)",
   "Lerp(C3f,C3f)",
   "Lerp(C3ui,C3ui)",

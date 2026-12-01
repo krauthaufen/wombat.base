@@ -1,0 +1,13 @@
+{
+ "missing": [],
+ "different": [],
+ "untested": [
+  "ApproximateEquals(Torus3f)",
+  "ApproximateEquals(Torus3f,Single)",
+  "static .ctor(Torus3d)",
+  "static .ctor(Torus3f)",
+  "static .ctor(V3f,V3f,Single,Single)",
+  "static op_Equality(Torus3f,Torus3f)",
+  "static op_Inequality(Torus3f,Torus3f)"
+ ]
+}

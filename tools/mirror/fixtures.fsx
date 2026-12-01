@@ -89,10 +89,15 @@ for KeyValue(n, xs) in List.ofSeq samples do
         let other = n.Substring(0, n.Length - 1) + suffix
         if n.EndsWith "d" && not (samples.ContainsKey other) && not (isNull (asm.GetType("Aardvark.Base." + other))) then
             try samples[other] <- xs |> Array.map (fun v -> Activator.CreateInstance(ty other, [| v |])) with _ -> ()
+// The single-precision forms without a constructor from the double form: from its parts, each converted.
+let convParts (target: string) (source: string) (parts: string list) = samples[target] <- samples[source] |> Array.map (fun v -> make target [| for p in parts -> (let x = prop v p in let n = x.GetType().Name in Activator.CreateInstance(ty (n.Substring(0, n.Length - 1) + "f"), [| x |])) |])
+for (t, parts) in [ "Ray3", [ "Origin"; "Direction" ]; "Line2", [ "P0"; "P1" ]; "Line3", [ "P0"; "P1" ]; "Triangle2", [ "P0"; "P1"; "P2" ]; "Triangle3", [ "P0"; "P1"; "P2" ]; "Quad2", [ "P0"; "P1"; "P2"; "P3" ]; "Quad3", [ "P0"; "P1"; "P2"; "P3" ] ] do (try convParts (t + "f") (t + "d") parts with _ -> ())
 for KeyValue(n, xs) in List.ofSeq samples do
     if n <> "Boolean" && not (n.EndsWith "[]") then samples[n + "[]"] <- [| (let a = Array.CreateInstance((if xs[0].GetType().Namespace = "System" then xs[0].GetType() else ty n), xs.Length) in (xs |> Array.iteri (fun i x -> a.SetValue(x, i)); box a)) |]
 tryAdd "Polygon2d" (fun () -> [ make "Polygon2d" [| samples["V2d[]"][0] |] ])
 tryAdd "Polygon3d" (fun () -> [ make "Polygon3d" [| samples["V3d[]"][0] |] ])
+tryAdd "Polygon2f" (fun () -> [ make "Polygon2f" [| samples["V2f[]"][0] |] ])
+tryAdd "Polygon3f" (fun () -> [ make "Polygon3f" [| samples["V3f[]"][0] |] ])
 let shapes = Text.Json.JsonSerializer.Deserialize<Dictionary<string, string[]>>(IO.File.ReadAllText(IO.Path.Combine(__SOURCE_DIRECTORY__, "..", "..", "tests", "mirror", "shapes.json")))
 // ---- values as JSON ----
 let rec write (sb: StringBuilder) (v: obj) : bool =

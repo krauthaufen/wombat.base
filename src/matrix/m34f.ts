@@ -12,6 +12,8 @@ import * as S from "./support.js";
 import { M33f } from "./m33f.js";
 import { M34d } from "./m34d.js";
 import { M44f } from "./m44f.js";
+import type { Scale3f } from "../trafo/scale3f.js";
+import type { Shift3f } from "../trafo/shift3f.js";
 import { V2i } from "../vector/v2i.js";
 // </generated imports>
 
@@ -347,11 +349,11 @@ export class M34f {
   static fromDiagonal(v: V3f): M34f;
   static fromDiagonal(...args: number[] | [V3f]): M34f { const v = S.values(args, 3); const m = new M34f(); for (let i = 0; i < 3; i++) m._data[i * 5] = v[i]!; return m; }
   /** A scaling matrix from factors, a vector or a Scale; with one factor less than columns (or a single one) the last diagonal element is 1. */
-  static scale(...args: number[] | [V3f]): M34f { const v = S.values(args, 4); const m = new M34f(); for (let i = 0; i < 3; i++) m._data[i * 5] = args.length === 1 && typeof args[0] === "number" ? (i === 3 ? 1 : args[0]) : i < v.length ? v[i]! : 1; return m; }
+  static scale(...args: number[] | [V3f | Scale3f]): M34f { const v = S.values(args, 4); const m = new M34f(); for (let i = 0; i < 3; i++) m._data[i * 5] = args.length === 1 && typeof args[0] === "number" ? (i === 3 ? 1 : args[0]) : i < v.length ? v[i]! : 1; return m; }
   /** The identity with the translation in the last column: from 3 numbers, a vector or a Shift. */
-  static translation(v: V3f): M34f;
+  static translation(v: V3f | Shift3f): M34f;
   static translation(t0: number, t1: number, t2: number): M34f;
-  static translation(...args: number[] | [V3f]): M34f { const t = S.values(args, 3); const m = new M34f(); S.setIdentity(m._data, 3, 4); for (let i = 0; i < 3; i++) m._data[i * 4 + 3] = t[i]!; return m; }
+  static translation(...args: number[] | [V3f | Shift3f]): M34f { const t = S.values(args, 3); const m = new M34f(); S.setIdentity(m._data, 3, 4); for (let i = 0; i < 3; i++) m._data[i * 4 + 3] = t[i]!; return m; }
   /** A rotation matrix: or about a normalized axis by an angle in radians. */
   static rotation(normalizedAxis: V3f, angleInRadians: number): M34f;
   static rotation(a: V3f, angle?: number): M34f {

@@ -8,6 +8,7 @@ import { Circle3d } from "./circle3d.js";
 import { Ray3d } from "./ray3d.js";
 import { combineHash, hashNumber } from "../internal/hash.js";
 import { TINY, unit } from "./support3d.js";
+import { Cone3f } from "./cone3f.js";
 
 export class Cone3d {
   origin: V3d;
@@ -17,7 +18,10 @@ export class Cone3d {
 
   constructor(origin: V3d, direction: V3d, angle: number);
   constructor(cone: Cone3d);
-  constructor(a: V3d | Cone3d, direction?: V3d, angle?: number) {
+  constructor(other: Cone3f);
+  constructor(a: V3d | Cone3d | Cone3f, direction?: V3d, angle?: number) {
+    // The Cone3 of the other precision: its parts, converted.
+    if (a instanceof Cone3f) a = new Cone3d(new V3d(a.origin), new V3d(a.direction), a.angle);
     if (a instanceof Cone3d) { this.origin = a.origin; this.direction = a.direction; this.angle = a.angle; }
     else { this.origin = a; this.direction = direction!; this.angle = angle!; }
   }
