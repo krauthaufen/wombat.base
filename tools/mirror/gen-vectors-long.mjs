@@ -75,7 +75,7 @@ ${["i", "ui", "f", "d", "l"].map((s) => `  static fromV${n}${s}(v: { readonly _d
 ${own.map((c, i) => `  get ${c}(): bigint { return this._data[${i}]!; }\n  set ${c}(v: Int64) { this._data[${i}] = F.toInt64(v); }\n  get p_${c.toUpperCase()}(): bigint { return this._data[${i}]!; }`).join("\n")}
   get dim(): number { return ${n}; }
   get size${n}l(): ${C} { return this; }
-  getValue(index: number): bigint { return this._data[index]!; }
+  getValueAt(index: number): bigint { return this._data[index]!; }
   setValue(value: Int64, index: number): void { this._data[index] = F.toInt64(value); }
   set(${own.map((c) => `${c}: Int64`).join(", ")}): void { ${own.map((c, i) => `this._data[${i}] = F.toInt64(${c});`).join(" ")} }
   toArray(): bigint[] { return [${list((c) => `this.${c}`)}]; }

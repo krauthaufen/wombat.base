@@ -75,7 +75,7 @@ export class V2l {
   get p_Y(): bigint { return this._data[1]!; }
   get dim(): number { return 2; }
   get size2l(): V2l { return this; }
-  getValue(index: number): bigint { return this._data[index]!; }
+  getValueAt(index: number): bigint { return this._data[index]!; }
   setValue(value: Int64, index: number): void { this._data[index] = F.toInt64(value); }
   set(x: Int64, y: Int64): void { this._data[0] = F.toInt64(x); this._data[1] = F.toInt64(y); }
   toArray(): bigint[] { return [this.x, this.y]; }

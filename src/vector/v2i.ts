@@ -995,7 +995,7 @@ export class V2i {
   static saturate(v: V2i): V2i { return new V2i(Math.min(1, Math.max(0, v.x)), Math.min(1, Math.max(0, v.y))); }
   static divideByInt(...a: unknown[]): V2i { return new V2i((F.Fun.divideByInt as (...p: any[]) => any)(...a.map((v) => comp(v, 0))), (F.Fun.divideByInt as (...p: any[]) => any)(...a.map((v) => comp(v, 1)))); }
   set(x: number, y: number): void { return (this.x = x, this.y = y, undefined); }
-  getValue(index: number): number { return this._data[index]!; }
+  getValueAt(index: number): number { return this._data[index]!; }
   clampExcl(...a: unknown[]): V2i { return new V2i((F.clampExcl as (...p: any[]) => any)(this.x, ...a.map((v) => comp(v, 0))), (F.clampExcl as (...p: any[]) => any)(this.y, ...a.map((v) => comp(v, 1)))); }
   clampWrap(...a: unknown[]): V2i { return new V2i((F.clampWrap as (...p: any[]) => any)(this.x, ...a.map((v) => comp(v, 0))), (F.clampWrap as (...p: any[]) => any)(this.y, ...a.map((v) => comp(v, 1)))); }
   saturate(): V2i { return new V2i(Math.min(1, Math.max(0, this.x)), Math.min(1, Math.max(0, this.y))); }

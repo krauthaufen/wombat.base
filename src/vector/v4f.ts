@@ -3355,7 +3355,7 @@ export class V4f {
   static saturate(v: V4f): V4f { return new V4f(Math.fround(Math.min(1, Math.max(0, v.x))), Math.fround(Math.min(1, Math.max(0, v.y))), Math.fround(Math.min(1, Math.max(0, v.z))), Math.fround(Math.min(1, Math.max(0, v.w)))); }
   static divideByInt(...a: unknown[]): V4f { return new V4f(Math.fround((F.Fun.divideByInt as (...p: any[]) => any)(...a.map((v) => comp(v, 0)))), Math.fround((F.Fun.divideByInt as (...p: any[]) => any)(...a.map((v) => comp(v, 1)))), Math.fround((F.Fun.divideByInt as (...p: any[]) => any)(...a.map((v) => comp(v, 2)))), Math.fround((F.Fun.divideByInt as (...p: any[]) => any)(...a.map((v) => comp(v, 3))))); }
   set(x: number, y: number, z: number, w: number): void { return (this.x = x, this.y = y, this.z = z, this.w = w, undefined); }
-  getValue(index: number): number { return this._data[index]!; }
+  getValueAt(index: number): number { return this._data[index]!; }
   ceiling(): V4f { return new V4f(Math.fround(Math.ceil(this.x)), Math.fround(Math.ceil(this.y)), Math.fround(Math.ceil(this.z)), Math.fround(Math.ceil(this.w))); }
   truncate(): V4f { return new V4f(Math.fround(Math.trunc(this.x)), Math.fround(Math.trunc(this.y)), Math.fround(Math.trunc(this.z)), Math.fround(Math.trunc(this.w))); }
   frac(): V4f { return new V4f(Math.fround((this.x - Math.floor(this.x))), Math.fround((this.y - Math.floor(this.y))), Math.fround((this.z - Math.floor(this.z))), Math.fround((this.w - Math.floor(this.w)))); }

@@ -1225,7 +1225,7 @@ export class V3ui {
   static max(...a: unknown[]): V3ui { return new V3ui((Math.max as (...p: any[]) => any)(...a.map((v) => comp(v, 0))), (Math.max as (...p: any[]) => any)(...a.map((v) => comp(v, 1))), (Math.max as (...p: any[]) => any)(...a.map((v) => comp(v, 2)))); }
   static saturate(v: V3ui): V3ui { return new V3ui(Math.min(1, Math.max(0, v.x)), Math.min(1, Math.max(0, v.y)), Math.min(1, Math.max(0, v.z))); }
   set(x: number, y: number, z: number): void { return (this.x = x, this.y = y, this.z = z, undefined); }
-  getValue(index: number): number { return this._data[index]!; }
+  getValueAt(index: number): number { return this._data[index]!; }
   clampExcl(...a: unknown[]): V3ui { return new V3ui((F.clampExcl as (...p: any[]) => any)(this.x, ...a.map((v) => comp(v, 0))), (F.clampExcl as (...p: any[]) => any)(this.y, ...a.map((v) => comp(v, 1))), (F.clampExcl as (...p: any[]) => any)(this.z, ...a.map((v) => comp(v, 2)))); }
   clampWrap(...a: unknown[]): V3ui { return new V3ui((F.clampWrap as (...p: any[]) => any)(this.x, ...a.map((v) => comp(v, 0))), (F.clampWrap as (...p: any[]) => any)(this.y, ...a.map((v) => comp(v, 1))), (F.clampWrap as (...p: any[]) => any)(this.z, ...a.map((v) => comp(v, 2)))); }
   saturate(): V3ui { return new V3ui(Math.min(1, Math.max(0, this.x)), Math.min(1, Math.max(0, this.y)), Math.min(1, Math.max(0, this.z))); }

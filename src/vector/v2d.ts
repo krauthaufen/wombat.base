@@ -1186,7 +1186,7 @@ export class V2d {
   static saturate(v: V2d): V2d { return new V2d(Math.min(1, Math.max(0, v.x)), Math.min(1, Math.max(0, v.y))); }
   static divideByInt(...a: unknown[]): V2d { return new V2d((F.Fun.divideByInt as (...p: any[]) => any)(...a.map((v) => comp(v, 0))), (F.Fun.divideByInt as (...p: any[]) => any)(...a.map((v) => comp(v, 1)))); }
   set(x: number, y: number): void { return (this.x = x, this.y = y, undefined); }
-  getValue(index: number): number { return this._data[index]!; }
+  getValueAt(index: number): number { return this._data[index]!; }
   ceiling(): V2d { return new V2d(Math.ceil(this.x), Math.ceil(this.y)); }
   truncate(): V2d { return new V2d(Math.trunc(this.x), Math.trunc(this.y)); }
   frac(): V2d { return new V2d((this.x - Math.floor(this.x)), (this.y - Math.floor(this.y))); }

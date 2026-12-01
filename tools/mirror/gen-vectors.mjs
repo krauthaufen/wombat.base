@@ -15,7 +15,8 @@ const classes = ["V2d", "V3d", "V4d", "V2f", "V3f", "V4f", "V2i", "V3i", "V4i", 
 const known = new Set(["V2d", "V3d", "V4d", "V2f", "V3f", "V4f", "V2i", "V3i", "V4i", "V2ui", "V3ui", "V4ui", "V2b", "V3b", "V4b", "V2l", "V3l", "V4l"]);
 const matrices = ["M22d", "M33d", "M44d", "M22f", "M33f", "M44f"];
 const comps = ["x", "y", "z", "w"];
-const camel = (name) => (name === "POWN" ? name : /^[A-Z0-9]+$/.test(name) ? name.toLowerCase() : name[0].toLowerCase() + name.slice(1));
+// GetValue is getValueAt here: wombat.adaptive (and every package on it) takes an object with a getValue function for an adaptive value.
+const camel = (name) => (name === "GetValue" ? "getValueAt" : name === "POWN" ? name : /^[A-Z0-9]+$/.test(name) ? name.toLowerCase() : name[0].toLowerCase() + name.slice(1));
 const kindOf = (cls) => cls.slice(2);
 const scalarOf = (cls) => ({ d: "Double", f: "Single", i: "Int32", ui: "UInt32" }[kindOf(cls)]);
 const wrap = (cls, e) => (kindOf(cls) === "f" ? `Math.fround(${e})` : e);

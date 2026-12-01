@@ -2106,7 +2106,7 @@ export class V3d {
   static saturate(v: V3d): V3d { return new V3d(Math.min(1, Math.max(0, v.x)), Math.min(1, Math.max(0, v.y)), Math.min(1, Math.max(0, v.z))); }
   static divideByInt(...a: unknown[]): V3d { return new V3d((F.Fun.divideByInt as (...p: any[]) => any)(...a.map((v) => comp(v, 0))), (F.Fun.divideByInt as (...p: any[]) => any)(...a.map((v) => comp(v, 1))), (F.Fun.divideByInt as (...p: any[]) => any)(...a.map((v) => comp(v, 2)))); }
   set(x: number, y: number, z: number): void { return (this.x = x, this.y = y, this.z = z, undefined); }
-  getValue(index: number): number { return this._data[index]!; }
+  getValueAt(index: number): number { return this._data[index]!; }
   ceiling(): V3d { return new V3d(Math.ceil(this.x), Math.ceil(this.y), Math.ceil(this.z)); }
   truncate(): V3d { return new V3d(Math.trunc(this.x), Math.trunc(this.y), Math.trunc(this.z)); }
   frac(): V3d { return new V3d((this.x - Math.floor(this.x)), (this.y - Math.floor(this.y)), (this.z - Math.floor(this.z))); }

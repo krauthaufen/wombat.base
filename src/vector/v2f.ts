@@ -1183,7 +1183,7 @@ export class V2f {
   static saturate(v: V2f): V2f { return new V2f(Math.fround(Math.min(1, Math.max(0, v.x))), Math.fround(Math.min(1, Math.max(0, v.y)))); }
   static divideByInt(...a: unknown[]): V2f { return new V2f(Math.fround((F.Fun.divideByInt as (...p: any[]) => any)(...a.map((v) => comp(v, 0)))), Math.fround((F.Fun.divideByInt as (...p: any[]) => any)(...a.map((v) => comp(v, 1))))); }
   set(x: number, y: number): void { return (this.x = x, this.y = y, undefined); }
-  getValue(index: number): number { return this._data[index]!; }
+  getValueAt(index: number): number { return this._data[index]!; }
   ceiling(): V2f { return new V2f(Math.fround(Math.ceil(this.x)), Math.fround(Math.ceil(this.y))); }
   truncate(): V2f { return new V2f(Math.fround(Math.trunc(this.x)), Math.fround(Math.trunc(this.y))); }
   frac(): V2f { return new V2f(Math.fround((this.x - Math.floor(this.x))), Math.fround((this.y - Math.floor(this.y)))); }

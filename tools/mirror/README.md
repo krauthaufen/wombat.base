@@ -2,7 +2,8 @@
 
 wombat.base's classes carry the members of Aardvark.Base's types of the same name, under camelCase names
 (`FooBar` is `fooBar`; a name of capitals and digits only is lowered whole, the swizzle `POWN` excepted, because
-`pown` is Aardvark's `Pown`). What "the same" means is fixed by a test, not by reading:
+`pown` is Aardvark's `Pown`; and `GetValue` is `getValueAt`, because wombat.adaptive and the packages built on it
+take any object with a `getValue` function for an adaptive value). What "the same" means is fixed by a test, not by reading:
 
 - `fixtures.fsx` loads the released Aardvark.Base, walks every public member of the types in `types.txt`
   (constructors, properties, methods, operators, extension methods), calls each with sample values and writes the

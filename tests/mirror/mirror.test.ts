@@ -20,8 +20,9 @@ type Member = { kind: string; static: boolean; name: string; from: string; param
 const num = (x: unknown): number => (x === "NaN" ? NaN : x === "Infinity" ? Infinity : x === "-Infinity" ? -Infinity : (x as number));
 
 /** Aardvark.Base's name in this library: the first letter lowered, a name all in capitals lowered whole (OOI is ooi). The swizzle POWN alone keeps its
- * capitals, because pown is Aardvark.Base's Pown. */
-const camel = (name: string) => (name === "POWN" ? name : /^[A-Z0-9]+$/.test(name) ? name.toLowerCase() : name[0]!.toLowerCase() + name.slice(1));
+ * capitals, because pown is Aardvark.Base's Pown, and GetValue is getValueAt: an object with a getValue function is an
+ * adaptive value to wombat.adaptive and the packages on it. */
+const camel = (name: string) => (name === "GetValue" ? "getValueAt" : name === "POWN" ? name : /^[A-Z0-9]+$/.test(name) ? name.toLowerCase() : name[0]!.toLowerCase() + name.slice(1));
 const shapes: Record<string, string[]> = JSON.parse(fs.readFileSync(path.join(__dirname, "shapes.json"), "utf8"));
 /** V3d is of the family V3, Box2i of Box2: a type without its scalar's letter. */
 const familyOf = (t: string) => (/\d[dfil]$/.test(t) && !t.startsWith("Cell") ? t.slice(0, -1) : t);

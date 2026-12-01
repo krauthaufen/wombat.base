@@ -85,7 +85,7 @@ export class V4l {
   get p_W(): bigint { return this._data[3]!; }
   get dim(): number { return 4; }
   get size4l(): V4l { return this; }
-  getValue(index: number): bigint { return this._data[index]!; }
+  getValueAt(index: number): bigint { return this._data[index]!; }
   setValue(value: Int64, index: number): void { this._data[index] = F.toInt64(value); }
   set(x: Int64, y: Int64, z: Int64, w: Int64): void { this._data[0] = F.toInt64(x); this._data[1] = F.toInt64(y); this._data[2] = F.toInt64(z); this._data[3] = F.toInt64(w); }
   toArray(): bigint[] { return [this.x, this.y, this.z, this.w]; }

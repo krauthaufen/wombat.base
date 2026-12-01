@@ -622,7 +622,7 @@ export class V2ui {
   static max(...a: unknown[]): V2ui { return new V2ui((Math.max as (...p: any[]) => any)(...a.map((v) => comp(v, 0))), (Math.max as (...p: any[]) => any)(...a.map((v) => comp(v, 1)))); }
   static saturate(v: V2ui): V2ui { return new V2ui(Math.min(1, Math.max(0, v.x)), Math.min(1, Math.max(0, v.y))); }
   set(x: number, y: number): void { return (this.x = x, this.y = y, undefined); }
-  getValue(index: number): number { return this._data[index]!; }
+  getValueAt(index: number): number { return this._data[index]!; }
   clampExcl(...a: unknown[]): V2ui { return new V2ui((F.clampExcl as (...p: any[]) => any)(this.x, ...a.map((v) => comp(v, 0))), (F.clampExcl as (...p: any[]) => any)(this.y, ...a.map((v) => comp(v, 1)))); }
   clampWrap(...a: unknown[]): V2ui { return new V2ui((F.clampWrap as (...p: any[]) => any)(this.x, ...a.map((v) => comp(v, 0))), (F.clampWrap as (...p: any[]) => any)(this.y, ...a.map((v) => comp(v, 1)))); }
   saturate(): V2ui { return new V2ui(Math.min(1, Math.max(0, this.x)), Math.min(1, Math.max(0, this.y))); }

@@ -580,7 +580,7 @@ export class M33d {
   /** The inverse by LU factorization (computed in double precision); the zero matrix when singular. */
   luInverse(): M33d { const x = S.luInverse(this._data, 3); const m = new M33d(); if (x !== undefined) for (let i = 0; i < 9; i++) m._data[i] = x[i]!; return m; }
   /** The element in row x, column y (as IMatrix.GetValue); also with a vector (x, y). */
-  getValue(x: number | { x: number | bigint; y: number | bigint }, y?: number): number { return typeof x === "number" ? this._data[x * 3 + y!]! : this._data[Number(x.x) * 3 + Number(x.y)]!; }
+  getValueAt(x: number | { x: number | bigint; y: number | bigint }, y?: number): number { return typeof x === "number" ? this._data[x * 3 + y!]! : this._data[Number(x.x) * 3 + Number(x.y)]!; }
   /** Sets the element in row x, column y (as IMatrix.SetValue); also with a vector (x, y). */
   setValue(value: number, x: number | { x: number; y: number }, y?: number): void { if (typeof x === "number") this._data[x * 3 + y!] = value; else this._data[x.x * 3 + x.y] = value; }
   /** Whether no element differs by more than epsilon (by default four machine epsilons). */

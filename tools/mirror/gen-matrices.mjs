@@ -12,7 +12,7 @@ import { fileURLToPath } from "node:url";
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
 const fixtures = path.join(root, "tests", "mirror", "aardvark");
 const classes = ["M22d", "M33d", "M44d", "M23d", "M34d", "M22f", "M33f", "M44f", "M23f", "M34f"].filter((c) => fs.existsSync(path.join(fixtures, c + ".json")));
-const camel = (name) => (/^[A-Z0-9]+$/.test(name) ? name.toLowerCase() : name[0].toLowerCase() + name.slice(1));
+const camel = (name) => (name === "GetValue" ? "getValueAt" : /^[A-Z0-9]+$/.test(name) ? name.toLowerCase() : name[0].toLowerCase() + name.slice(1));
 const operators = { op_Addition: '"+"', op_Subtraction: '"-"', op_Multiply: '"*"', op_Division: '"/"', op_Modulus: '"%"', op_Equality: '"=="', op_Inequality: '"!="', op_UnaryNegation: "neg" };
 const range = (n) => Array.from({ length: n }, (_, i) => i);
 // Where a class lives, when the library has it: the generated members name other classes in types and bodies.
@@ -55,8 +55,8 @@ function members(cls) {
   // Aardvark.Base answers with a V2l; there is no 64-bit integer vector here, a V2i carries the same two numbers.
   add("static dimensions", `  /** (rows, columns). */`, `  static get dimensions(): V2i { return new V2i(${R}, ${C}); }`);
   add("dim", `  /** (rows, columns). */`, `  get dim(): V2i { return new V2i(${R}, ${C}); }`);
-  add("getValue", `  /** The element in row x, column y (as IMatrix.GetValue); also with a vector (x, y). */`,
-    `  getValue(x: number | { x: number | bigint; y: number | bigint }, y?: number): number { return typeof x === "number" ? this._data[x * ${C} + y!]! : this._data[Number(x.x) * ${C} + Number(x.y)]!; }`);
+  add("getValueAt", `  /** The element in row x, column y (as IMatrix.GetValue); also with a vector (x, y). */`,
+    `  getValueAt(x: number | { x: number | bigint; y: number | bigint }, y?: number): number { return typeof x === "number" ? this._data[x * ${C} + y!]! : this._data[Number(x.x) * ${C} + Number(x.y)]!; }`);
   add("setValue", `  /** Sets the element in row x, column y (as IMatrix.SetValue); also with a vector (x, y). */`,
     `  setValue(value: number, x: number | { x: number; y: number }, y?: number): void { if (typeof x === "number") this._data[x * ${C} + y!] = value; else this._data[x.x * ${C} + x.y] = value; }`);
   add("copy", `  /** A copy with every element replaced by f(element, row, column). */`,
