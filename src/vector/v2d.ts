@@ -1021,7 +1021,7 @@ export class V2d {
   get norm2(): number { return Math.sqrt(this.x * this.x + this.y * this.y); }
   get normMax(): number { return Math.max(Math.abs(this.x), Math.abs(this.y)); }
   get normMin(): number { return Math.min(Math.abs(this.x), Math.abs(this.y)); }
-  get normalized(): V2d { return ((l) => new V2d(this.x / l, this.y / l))(Math.sqrt(this.x * this.x + this.y * this.y)); }
+  get normalized(): V2d { return ((l) => { if (l === 0) return new V2d(0, 0); const s = 1 / l; return new V2d(this.x * s, this.y * s); })(Math.sqrt(this.x * this.x + this.y * this.y)); }
   reciprocal(): V2d { return new V2d((1 / this.x), (1 / this.y)); }
   get size2d(): V2d { return this; }
   get dim(): number { return 2; }

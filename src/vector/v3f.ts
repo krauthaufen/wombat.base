@@ -2071,7 +2071,7 @@ export class V3f {
   get norm2(): number { return Math.sqrt(this.x * this.x + this.y * this.y + this.z * this.z); }
   get normMax(): number { return Math.max(Math.abs(this.x), Math.abs(this.y), Math.abs(this.z)); }
   get normMin(): number { return Math.min(Math.abs(this.x), Math.abs(this.y), Math.abs(this.z)); }
-  get normalized(): V3f { return ((l) => new V3f(Math.fround(this.x / l), Math.fround(this.y / l), Math.fround(this.z / l)))(Math.sqrt(this.x * this.x + this.y * this.y + this.z * this.z)); }
+  get normalized(): V3f { return ((l) => { if (l === 0) return new V3f(0, 0, 0); const s = Math.fround(1 / l); return new V3f(Math.fround(this.x * s), Math.fround(this.y * s), Math.fround(this.z * s)); })(Math.fround(Math.sqrt(this.x * this.x + this.y * this.y + this.z * this.z))); }
   reciprocal(): V3f { return new V3f(Math.fround((1 / this.x)), Math.fround((1 / this.y)), Math.fround((1 / this.z))); }
   get size3f(): V3f { return this; }
   get dim(): number { return 3; }

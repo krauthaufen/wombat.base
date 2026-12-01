@@ -2043,7 +2043,7 @@ export class V3d {
   get norm2(): number { return Math.sqrt(this.x * this.x + this.y * this.y + this.z * this.z); }
   get normMax(): number { return Math.max(Math.abs(this.x), Math.abs(this.y), Math.abs(this.z)); }
   get normMin(): number { return Math.min(Math.abs(this.x), Math.abs(this.y), Math.abs(this.z)); }
-  get normalized(): V3d { return ((l) => new V3d(this.x / l, this.y / l, this.z / l))(Math.sqrt(this.x * this.x + this.y * this.y + this.z * this.z)); }
+  get normalized(): V3d { return ((l) => { if (l === 0) return new V3d(0, 0, 0); const s = 1 / l; return new V3d(this.x * s, this.y * s, this.z * s); })(Math.sqrt(this.x * this.x + this.y * this.y + this.z * this.z)); }
   reciprocal(): V3d { return new V3d((1 / this.x), (1 / this.y), (1 / this.z)); }
   get size3d(): V3d { return this; }
   get dim(): number { return 3; }

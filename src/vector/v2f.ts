@@ -1033,7 +1033,7 @@ export class V2f {
   get norm2(): number { return Math.sqrt(this.x * this.x + this.y * this.y); }
   get normMax(): number { return Math.max(Math.abs(this.x), Math.abs(this.y)); }
   get normMin(): number { return Math.min(Math.abs(this.x), Math.abs(this.y)); }
-  get normalized(): V2f { return ((l) => new V2f(Math.fround(this.x / l), Math.fround(this.y / l)))(Math.sqrt(this.x * this.x + this.y * this.y)); }
+  get normalized(): V2f { return ((l) => { if (l === 0) return new V2f(0, 0); const s = Math.fround(1 / l); return new V2f(Math.fround(this.x * s), Math.fround(this.y * s)); })(Math.fround(Math.sqrt(this.x * this.x + this.y * this.y))); }
   reciprocal(): V2f { return new V2f(Math.fround((1 / this.x)), Math.fround((1 / this.y))); }
   get size2f(): V2f { return this; }
   get dim(): number { return 2; }

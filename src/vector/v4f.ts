@@ -3296,7 +3296,7 @@ export class V4f {
   get norm2(): number { return Math.sqrt(this.x * this.x + this.y * this.y + this.z * this.z + this.w * this.w); }
   get normMax(): number { return Math.max(Math.abs(this.x), Math.abs(this.y), Math.abs(this.z), Math.abs(this.w)); }
   get normMin(): number { return Math.min(Math.abs(this.x), Math.abs(this.y), Math.abs(this.z), Math.abs(this.w)); }
-  get normalized(): V4f { return ((l) => new V4f(Math.fround(this.x / l), Math.fround(this.y / l), Math.fround(this.z / l), Math.fround(this.w / l)))(Math.sqrt(this.x * this.x + this.y * this.y + this.z * this.z + this.w * this.w)); }
+  get normalized(): V4f { return ((l) => { if (l === 0) return new V4f(0, 0, 0, 0); const s = Math.fround(1 / l); return new V4f(Math.fround(this.x * s), Math.fround(this.y * s), Math.fround(this.z * s), Math.fround(this.w * s)); })(Math.fround(Math.sqrt(this.x * this.x + this.y * this.y + this.z * this.z + this.w * this.w))); }
   reciprocal(): V4f { return new V4f(Math.fround((1 / this.x)), Math.fround((1 / this.y)), Math.fround((1 / this.z)), Math.fround((1 / this.w))); }
   get pown(): V4f { return new V4f(1, 0, this.w, -1); }
   get size4f(): V4f { return this; }

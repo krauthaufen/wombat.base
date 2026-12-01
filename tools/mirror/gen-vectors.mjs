@@ -127,7 +127,8 @@ for (const cls of classes) {
     else if (m.name === "Norm2" && m.kind === "property") getter(name, "number", `Math.sqrt(${own.map((c) => `this.${c} * this.${c}`).join(" + ")})`);
     else if (m.name === "NormMax" && m.kind === "property") getter(name, "number", `Math.max(${own.map((c) => `Math.abs(this.${c})`).join(", ")})`);
     else if (m.name === "NormMin" && m.kind === "property") getter(name, "number", `Math.min(${own.map((c) => `Math.abs(this.${c})`).join(", ")})`);
-    else if (m.name === "Normalized" && m.kind === "property" && ret === cls) getter(name, cls, `((l) => ${make(cls, own.map((c) => wrap(cls, `this.${c} / l`)))})(Math.sqrt(${own.map((c) => `this.${c} * this.${c}`).join(" + ")}))`);
+    // Aardvark.Base: the zero vector stays zero; the others are multiplied by the reciprocal of the length.
+    else if (m.name === "Normalized" && m.kind === "property" && ret === cls) getter(name, cls, `((l) => { if (l === 0) return ${make(cls, own.map(() => "0"))}; const s = ${wrap(cls, "1 / l")}; return ${make(cls, own.map((c) => wrap(cls, `this.${c} * s`)))}; })(${wrap(cls, `Math.sqrt(${own.map((c) => `this.${c} * this.${c}`).join(" + ")})`)})`);
     // The same components in another class: ToV3f, ToV3i (truncating), and one dimension up or down.
     else if (/^ToV[234][dfi]$/.test(m.name) && !m.static && m.params.length === 0 && known.has(ret)) {
       const target = Number(ret[1]);
