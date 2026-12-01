@@ -1,0 +1,16 @@
+{
+ "missing": [
+  "AxisAlignedBox()",
+  "Box()",
+  "Corners()",
+  "Trafo()",
+  "static .ctor(Box3d)",
+  "static .ctor(Box3d,Euclidean3d)",
+  "static .ctor(Box3d,Rot3d)",
+  "static .ctor(Box3d,Rot3d,V3d)",
+  "static .ctor(Box3d,V3d)",
+  "static .ctor(OrientedBox3f)"
+ ],
+ "different": [],
+ "untested": []
+}

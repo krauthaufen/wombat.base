@@ -1,0 +1,21 @@
+{
+ "missing": [
+  "ApproximateEquals(Cone3d)",
+  "ApproximateEquals(Cone3d,Double)",
+  "GetAxis()",
+  "GetClosestPoint(V3d)",
+  "GetDistance(V3d)",
+  "GetHeight(V3d)",
+  "IsInvalid()",
+  "IsValid()",
+  "static .ctor(Cone3f)",
+  "static Invalid()",
+  "static op_Equality(Cone3d,Cone3d)",
+  "static op_Inequality(Cone3d,Cone3d)"
+ ],
+ "different": [
+  "GetCircle(Double)",
+  "static .ctor(Cone3d)"
+ ],
+ "untested": []
+}

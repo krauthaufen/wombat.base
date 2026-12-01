@@ -1,0 +1,43 @@
+{
+ "missing": [
+  "Exponent()",
+  "GetCenter()",
+  "GetOctant(Cell)",
+  "GetOctant(Int32)",
+  "IsCenteredAtOrigin()",
+  "IsInvalid()",
+  "IsValid()",
+  "Octant()",
+  "TouchesOrigin()",
+  "static .ctor(V3l,Int32)",
+  "static GetCommonRoot(Cell,Cell)",
+  "static GetCommonRoot(Cell[])",
+  "static Invalid()",
+  "static op_Equality(Cell,Cell)",
+  "static op_Inequality(Cell,Cell)",
+  "static op_LeftShift(Cell,Int32)",
+  "static op_RightShift(Cell,Int32)"
+ ],
+ "different": [
+  "BoundingBox()",
+  "Children()",
+  "Intersects(Cell)",
+  "Parent()",
+  "static .ctor(Box3d)",
+  "static .ctor(Box3f)",
+  "static .ctor(Cell)",
+  "static .ctor(Cell,Cell)",
+  "static .ctor(Cell[])",
+  "static .ctor(Int32)",
+  "static .ctor(Int64,Int64,Int64,Int32)",
+  "static .ctor(V3d)",
+  "static .ctor(V3d[])",
+  "static .ctor(V3f[])",
+  "static Unit()"
+ ],
+ "untested": [
+  "ToByteArray()",
+  "static .ctor(IEnumerable`1)",
+  "static .ctor(ReadOnlySpan`1)"
+ ]
+}

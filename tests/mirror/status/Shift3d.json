@@ -1,0 +1,53 @@
+{
+ "missing": [
+  "ApproximateEquals(Shift3d)",
+  "ApproximateEquals(Shift3d,Double)",
+  "InvTransform(V3d)",
+  "InvTransform(V4d)",
+  "Length()",
+  "LengthSquared()",
+  "Reciprocal()",
+  "V()",
+  "X()",
+  "Y()",
+  "Z()",
+  "static .ctor(Shift3f)",
+  "static FromEuclidean3d(Euclidean3d,Double)",
+  "static FromM34d(M34d,Double)",
+  "static FromSimilarity3d(Similarity3d,Double)",
+  "static XAxis()",
+  "static YAxis()",
+  "static ZAxis()",
+  "static Zero()",
+  "static op_Division(Double,Shift3d)",
+  "static op_Division(Shift3d,Double)",
+  "static op_Equality(Shift3d,Shift3d)",
+  "static op_Inequality(Shift3d,Shift3d)",
+  "static op_UnaryNegation(Shift3d)"
+ ],
+ "different": [
+  "Inverse()",
+  "Transform(V4d)",
+  "static .ctor(Double,Double,Double)",
+  "static .ctor(Double[])",
+  "static .ctor(Double[],Int32)",
+  "static .ctor(Shift3d)",
+  "static .ctor(V3d)",
+  "static Identity()",
+  "static op_Multiply(Double,Shift3d)",
+  "static op_Multiply(M33d,Shift3d)",
+  "static op_Multiply(M34d,Shift3d)",
+  "static op_Multiply(M44d,Shift3d)",
+  "static op_Multiply(Shift3d,Double)",
+  "static op_Multiply(Shift3d,M33d)",
+  "static op_Multiply(Shift3d,M34d)",
+  "static op_Multiply(Shift3d,Scale3d)",
+  "static op_Multiply(Shift3d,Shift2d)",
+  "static op_Multiply(Shift3d,Shift3d)"
+ ],
+ "untested": [
+  "static FromAffine3d(Affine3d,Double)",
+  "static FromM44d(M44d,Double)",
+  "static FromTrafo3d(Trafo3d,Double)"
+ ]
+}

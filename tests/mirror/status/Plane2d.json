@@ -1,0 +1,42 @@
+{
+ "missing": [
+  "ApproximateEquals(Plane2d)",
+  "ApproximateEquals(Plane2d,Double)",
+  "Coefficients()",
+  "Distance()",
+  "GetClosestPointOn(V2d)",
+  "Height(V2d)",
+  "Intersect(Ray2d)",
+  "Intersects(Line2d)",
+  "Intersects(Line2d,Double)",
+  "Intersects(Plane2d)",
+  "Intersects(Ray2d)",
+  "IntersectsLine(V2d,V2d)",
+  "IsInvalid()",
+  "IsValid()",
+  "NearestPoint(V2d)",
+  "Normal()",
+  "Normalize()",
+  "Normalized()",
+  "PlaneXY()",
+  "PlaneXZ()",
+  "PlaneYZ()",
+  "Point()",
+  "Reverse()",
+  "Reversed()",
+  "Sign(V2d)",
+  "static .ctor(Plane2d)",
+  "static .ctor(Plane2f)",
+  "static .ctor(V2d,Double)",
+  "static .ctor(V2d,V2d)",
+  "static Invalid()",
+  "static XAxis()",
+  "static YAxis()",
+  "static op_Equality(Plane2d,Plane2d)",
+  "static op_Inequality(Plane2d,Plane2d)"
+ ],
+ "different": [],
+ "untested": [
+  "Divides(IEnumerable`1)"
+ ]
+}

@@ -1,0 +1,185 @@
+{
+ "V2": [
+  "X",
+  "Y"
+ ],
+ "V3": [
+  "X",
+  "Y",
+  "Z"
+ ],
+ "V4": [
+  "X",
+  "Y",
+  "Z",
+  "W"
+ ],
+ "Rot3": [
+  "W",
+  "X",
+  "Y",
+  "Z"
+ ],
+ "Rot2": [
+  "Angle"
+ ],
+ "Scale3": [
+  "X",
+  "Y",
+  "Z"
+ ],
+ "Shift3": [
+  "X",
+  "Y",
+  "Z"
+ ],
+ "Scale2": [
+  "X",
+  "Y"
+ ],
+ "Shift2": [
+  "X",
+  "Y"
+ ],
+ "Range1": [
+  "Min",
+  "Max"
+ ],
+ "Euclidean3": [
+  "Rot",
+  "Trans"
+ ],
+ "Euclidean2": [
+  "Rot",
+  "Trans"
+ ],
+ "Similarity3": [
+  "Scale",
+  "Euclidean"
+ ],
+ "Similarity2": [
+  "Scale",
+  "Euclidean"
+ ],
+ "Affine3": [
+  "Linear",
+  "Trans"
+ ],
+ "Affine2": [
+  "Linear",
+  "Trans"
+ ],
+ "Trafo3": [
+  "Forward",
+  "Backward"
+ ],
+ "Trafo2": [
+  "Forward",
+  "Backward"
+ ],
+ "Box3": [
+  "Min",
+  "Max"
+ ],
+ "Box2": [
+  "Min",
+  "Max"
+ ],
+ "Ray3": [
+  "Origin",
+  "Direction"
+ ],
+ "Ray2": [
+  "Origin",
+  "Direction"
+ ],
+ "Plane3": [
+  "Normal",
+  "Distance"
+ ],
+ "Plane2": [
+  "Normal",
+  "Distance"
+ ],
+ "Line3": [
+  "P0",
+  "P1"
+ ],
+ "Line2": [
+  "P0",
+  "P1"
+ ],
+ "Sphere3": [
+  "Center",
+  "Radius"
+ ],
+ "Circle2": [
+  "Center",
+  "Radius"
+ ],
+ "Circle3": [
+  "Center",
+  "Normal",
+  "Radius"
+ ],
+ "Triangle3": [
+  "P0",
+  "P1",
+  "P2"
+ ],
+ "Triangle2": [
+  "P0",
+  "P1",
+  "P2"
+ ],
+ "Quad3": [
+  "P0",
+  "P1",
+  "P2",
+  "P3"
+ ],
+ "Quad2": [
+  "P0",
+  "P1",
+  "P2",
+  "P3"
+ ],
+ "Cylinder3": [
+  "P0",
+  "P1",
+  "Radius"
+ ],
+ "Cone3": [
+  "Origin",
+  "Direction",
+  "Angle"
+ ],
+ "Hull3": [
+  "PlaneArray"
+ ],
+ "Hull2": [
+  "PlaneArray"
+ ],
+ "FastHull3": [
+  "Hull"
+ ],
+ "OrientedBox3": [
+  "Box",
+  "Trafo"
+ ],
+ "OrientedBox2": [
+  "Box",
+  "Trafo"
+ ],
+ "Cell": [
+  "X",
+  "Y",
+  "Z",
+  "Exponent"
+ ],
+ "Cell2d": [
+  "X",
+  "Y",
+  "Exponent"
+ ]
+}

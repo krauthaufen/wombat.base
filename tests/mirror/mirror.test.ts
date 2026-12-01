@@ -1,15 +1,16 @@
 // The mirror of Aardvark.Base: every public member of the mirrored types, called with the sample values in
 // tests/mirror/aardvark/*.json, gives what Aardvark.Base gave (tools/mirror/fixtures.fsx wrote those from the real
-// library). tests/mirror/status.json lists, per type, the members that are not there yet and those that answer
+// library). tests/mirror/status/<Type>.json lists the members that are not there yet and those that answer
 // differently; the test fails when a member outside that list is missing or wrong, and when a listed one has
-// become right, so the list can only shrink. MIRROR_UPDATE=1 rewrites the list.
+// become right, so the lists can only shrink. MIRROR_UPDATE=1 rewrites them. A member that returns nothing
+// ("mutator") is checked by what it leaves in the value it was called on.
 import { describe, expect, it } from "vitest";
 import fs from "node:fs";
 import path from "node:path";
 import * as W from "../../src/index.js";
 
 const dir = path.join(__dirname, "aardvark");
-const statusPath = path.join(__dirname, "status.json");
+const statusDir = path.join(__dirname, "status");
 const lib = W as unknown as Record<string, any>;
 
 type Tagged = { t: string; v: unknown[] };
@@ -18,6 +19,13 @@ type Member = { kind: string; static: boolean; name: string; from: string; param
 
 const num = (x: unknown): number => (x === "NaN" ? NaN : x === "Infinity" ? Infinity : x === "-Infinity" ? -Infinity : (x as number));
 
+/** Aardvark.Base's name in this library: the first letter lowered, a name all in capitals lowered whole (OOI is ooi). */
+const camel = (name: string) => (/^[A-Z0-9]+$/.test(name) ? name.toLowerCase() : name[0]!.toLowerCase() + name.slice(1));
+const shapes: Record<string, string[]> = JSON.parse(fs.readFileSync(path.join(__dirname, "shapes.json"), "utf8"));
+/** V3d is of the family V3, Box2i of Box2: a type without its scalar's letter. */
+const familyOf = (t: string) => (/\d[dfil]$/.test(t) && !t.startsWith("Cell") ? t.slice(0, -1) : t);
+const isMatrix = (t: string) => /^M\d\d[df]$/.test(t);
+
 /** A value of the fixtures as an instance of the library; undefined when the library has no such type yet. */
 function decode(value: unknown): unknown {
   if (value === null || typeof value !== "object") return typeof value === "string" ? num(value) : value;
@@ -25,54 +33,29 @@ function decode(value: unknown): unknown {
   if (t.endsWith("[]")) { const items = v.map(decode); return items.some((i) => i === undefined) ? undefined : items; }
   const C = lib[t];
   if (C === undefined) return undefined;
-  if (/^V[234][dfil]$/.test(t) || t === "Rot3d" || t === "Range1d") return new C(...v.map(num));
-  if (/^M\d\d[df]$/.test(t)) return C.fromArray(v.map(num));
+  if (isMatrix(t)) return C.fromArray(v.map(num));
   const parts = v.map(decode);
   if (parts.some((p) => p === undefined)) return undefined;
-  switch (t) {
-    case "Euclidean3d": return new C(parts[0], parts[1]);
-    case "Similarity3d": return new C(parts[1], parts[0]);
-    case "Scale3d": case "Shift3d": return new C(new lib.V3d(...v.map(num)));
-    case "Affine3d": return new C(parts[0], parts[1]);
-    case "Trafo3d": return C.fromMatrices ? C.fromMatrices(parts[0], parts[1]) : undefined;
-    case "Box3d": case "Box2d": return C.fromMinMax ? C.fromMinMax(parts[0], parts[1]) : undefined;
-    case "Ray3d": case "Plane3d": case "Line3d": case "Sphere3d": return new C(parts[0], parts[1]);
-    case "Hull3d": return new C(parts[0]);
-    case "FastHull3d": return new C(parts[0]);
-    case "OrientedBox3d": return new C(parts[0], parts[1]);
-    default: return undefined;
+  // The classes whose constructors do not take Aardvark.Base's parts in its order (yet).
+  switch (familyOf(t)) {
+    case "Similarity3": case "Similarity2": return new C(parts[1], parts[0]);
+    case "Scale3": case "Shift3": return new C(new lib.V3d(...parts));
+    case "Scale2": case "Shift2": return new C(new lib.V2d(...parts));
+    case "Trafo3": case "Trafo2": return typeof C.fromMatrices === "function" ? C.fromMatrices(parts[0], parts[1]) : new C(parts[0], parts[1]);
+    case "Box3": case "Box2": return typeof C.fromMinMax === "function" ? C.fromMinMax(parts[0], parts[1]) : new C(parts[0], parts[1]);
+    default: return new C(...parts);
   }
 }
 
-/** A result of the library in the fixtures' form, by the type Aardvark.Base says the member returns. */
+/** A result of the library in the fixtures' form: a class is its parts (shapes.json), by its own name. */
 function encode(value: any, type: string): unknown {
-  if (value === undefined || value === null) return value;
-  if (type.endsWith("[]")) return { t: type, v: Array.from(value as ArrayLike<unknown>, (item) => encode(item, type.slice(0, -2))) };
-  if (type === "Boolean" || type === "Double" || type === "Single" || type === "Int32" || type === "Int64" || type === "UInt32") return value;
-  const comps = (names: string[]) => ({ t: type, v: names.map((n) => value[n]) });
-  if (/^V2[dfil]$/.test(type)) return comps(["x", "y"]);
-  if (/^V3[dfil]$/.test(type)) return comps(["x", "y", "z"]);
-  if (/^V4[dfil]$/.test(type)) return comps(["x", "y", "z", "w"]);
-  if (/^M\d\d[df]$/.test(type)) return { t: type, v: Array.from(value._data as ArrayLike<number>) };
-  switch (type) {
-    case "Rot3d": return comps(["w", "x", "y", "z"]);
-    case "Euclidean3d": return { t: type, v: [encode(value.rot, "Rot3d"), encode(value.trans, "V3d")] };
-    case "Similarity3d": return { t: type, v: [value.scale, encode(value.euclidean, "Euclidean3d")] };
-    case "Scale3d": case "Shift3d": return comps(["x", "y", "z"]);
-    case "Affine3d": return { t: type, v: [encode(value.linear, "M33d"), encode(value.trans, "V3d")] };
-    case "Trafo3d": return { t: type, v: [encode(value.forward, "M44d"), encode(value.backward, "M44d")] };
-    case "Box3d": return { t: type, v: [encode(value.min, "V3d"), encode(value.max, "V3d")] };
-    case "Box2d": return { t: type, v: [encode(value.min, "V2d"), encode(value.max, "V2d")] };
-    case "Range1d": return { t: type, v: [value.min, value.max] };
-    case "Ray3d": return { t: type, v: [encode(value.origin, "V3d"), encode(value.direction, "V3d")] };
-    case "Plane3d": return { t: type, v: [encode(value.normal, "V3d"), value.distance] };
-    case "Line3d": return { t: type, v: [encode(value.p0, "V3d"), encode(value.p1, "V3d")] };
-    case "Sphere3d": return { t: type, v: [encode(value.center, "V3d"), value.radius] };
-    case "Hull3d": return { t: type, v: [encode(value.planeArray, "Plane3d[]")] };
-    case "FastHull3d": return { t: type, v: [encode(value.hull, "Hull3d")] };
-    case "OrientedBox3d": return { t: type, v: [encode(value.box, "Box3d"), encode(value.trafo, "Euclidean3d")] };
-    default: return value;
-  }
+  if (value === undefined || value === null || typeof value === "number" || typeof value === "boolean") return value;
+  if (Array.isArray(value) || (type.endsWith("[]") && typeof value.length === "number")) return { t: type, v: Array.from(value as ArrayLike<unknown>, (item) => encode(item, type.endsWith("[]") ? type.slice(0, -2) : "")) };
+  const t = type && lib[type] ? type : value.constructor?.name ?? type;
+  if (isMatrix(t)) return { t, v: Array.from(value._data as ArrayLike<number>) };
+  const names = shapes[familyOf(t)];
+  if (names === undefined) return value;
+  return { t, v: names.map((name) => { const part = value[camel(name)]; const got = typeof part === "function" ? part.call(value) : part; return encode(got, got?.constructor?.name ?? ""); }) };
 }
 
 function same(actual: unknown, expected: unknown, single: boolean): boolean {
@@ -92,8 +75,6 @@ function same(actual: unknown, expected: unknown, single: boolean): boolean {
 
 const operators: Record<string, string> = { op_Addition: "+", op_Subtraction: "-", op_Multiply: "*", op_Division: "/", op_Modulus: "%", op_Equality: "==", op_Inequality: "!=", op_UnaryNegation: "neg",
   op_LessThan: "<", op_GreaterThan: ">", op_LessThanOrEqual: "<=", op_GreaterThanOrEqual: ">=" };
-/** Aardvark.Base's name in this library: the first letter lowered, a name all in capitals lowered whole (OOI is ooi). */
-const camel = (name: string) => (/^[A-Z0-9]+$/.test(name) ? name.toLowerCase() : name[0]!.toLowerCase() + name.slice(1));
 
 /** Calls the member; "missing" when the library has no such type or member. */
 function call(type: string, member: Member, c: Case): { missing: true } | { missing: false; value: unknown } {
@@ -112,13 +93,14 @@ function call(type: string, member: Member, c: Case): { missing: true } | { miss
   if (target === undefined || target === null) return { missing: true };
   if (!(name in (target as object)) && (target as any)[name] === undefined) return { missing: true };
   const found = (target as any)[name];
-  if (typeof found === "function") return { missing: false, value: found.call(target, ...args) };
+  if (typeof found === "function") { const value = found.call(target, ...args); return { missing: false, value: member.kind === "mutator" ? target : value }; }
   return args.length === 0 ? { missing: false, value: found } : { missing: true };
 }
 
 const key = (m: Member) => `${m.static ? "static " : ""}${m.name}(${m.params.join(",")})`;
-const status: Record<string, { missing: string[]; different: string[]; untested: string[] }> = fs.existsSync(statusPath) ? JSON.parse(fs.readFileSync(statusPath, "utf8")) : {};
-const found: typeof status = {};
+type Status = { missing: string[]; different: string[]; untested: string[] };
+const statusOf = (type: string): Status => { const file = path.join(statusDir, type + ".json"); return fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, "utf8")) : { missing: [], different: [], untested: [] }; };
+const found: Record<string, Status> = {};
 
 describe("the mirror of Aardvark.Base", () => {
   for (const file of fs.readdirSync(dir).filter((f) => f.endsWith(".json")).sort()) {
@@ -139,15 +121,14 @@ describe("the mirror of Aardvark.Base", () => {
         if (state === "missing") missing.push(key(member)); else if (state === "different") different.push(key(member));
       }
       found[type] = { missing: [...new Set(missing)].sort(), different: [...new Set(different)].sort(), untested: [...new Set(untested)].sort() };
-      if (process.env.MIRROR_UPDATE) return;
-      const known = status[type] ?? { missing: [], different: [], untested: [] };
+      if (process.env.MIRROR_UPDATE) { fs.mkdirSync(statusDir, { recursive: true }); fs.writeFileSync(path.join(statusDir, type + ".json"), JSON.stringify(found[type], null, 1) + "\n"); return; }
+      const known = statusOf(type);
       // Nothing may be missing or different that the list does not name, and nothing named may have become right.
       expect(found[type].missing).toEqual(known.missing);
       expect(found[type].different).toEqual(known.different);
     });
   }
   it("the list of what is not mirrored is up to date", () => {
-    if (process.env.MIRROR_UPDATE) fs.writeFileSync(statusPath, JSON.stringify(found, null, 1) + "\n");
     const count = (k: "missing" | "different" | "untested") => Object.values(found).reduce((n, s) => n + s[k].length, 0);
     console.log(`mirror: ${count("missing")} members missing, ${count("different")} different, ${count("untested")} without a call to check`);
   });

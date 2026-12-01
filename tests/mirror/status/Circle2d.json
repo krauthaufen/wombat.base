@@ -1,0 +1,28 @@
+{
+ "missing": [
+  "ApproximateEquals(Circle2d)",
+  "ApproximateEquals(Circle2d,Double)",
+  "BoundingBox2d()",
+  "GetClosestPointOn(V2d)",
+  "InscribedSquare()",
+  "IsInvalid()",
+  "IsValid()",
+  "RadiusSquared()",
+  "static .ctor(Circle2f)",
+  "static Invalid()",
+  "static Unit()",
+  "static Zero()",
+  "static op_Equality(Circle2d,Circle2d)",
+  "static op_Inequality(Circle2d,Circle2d)"
+ ],
+ "different": [
+  "Contains(Circle2d)",
+  "Contains(Line2d)",
+  "Contains(Quad2d)",
+  "Contains(Triangle2d)",
+  "static .ctor(Circle2d)",
+  "static .ctor(V2d,V2d)",
+  "static .ctor(V2d,V2d,V2d)"
+ ],
+ "untested": []
+}

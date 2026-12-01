@@ -1,0 +1,23 @@
+{
+ "missing": [
+  "IsInvalid()",
+  "IsValid()",
+  "PlaneArray()",
+  "PlaneCount()",
+  "Reverse()",
+  "Reversed()",
+  "Transformed(Trafo2d)",
+  "static .ctor(Box2d)",
+  "static .ctor(Hull2d)",
+  "static .ctor(Hull2f)",
+  "static .ctor(Int32)",
+  "static .ctor(Plane2d[])",
+  "static Invalid()",
+  "static op_Equality(Hull2d,Hull2d)",
+  "static op_Inequality(Hull2d,Hull2d)"
+ ],
+ "different": [],
+ "untested": [
+  "ComputeCorners()"
+ ]
+}

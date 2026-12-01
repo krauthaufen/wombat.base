@@ -1,0 +1,15 @@
+{
+ "missing": [
+  "Hull()",
+  "Intersects(Box3d)",
+  "IntersectsAxisAlignedBox(V3d[])",
+  "MinCornerIndexArray()",
+  "Transformed(Trafo3d)",
+  "static .ctor(FastHull3d)",
+  "static .ctor(FastHull3f)",
+  "static .ctor(Hull3d)",
+  "static .ctor(Int32)"
+ ],
+ "different": [],
+ "untested": []
+}

@@ -1,0 +1,7 @@
+{"type":"Capsule3d","members":[
+{"kind":"ctor","static":true,"name":".ctor","from":"Capsule3d","params":["V3d","V3d","Double"],"returns":"Capsule3d","cases":[]},
+{"kind":"ctor","static":true,"name":".ctor","from":"Capsule3d","params":["Line3d","Double"],"returns":"Capsule3d","cases":[]},
+{"kind":"ctor","static":true,"name":".ctor","from":"Capsule3d","params":["Capsule3d"],"returns":"Capsule3d","cases":[]},
+{"kind":"ctor","static":true,"name":".ctor","from":"Capsule3d","params":["Capsule3f"],"returns":"Capsule3d","cases":[]},
+{"kind":"property","static":true,"name":"Invalid","from":"Capsule3d","params":[],"returns":"Capsule3d","cases":[]}
+]}

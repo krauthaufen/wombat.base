@@ -1,0 +1,27 @@
+{
+ "missing": [
+  "ApproximateEquals(Cylinder3d)",
+  "ApproximateEquals(Cylinder3d,Double)",
+  "Area()",
+  "BoundingBox3d()",
+  "Center()",
+  "Circle0()",
+  "Circle1()",
+  "GetCircle(Double)",
+  "GetClosestPointOn(V3d)",
+  "GetHeight(V3d)",
+  "IsInvalid()",
+  "IsValid()",
+  "Volume()",
+  "static .ctor(Cylinder3f)",
+  "static Invalid()",
+  "static op_Equality(Cylinder3d,Cylinder3d)",
+  "static op_Inequality(Cylinder3d,Cylinder3d)"
+ ],
+ "different": [
+  "Axis()",
+  "static .ctor(Cylinder3d)",
+  "static .ctor(Line3d,Double)"
+ ],
+ "untested": []
+}

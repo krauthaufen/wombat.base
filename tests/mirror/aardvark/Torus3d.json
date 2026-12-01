@@ -1,0 +1,10 @@
+{"type":"Torus3d","members":[
+{"kind":"ctor","static":true,"name":".ctor","from":"Torus3d","params":["V3d","V3d","Double","Double"],"returns":"Torus3d","cases":[]},
+{"kind":"ctor","static":true,"name":".ctor","from":"Torus3d","params":["Torus3d"],"returns":"Torus3d","cases":[]},
+{"kind":"ctor","static":true,"name":".ctor","from":"Torus3d","params":["Torus3f"],"returns":"Torus3d","cases":[]},
+{"kind":"method","static":true,"name":"GetMinimalDistance","from":"Torus3d","params":["V3d","V3d","V3d","Double","Double"],"returns":"Double","cases":[{"self":null,"args":[{"t":"V3d","v":[-0.5,4,0.25]},{"t":"V3d","v":[3,-1.25,2]},{"t":"V3d","v":[0.25,0.5,0.75]},0.5,-2],"result":8.045304916897102},{"self":null,"args":[{"t":"V3d","v":[3,-1.25,2]},{"t":"V3d","v":[0.25,0.5,0.75]},{"t":"V3d","v":[1.25,2.5,-3.75]},-2,3.25],"result":34.67702273461467},{"self":null,"args":[{"t":"V3d","v":[0.25,0.5,0.75]},{"t":"V3d","v":[1.25,2.5,-3.75]},{"t":"V3d","v":[-0.5,4,0.25]},3.25,0.75],"result":32.720874327571096},{"self":null,"args":[{"t":"V3d","v":[1.25,2.5,-3.75]},{"t":"V3d","v":[-0.5,4,0.25]},{"t":"V3d","v":[3,-1.25,2]},0.75,0.5],"result":5.3566438030296215}]},
+{"kind":"operator","static":true,"name":"op_Equality","from":"Torus3d","params":["Torus3d","Torus3d"],"returns":"Boolean","cases":[]},
+{"kind":"operator","static":true,"name":"op_Inequality","from":"Torus3d","params":["Torus3d","Torus3d"],"returns":"Boolean","cases":[]},
+{"kind":"extension","static":false,"name":"ApproximateEquals","from":"Fun","params":["Torus3d","Double"],"returns":"Boolean","cases":[]},
+{"kind":"extension","static":false,"name":"ApproximateEquals","from":"Fun","params":["Torus3d"],"returns":"Boolean","cases":[]}
+]}

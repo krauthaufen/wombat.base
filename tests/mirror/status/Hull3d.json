@@ -1,0 +1,31 @@
+{
+ "missing": [
+  "Contains(Sphere3d)",
+  "Contains(V3d)",
+  "Intersects(Box3d)",
+  "Intersects(Line3d)",
+  "Intersects(Plane3d)",
+  "Intersects(Ray3d)",
+  "Intersects(Sphere3d)",
+  "IntersectsLine(V3d,V3d)",
+  "IsInvalid()",
+  "IsValid()",
+  "PlaneArray()",
+  "PlaneCount()",
+  "Reverse()",
+  "Reversed()",
+  "Transformed(Trafo3d)",
+  "static .ctor(Box3d)",
+  "static .ctor(Hull3d)",
+  "static .ctor(Hull3f)",
+  "static .ctor(Int32)",
+  "static .ctor(Plane3d[])",
+  "static Invalid()",
+  "static op_Equality(Hull3d,Hull3d)",
+  "static op_Inequality(Hull3d,Hull3d)"
+ ],
+ "different": [],
+ "untested": [
+  "ComputeCorners()"
+ ]
+}

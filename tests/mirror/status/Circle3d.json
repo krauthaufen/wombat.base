@@ -1,0 +1,31 @@
+{
+ "missing": [
+  "ApproximateEquals(Circle3d)",
+  "ApproximateEquals(Circle3d,Double)",
+  "AxisU()",
+  "AxisV()",
+  "BoundingBox3d()",
+  "GetPoint(Double)",
+  "IsInvalid()",
+  "IsValid()",
+  "Plane()",
+  "Point()",
+  "RadiusSquared()",
+  "static .ctor(Circle3f)",
+  "static Invalid()",
+  "static Zero()",
+  "static op_Equality(Circle3d,Circle3d)",
+  "static op_Inequality(Circle3d,Circle3d)"
+ ],
+ "different": [
+  "Area()",
+  "Circumference()",
+  "Normal()",
+  "Radius()",
+  "static .ctor(Circle3d)",
+  "static .ctor(V3d,V3d,Double)"
+ ],
+ "untested": [
+  "Points(Int32,Boolean)"
+ ]
+}

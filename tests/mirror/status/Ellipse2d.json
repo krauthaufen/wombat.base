@@ -1,0 +1,16 @@
+{
+ "missing": [],
+ "different": [],
+ "untested": [
+  "ApproximateEquals(Ellipse2d)",
+  "ApproximateEquals(Ellipse2d,Double)",
+  "ForEachVector(Int32,Action`2)",
+  "static .ctor(Ellipse2d)",
+  "static .ctor(Ellipse2f)",
+  "static .ctor(V2d,V2d,V2d)",
+  "static FromConjugateDiameters(V2d,V2d,V2d)",
+  "static Zero()",
+  "static op_Equality(Ellipse2d,Ellipse2d)",
+  "static op_Inequality(Ellipse2d,Ellipse2d)"
+ ]
+}

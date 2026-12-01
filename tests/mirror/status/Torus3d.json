@@ -1,0 +1,15 @@
+{
+ "missing": [
+  "static GetMinimalDistance(V3d,V3d,V3d,Double,Double)"
+ ],
+ "different": [],
+ "untested": [
+  "ApproximateEquals(Torus3d)",
+  "ApproximateEquals(Torus3d,Double)",
+  "static .ctor(Torus3d)",
+  "static .ctor(Torus3f)",
+  "static .ctor(V3d,V3d,Double,Double)",
+  "static op_Equality(Torus3d,Torus3d)",
+  "static op_Inequality(Torus3d,Torus3d)"
+ ]
+}

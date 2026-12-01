@@ -1,0 +1,11 @@
+{
+ "missing": [],
+ "different": [],
+ "untested": [
+  "static .ctor(Capsule3d)",
+  "static .ctor(Capsule3f)",
+  "static .ctor(Line3d,Double)",
+  "static .ctor(V3d,V3d,Double)",
+  "static Invalid()"
+ ]
+}
