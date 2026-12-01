@@ -16,6 +16,9 @@ import { Line2d } from "./line2d.js";
 import { Polygon2d } from "./polygon2d.js";
 import { Quad2d } from "./quad2d.js";
 import { combineHash } from "../internal/hash.js";
+import { Plane2d } from "./plane2d.js";
+import type { Range1d } from "../box/range1d.js";
+import * as G from "./fun2d.js";
 
 type RayHittable2d =
   | Ray2d | Box2d | Circle2d | Triangle2d
@@ -25,9 +28,11 @@ export class Ray2d {
   readonly origin: V2d;
   readonly direction: V2d;
 
-  constructor(origin: V2d, direction: V2d) {
+  /** (origin, direction), or a copy of a ray. */
+  constructor(origin: V2d | Ray2d, direction?: V2d) {
+    if (origin instanceof Ray2d) { this.origin = origin.origin; this.direction = origin.direction; return; }
     this.origin = origin;
-    this.direction = direction;
+    this.direction = direction!;
   }
 
   static fromPoints(from: V2d, to: V2d): Ray2d {
@@ -91,6 +96,119 @@ export class Ray2d {
     }
     return undefined;
   }
+
+  // ---------- Aardvark.Base's members (Ray2_auto.cs and the Ray2d extensions of GeometryFun) ----------
+  // As in Aardvark.Base, these take the ray as its whole line (any t), and the direction as it is (not normalized).
+
+  /** From the origin towards a target: the direction is their difference, not normalized. */
+  static fromEndPoints(origin: V2d, target: V2d): Ray2d { return new Ray2d(origin, target.sub(origin)); }
+  static get invalid(): Ray2d { return new Ray2d(new V2d(NaN, NaN), new V2d(0, 0)); }
+
+  /** The direction is not zero. */
+  get isValid(): boolean { return this.direction.x !== 0 || this.direction.y !== 0; }
+  get isInvalid(): boolean { return this.direction.x === 0 && this.direction.y === 0; }
+  get anyNaN(): boolean { return Number.isNaN(this.origin.x) || Number.isNaN(this.origin.y) || Number.isNaN(this.direction.x) || Number.isNaN(this.direction.y); }
+  /** The segment from the origin to origin + direction. */
+  get line2d(): Line2d { return new Line2d(this.origin, this.origin.add(this.direction)); }
+  /** The ray's line by normal (the direction turned a quarter left) and distance. */
+  get plane2d(): Plane2d { return new Plane2d(new V2d(-this.direction.y, this.direction.x), this.origin); }
+  get reversed(): Ray2d { return new Ray2d(this.origin, this.direction.neg()); }
+  get normalized(): Ray2d { return new Ray2d(this.origin, this.direction.normalize()); }
+  /** The box around the origin and origin + direction. */
+  get boundingBox2d(): Box2d { return Box2d.fromPoints([this.origin, this.origin.add(this.direction)]); }
+
+  getPointOnRay(t: number): V2d { return new V2d(this.origin.x + this.direction.x * t, this.origin.y + this.direction.y * t); }
+  /** The segment between two ray parameters, or over a range of them. */
+  getLine2dOnRay(tMin: number | Range1d, tMax?: number): Line2d {
+    return typeof tMin === "number" ? new Line2d(this.getPointOnRay(tMin), this.getPointOnRay(tMax!)) : new Line2d(this.getPointOnRay(tMin.min), this.getPointOnRay(tMin.max));
+  }
+  /** The parameter of a point that lies on the ray. */
+  getT(p: V2d): number { return G.rayT(this.origin, this.direction, p); }
+  /** The closest point on the ray's line, for a normalized direction (getClosestPointOn takes any direction). */
+  getClosestPointOnRay(p: V2d): V2d { return this.getPointOnRay(this.direction.x * (p.x - this.origin.x) + this.direction.y * (p.y - this.origin.y)); }
+  getDistanceToRay(p: V2d): number { return this.getClosestPointOnRay(p).sub(p).length(); }
+  /** The closest point on the ray's line. */
+  getClosestPointOn(query: V2d): V2d { return this.getPointOnRay(G.closestPointTOnRay(query, this.origin, this.direction)); }
+  /** The ray parameter of the closest point on the ray's line. */
+  getClosestPointTOn(query: V2d): number { return G.closestPointTOnRay(query, this.origin, this.direction); }
+
+  /** Where this ray's line meets another ray's, or the line through the world origin along a direction; NaN when parallel. */
+  intersect(other: Ray2d | V2d): V2d {
+    const d = this.direction;
+    if (other instanceof Ray2d) {
+      const ax = other.origin.x - this.origin.x, ay = other.origin.y - this.origin.y;
+      if (Math.abs(ax) < G.TINY && Math.abs(ay) < G.TINY) return this.origin;
+      const cross = d.x * other.direction.y - d.y * other.direction.x;
+      if (G.isTiny(cross)) return new V2d(NaN, NaN);
+      return this.getPointOnRay((other.direction.y * ax - other.direction.x * ay) / cross);
+    }
+    if (Math.abs(this.origin.x) < G.TINY && Math.abs(this.origin.y) < G.TINY) return this.origin;
+    const cross = d.x * other.y - d.y * other.x;
+    if (G.isTiny(cross)) return new V2d(NaN, NaN);
+    return this.getPointOnRay((other.x * this.origin.y - other.y * this.origin.x) / cross);
+  }
+
+  /** Whether the ray's line separates the two points (or both lie on it). */
+  intersectsLine(p0: V2d, p1: V2d): boolean { return G.rayIntersectsLine(this.origin, this.direction, p0, p1); }
+  /**
+   * The parameter where the ray's line meets the segment p0-p1 (Aardvark.Base's IntersectsLine(p0, p1, out t));
+   * undefined when it does not. A segment lying in the line counts only with `overlapping`.
+   */
+  getIntersectsLineT(p0: V2d, p1: V2d, overlapping: boolean = false): number | undefined { return G.rayIntersectsLineT(this.origin, this.direction, p0, p1, overlapping); }
+  /**
+   * The parameter along this ray where its line meets a segment, another ray's line, or a line given by normal and
+   * distance (Aardvark.Base's Intersects(x, out t)); undefined when they do not meet.
+   */
+  getIntersectionT(other: Line2d | Ray2d | Plane2d): number | undefined {
+    if (other instanceof Line2d) return G.rayIntersectsLineT(this.origin, this.direction, other.p0, other.p1);
+    if (other instanceof Plane2d) return other.getIntersectionT(this);
+    const ax = other.origin.x - this.origin.x, ay = other.origin.y - this.origin.y;
+    if (Math.abs(ax) < G.TINY && Math.abs(ay) < G.TINY) return 0;
+    const cross = this.direction.x * other.direction.y - this.direction.y * other.direction.x;
+    return G.isTiny(cross) ? undefined : (other.direction.y * ax - other.direction.x * ay) / cross;
+  }
+  /** The two parameters where the ray's line crosses a circle (Aardvark.Base's Intersects(circle, out t0, out t1)): the larger first. */
+  getCircleIntersectionTs(circle: Circle2d): [number, number] | undefined {
+    const px = this.origin.x - circle.center.x, py = this.origin.y - circle.center.y, d = this.direction;
+    const a = d.x * d.x + d.y * d.y, b = 2 * d.x * px + 2 * d.y * py, c = px * px + py * py - circle.radius * circle.radius;
+    let disc = b * b - 4 * a * c;
+    if (disc < 0) return undefined;
+    const div = 1 / (a + a);
+    disc = Math.sqrt(disc);
+    return [(-b + disc) * div, (-b - disc) * div];
+  }
+
+  /** The distance between this ray's line and another's (0 unless they are parallel). */
+  getMinimalDistanceTo(other: Ray2d): number { return G.rayMinimalDistance(this.origin, this.direction, other.origin, other.direction).distance; }
+
+  /** The angle between the directions, which have to be normalized. */
+  angleBetweenFast(r: Ray2d): number { return Math.acos(Math.min(1, Math.max(-1, this.direction.dot(r.direction)))); }
+  /** The angle between the directions, which have to be normalized; numerically stable. */
+  angleBetween(r: Ray2d): number { return 2 * Math.atan2(this.direction.sub(r.direction).length(), this.direction.add(r.direction).length()); }
+  /** The signed angle from this direction to the other's (counter-clockwise positive). */
+  angleBetweenSigned(r: Ray2d): number {
+    const x = this.direction, y = r.direction;
+    return Math.atan2(x.x * y.y - x.y * y.x, x.x * y.x + x.y * y.y);
+  }
+  /** Which side of the ray a point lies on: negative left of it, positive right of it, zero on its line. */
+  getPointSide(p: V2d): number { return this.direction.y * (p.x - this.origin.x) - this.direction.x * (p.y - this.origin.y); }
+
+  isOrthogonalTo(other: V2d | Ray2d): boolean {
+    const v = other instanceof Ray2d ? other.direction : other;
+    return G.isTiny(this.direction.x * v.x + this.direction.y * v.y);
+  }
+  isParallelTo(other: V2d | Ray2d, epsilon?: number): boolean { return G.isParallel(this.direction, other instanceof Ray2d ? other.direction : other, epsilon); }
+
+  /** Orders by origin, then by direction, each by x then y. */
+  lexicalCompare(other: Ray2d): number {
+    const c = this.origin.lexicalCompare(other.origin);
+    return c !== 0 ? c : this.direction.lexicalCompare(other.direction);
+  }
+  approximateEquals(other: Ray2d, tolerance: number = G.TINY): boolean {
+    return this.origin.approximateEquals(other.origin, tolerance) && this.direction.approximateEquals(other.direction, tolerance);
+  }
+
+  // ---------- transform, equality ----------
 
   transformed(t: Trafo2d): Ray2d {
     return new Ray2d(t.transformPos(this.origin), t.transformDir(this.direction));

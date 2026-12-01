@@ -1,8 +1,8 @@
 {
- "missing": [
+ "missing": [],
+ "different": [
   "Intersects(Plane2d)"
  ],
- "different": [],
  "untested": [
   "Corners()",
   "Intersects(Line2d,Flags,Flags)",

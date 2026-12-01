@@ -106,6 +106,10 @@ export {
 export { Plane3d } from "./geometry/plane3d.js";
 export { Hull3d, FastHull3d } from "./geometry/hull3d.js";
 export { OrientedBox3d } from "./box/orientedBox3d.js";
+export { OrientedBox2d } from "./box/orientedBox2d.js";
+export { Plane2d } from "./geometry/plane2d.js";
+export { Hull2d } from "./geometry/hull2d.js";
+export { Ellipse2d } from "./geometry/ellipse2d.js";
 export { Ray2d } from "./geometry/ray2d.js";
 export { Ray3d } from "./geometry/ray3d.js";
 export { Line2d } from "./geometry/line2d.js";
