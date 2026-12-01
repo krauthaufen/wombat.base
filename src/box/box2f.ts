@@ -324,9 +324,9 @@ export class Box2f {
   _overlaps(o: Box2f): boolean { const d = this._data; const b = o._data; if (d[0]! - 0 >= b[2]! || d[2]! + 0 <= b[0]!) return false; if (d[1]! - 0 >= b[3]! || d[3]! + 0 <= b[1]!) return false; return true; }
   /**
    * As Aardvark.Base: whether the boxes overlap; boxes that only touch (within `eps`, a number or one per axis, when
-   * given) do not intersect. Also against a line, triangle, quad and ray.
+   * given) do not intersect. Also against a line, triangle, quad, ray and a line by normal and distance (Plane2).
    */
-  intersects(o: Box2f | { readonly p0: V2f; readonly p1: V2f } | { readonly p0: V2f; readonly p1: V2f; readonly p2: V2f } | { readonly p0: V2f; readonly p1: V2f; readonly p2: V2f; readonly p3: V2f } | { readonly origin: V2f; readonly direction: V2f }, eps?: number | V2f): boolean {
+  intersects(o: Box2f | { readonly p0: V2f; readonly p1: V2f } | { readonly p0: V2f; readonly p1: V2f; readonly p2: V2f } | { readonly p0: V2f; readonly p1: V2f; readonly p2: V2f; readonly p3: V2f } | { readonly origin: V2f; readonly direction: V2f } | { readonly normal: V2f; readonly distance: number }, eps?: number | V2f): boolean {
     const d = this._data;
     if (o instanceof Box2f) {
       const b = o._data;
@@ -353,6 +353,12 @@ export class Box2f {
       const nx = -g.direction.y, ny = g.direction.x, ox = g.origin.x, oy = g.origin.y;
       const d0 = nx * (d[0]! - ox) + ny * (d[1]! - oy), d1 = nx * (d[2]! - ox) + ny * (d[1]! - oy), d2 = nx * (d[2]! - ox) + ny * (d[3]! - oy), d3 = nx * (d[0]! - ox) + ny * (d[3]! - oy);
       return Math.min(d0, d1, d2, d3) <= 0 && Math.max(d0, d1, d2, d3) >= 0;
+    }
+    if (g.normal !== undefined) {
+      // Plane2.Divides of the corners: they do not all lie on the same side (by the sign of their height)
+      const h = (x: number, y: number): number => Math.sign(g.normal.x * x + g.normal.y * y - g.distance);
+      const s0 = h(d[0]!, d[1]!);
+      return h(d[2]!, d[1]!) !== s0 || h(d[0]!, d[3]!) !== s0 || h(d[2]!, d[3]!) !== s0;
     }
     return false;
   }

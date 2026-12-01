@@ -302,7 +302,7 @@ function members({ cls: T, n, s }) {
         `    return ${insideP("g")};`] : [`    const p = o as ${V};`, `    return ${insideP("p")};`]),
       `  }`]);
     add("_overlaps", false, `  /** @internal Aardvark.Base's Box.Intersects: boxes that only touch do not intersect. */\n  _overlaps(o: ${T}): boolean { ${D} const b = o._data; ${strict("b", () => "0")} return true; }`);
-    const geoTypes = geo3 ? ` | ${Line} | ${Tri} | ${Quad} | ${Sphere} | ${Cyl} | ${Plane}` : geo2 ? ` | ${Line} | ${Tri} | ${Quad} | ${Ray}` : "";
+    const geoTypes = geo3 ? ` | ${Line} | ${Tri} | ${Quad} | ${Sphere} | ${Cyl} | ${Plane}` : geo2 ? ` | ${Line} | ${Tri} | ${Quad} | ${Ray} | ${Plane}` : "";
     const geoLines = geo3 ? [
       `    const g = o as any;`,
       `    if (g.p3 !== undefined) return this.intersectsQuad(g.p0, g.p1, g.p2, g.p3);`,
@@ -332,11 +332,17 @@ function members({ cls: T, n, s }) {
       `      const d0 = nx * (${lo(0)} - ox) + ny * (${lo(1)} - oy), d1 = nx * (${hi(0)} - ox) + ny * (${lo(1)} - oy), d2 = nx * (${hi(0)} - ox) + ny * (${hi(1)} - oy), d3 = nx * (${lo(0)} - ox) + ny * (${hi(1)} - oy);`,
       `      return Math.min(d0, d1, d2, d3) <= 0 && Math.max(d0, d1, d2, d3) >= 0;`,
       `    }`,
+      `    if (g.normal !== undefined) {`,
+      `      // Plane2.Divides of the corners: they do not all lie on the same side (by the sign of their height)`,
+      `      const h = (x: number, y: number): number => Math.sign(g.normal.x * x + g.normal.y * y - g.distance);`,
+      `      const s0 = h(${lo(0)}, ${lo(1)});`,
+      `      return h(${hi(0)}, ${lo(1)}) !== s0 || h(${lo(0)}, ${hi(1)}) !== s0 || h(${hi(0)}, ${hi(1)}) !== s0;`,
+      `    }`,
       `    return false;`] : [`    return false;`];
     add("intersects", false, [
       `  /**`,
       `   * As Aardvark.Base: whether the boxes overlap; boxes that only touch (within \`eps\`, a number or one per axis, when`,
-      `   * given) do not intersect.${geo3 ? " Also against a line, triangle, quad, sphere, cylinder (by its\n   * bounds) and a plane (with eps)." : geo2 ? " Also against a line, triangle, quad and ray." : ""}`,
+      `   * given) do not intersect.${geo3 ? " Also against a line, triangle, quad, sphere, cylinder (by its\n   * bounds) and a plane (with eps)." : geo2 ? " Also against a line, triangle, quad, ray and a line by normal and distance (Plane2)." : ""}`,
       `   */`,
       `  intersects(o: ${T}${geoTypes}, eps?: number | ${V}): boolean {`,
       `    ${D}`,
