@@ -61,11 +61,7 @@
  "different": [
   "GetValue(Int64)",
   "Log2Int()",
-  "Pown(V2i)",
-  "static LinearInterp(Double,V2i,V2i)",
-  "static LinearInterp(Single,V2i,V2i)",
-  "static LinearInterp(V2d,V2i,V2i)",
-  "static LinearInterp(V2f,V2i,V2i)"
+  "Pown(V2i)"
  ],
  "untested": [
   "Copy(Func`2)",

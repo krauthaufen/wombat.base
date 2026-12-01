@@ -3134,7 +3134,7 @@ export class V4d {
   get poxn(): V4d { return new V4d(1, 0, this.x, -1); }
   get poyn(): V4d { return new V4d(1, 0, this.y, -1); }
   get pozn(): V4d { return new V4d(1, 0, this.z, -1); }
-  get pown(): V4d { return new V4d(1, 0, this.w, -1); }
+  get POWN(): V4d { return new V4d(1, 0, this.w, -1); }
   get ponx(): V4d { return new V4d(1, 0, -1, this.x); }
   get pony(): V4d { return new V4d(1, 0, -1, this.y); }
   get ponz(): V4d { return new V4d(1, 0, -1, this.z); }
@@ -3270,6 +3270,7 @@ export class V4d {
   get normMin(): number { return Math.min(Math.abs(this.x), Math.abs(this.y), Math.abs(this.z), Math.abs(this.w)); }
   get normalized(): V4d { return ((l) => new V4d(this.x / l, this.y / l, this.z / l, this.w / l))(Math.sqrt(this.x * this.x + this.y * this.y + this.z * this.z + this.w * this.w)); }
   reciprocal(): V4d { return new V4d((1 / this.x), (1 / this.y), (1 / this.z), (1 / this.w)); }
+  get pown(): V4d { return new V4d(1, 0, this.w, -1); }
   get size4d(): V4d { return this; }
   get dim(): number { return 4; }
   static get dimension(): number { return 4; }

@@ -20,7 +20,7 @@ describe("swizzles", () => {
         const names = new Set(words(own + "OI", length).filter((w) => [...w].some((l) => own.includes(l))));
         if (signed) for (const w of words(own + "NOP", length)) if (w.includes("N") && [...w].some((l) => own.includes(l))) names.add(w);
         for (const w of names) {
-          const got = v[w.toLowerCase()];
+          const got = v[w === "POWN" ? w : w.toLowerCase()];
           expect(got, `${name}.${w}`).toBeInstanceOf(lib[`V${length}${kind}`]);
           expect(Array.from(got._data as ArrayLike<number>), `${name}.${w}`).toEqual([...w].map(value));
           count++;

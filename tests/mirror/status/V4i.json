@@ -62,11 +62,7 @@
   "static op_RightShift(V4i,Int32)"
  ],
  "different": [
-  "Log2Int()",
-  "static LinearInterp(Double,V4i,V4i)",
-  "static LinearInterp(Single,V4i,V4i)",
-  "static LinearInterp(V4d,V4i,V4i)",
-  "static LinearInterp(V4f,V4i,V4i)"
+  "Log2Int()"
  ],
  "untested": [
   "Copy(Func`2)",

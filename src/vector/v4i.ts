@@ -3104,7 +3104,7 @@ export class V4i {
   get poxn(): V4i { return new V4i(1, 0, this.x, -1); }
   get poyn(): V4i { return new V4i(1, 0, this.y, -1); }
   get pozn(): V4i { return new V4i(1, 0, this.z, -1); }
-  get pown(): V4i { return new V4i(1, 0, this.w, -1); }
+  get POWN(): V4i { return new V4i(1, 0, this.w, -1); }
   get ponx(): V4i { return new V4i(1, 0, -1, this.x); }
   get pony(): V4i { return new V4i(1, 0, -1, this.y); }
   get ponz(): V4i { return new V4i(1, 0, -1, this.z); }
@@ -3216,6 +3216,7 @@ export class V4i {
   get norm2(): number { return Math.sqrt(this.x * this.x + this.y * this.y + this.z * this.z + this.w * this.w); }
   get normMax(): number { return Math.max(Math.abs(this.x), Math.abs(this.y), Math.abs(this.z), Math.abs(this.w)); }
   get normMin(): number { return Math.min(Math.abs(this.x), Math.abs(this.y), Math.abs(this.z), Math.abs(this.w)); }
+  get pown(): V4i { return new V4i(1, 0, this.w, -1); }
   get size4i(): V4i { return this; }
   get dim(): number { return 4; }
   static get dimension(): number { return 4; }
@@ -3229,7 +3230,7 @@ export class V4i {
   static fromV4f(v: V4f): V4i { return new V4i(v); }
   static fromV4d(v: V4d): V4i { return new V4i(v); }
   static abs(v: V4i): V4i { return new V4i(Math.abs(v.x), Math.abs(v.y), Math.abs(v.z), Math.abs(v.w)); }
-  static linearInterp(...a: unknown[]): V4i { return new V4i((F.lerpOf as (...p: any[]) => any)(...a.map((v) => comp(v, 0))), (F.lerpOf as (...p: any[]) => any)(...a.map((v) => comp(v, 1))), (F.lerpOf as (...p: any[]) => any)(...a.map((v) => comp(v, 2))), (F.lerpOf as (...p: any[]) => any)(...a.map((v) => comp(v, 3)))); }
+  static linearInterp(...a: unknown[]): V4i { return new V4i(((t: number, a: number, b: number) => F.roundHalfEven(F.lerpOf(t, a, b)))(...a.map((v) => comp(v, 0))), ((t: number, a: number, b: number) => F.roundHalfEven(F.lerpOf(t, a, b)))(...a.map((v) => comp(v, 1))), ((t: number, a: number, b: number) => F.roundHalfEven(F.lerpOf(t, a, b)))(...a.map((v) => comp(v, 2))), ((t: number, a: number, b: number) => F.roundHalfEven(F.lerpOf(t, a, b)))(...a.map((v) => comp(v, 3)))); }
   static min(...a: unknown[]): V4i { return new V4i((Math.min as (...p: any[]) => any)(...a.map((v) => comp(v, 0))), (Math.min as (...p: any[]) => any)(...a.map((v) => comp(v, 1))), (Math.min as (...p: any[]) => any)(...a.map((v) => comp(v, 2))), (Math.min as (...p: any[]) => any)(...a.map((v) => comp(v, 3)))); }
   static max(...a: unknown[]): V4i { return new V4i((Math.max as (...p: any[]) => any)(...a.map((v) => comp(v, 0))), (Math.max as (...p: any[]) => any)(...a.map((v) => comp(v, 1))), (Math.max as (...p: any[]) => any)(...a.map((v) => comp(v, 2))), (Math.max as (...p: any[]) => any)(...a.map((v) => comp(v, 3)))); }
   static saturate(v: V4i): V4i { return new V4i(Math.min(1, Math.max(0, v.x)), Math.min(1, Math.max(0, v.y)), Math.min(1, Math.max(0, v.z)), Math.min(1, Math.max(0, v.w))); }

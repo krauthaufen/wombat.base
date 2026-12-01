@@ -609,7 +609,7 @@ export class V2ui {
   static fromV2i(v: V2i): V2ui { return new V2ui(v); }
   static fromV2f(v: V2f): V2ui { return new V2ui(v); }
   static fromV2d(v: V2d): V2ui { return new V2ui(v); }
-  static linearInterp(...a: unknown[]): V2ui { return new V2ui((F.lerpOf as (...p: any[]) => any)(...a.map((v) => comp(v, 0))), (F.lerpOf as (...p: any[]) => any)(...a.map((v) => comp(v, 1)))); }
+  static linearInterp(...a: unknown[]): V2ui { return new V2ui(((t: number, a: number, b: number) => F.roundHalfEven(F.lerpOf(t, a, b)))(...a.map((v) => comp(v, 0))), ((t: number, a: number, b: number) => F.roundHalfEven(F.lerpOf(t, a, b)))(...a.map((v) => comp(v, 1)))); }
   static min(...a: unknown[]): V2ui { return new V2ui((Math.min as (...p: any[]) => any)(...a.map((v) => comp(v, 0))), (Math.min as (...p: any[]) => any)(...a.map((v) => comp(v, 1)))); }
   static max(...a: unknown[]): V2ui { return new V2ui((Math.max as (...p: any[]) => any)(...a.map((v) => comp(v, 0))), (Math.max as (...p: any[]) => any)(...a.map((v) => comp(v, 1)))); }
   static saturate(v: V2ui): V2ui { return new V2ui(Math.min(1, Math.max(0, v.x)), Math.min(1, Math.max(0, v.y))); }

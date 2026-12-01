@@ -59,6 +59,7 @@ for (const cls of classes) {
   const method = (name, params, type, text) => body.push(uses(`  ${name}(${params}): ${type} { return ${text}; }`));
   const staticValue = (name, type, text) => body.push(uses(`  static get ${name}(): ${type} { return ${text}; }`));
   const staticMethod = (name, params, type, text) => body.push(uses(`  static ${name}(${params}): ${type} { return ${text}; }`));
+  const integer0 = kindOf(cls) === "i" || kindOf(cls) === "ui";
   const simple = (m) => m.params.every((p) => simpleTypes.has(p) || /^V[234](d|f|i|ui)$/.test(p) && p[1] === cls[1]);
   const tsType = (t) => (t === "Double" || t === "Single" || t === "Int32" || t === "Int64" ? "number" : t === "Boolean" ? "boolean" : t);
   // Swizzles, by Aardvark.Base's rule (checked against its surface: the sets are equal for every vector type):
@@ -74,7 +75,8 @@ for (const cls of classes) {
       const names = new Set(words(ownLetters + "OI", length).filter((w) => [...w].some((l) => ownLetters.includes(l))));
       if (signed) for (const w of words(ownLetters + "NOP", length)) if (w.includes("N") && [...w].some((l) => ownLetters.includes(l))) names.add(w);
       for (const w of names) {
-        const name = w.toLowerCase();
+        // POWN would be pown, which is Aardvark.Base's Pown (a whole power): that one swizzle keeps its capitals.
+        const name = w === "POWN" ? w : w.toLowerCase();
         if (has(name, false)) continue;
         getter(name, result, make(result, [...w].map((l) => constant[l] ?? `this.${l.toLowerCase()}`)));
         done.add(name); generated++;
@@ -143,7 +145,8 @@ for (const cls of classes) {
       else method(name, "...a: unknown[]", ret, make(ret, each.map((e) => wrap(ret, e))));
     }
     else if (m.kind === "method" && m.static && staticFun[m.name] && ret === cls && simple(m)) {
-      const f = `(${staticFun[m.name]} as (...p: any[]) => any)`;
+      // An integer vector's interpolation rounds to the nearest whole number, a half to the even one.
+      const f = m.name === "LinearInterp" && integer0 ? "((t: number, a: number, b: number) => F.roundHalfEven(F.lerpOf(t, a, b)))" : `(${staticFun[m.name]} as (...p: any[]) => any)`;
       staticMethod(name, "...a: unknown[]", cls, make(cls, own.map((c, i) => wrap(cls, `${f}(...a.map((v) => comp(v, ${i})))`))));
     }
     // Tiny: every (or some) component smaller in magnitude than a tolerance, by default four machine epsilons.
