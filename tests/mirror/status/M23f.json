@@ -1,6 +1,5 @@
 {
  "missing": [
-  "GetValue(V2l)",
   "static .ctor(M22i)",
   "static .ctor(M23i)",
   "static .ctor(M33i)",
@@ -9,6 +8,7 @@
   "static Translation(Shift2f)"
  ],
  "different": [
+  "GetValue(V2l)",
   "static op_Division(Double,M23f)",
   "static op_Division(M23f,Double)"
  ],

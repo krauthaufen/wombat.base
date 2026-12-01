@@ -18,14 +18,17 @@ import type { M33d } from "../matrix/m33d.js";
 import * as G from "./pointGeometry.js";
 // <generated imports>
 import * as F from "../fun.js";
-import { comp, vectorArgs, type VectorArg } from "./args.js";
+import { comp, lineDistance, vectorArgs, type VectorArg } from "./args.js";
 import { V2d } from "./v2d.js";
 import { V4d } from "./v4d.js";
 import { V2i } from "./v2i.js";
+import { V2l } from "./v2l.js";
 import { V2f } from "./v2f.js";
 import { V3i } from "./v3i.js";
+import { V3l } from "./v3l.js";
 import { V3f } from "./v3f.js";
 import { V4i } from "./v4i.js";
+import { V4l } from "./v4l.js";
 import { V4f } from "./v4f.js";
 import { V3ui } from "./v3ui.js";
 import { M33d as GenM33d } from "../matrix/m33d.js";
@@ -2049,20 +2052,28 @@ export class V3d {
   get dim(): number { return 3; }
   static get dimension(): number { return 3; }
   toV2i(): V2i { return new V2i(Math.trunc(this.x), Math.trunc(this.y)); }
+  toV2l(): V2l { return new V2l(this.x, this.y); }
   toV2f(): V2f { return new V2f(Math.fround(this.x), Math.fround(this.y)); }
   toV3i(): V3i { return new V3i(Math.trunc(this.x), Math.trunc(this.y), Math.trunc(this.z)); }
+  toV3l(): V3l { return new V3l(this.x, this.y, this.z); }
   toV3f(): V3f { return new V3f(Math.fround(this.x), Math.fround(this.y), Math.fround(this.z)); }
   toV4i(): V4i { return new V4i(Math.trunc(this.x), Math.trunc(this.y), Math.trunc(this.z), 0); }
+  toV4l(): V4l { return new V4l(this.x, this.y, this.z, 0); }
   toV4f(): V4f { return new V4f(Math.fround(this.x), Math.fround(this.y), Math.fround(this.z), 0); }
   toV4d(): V4d { return new V4d(this.x, this.y, this.z, 0); }
+  toFloorV3l(): V3l { return new V3l(Math.floor(this.x), Math.floor(this.y), Math.floor(this.z)); }
+  toCeilingV3l(): V3l { return new V3l(Math.ceil(this.x), Math.ceil(this.y), Math.ceil(this.z)); }
   toV2iInhomo(): V2i { return new V2i(Math.trunc(this.x / this.z), Math.trunc(this.y / this.z)); }
+  toV2lInhomo(): V2l { return new V2l(this.x / this.z, this.y / this.z); }
   toV2fInhomo(): V2f { return new V2f(Math.fround(this.x / this.z), Math.fround(this.y / this.z)); }
   toV2dInhomo(): V2d { return new V2d(this.x / this.z, this.y / this.z); }
   toV4iHomo(): V4i { return new V4i(this.x, this.y, this.z, 1); }
+  toV4lHomo(): V4l { return new V4l(this.x, this.y, this.z, 1); }
   toV4fHomo(): V4f { return new V4f(Math.fround(this.x), Math.fround(this.y), Math.fround(this.z), 1); }
   toV4dHomo(): V4d { return new V4d(this.x, this.y, this.z, 1); }
   static fromV3i(v: V3i): V3d { return new V3d(v); }
   static fromV3ui(v: V3ui): V3d { return new V3d(v); }
+  static fromV3l(v: V3l): V3d { return new V3d(v); }
   static fromV3f(v: V3f): V3d { return new V3d(v); }
   static abs(v: V3d): V3d { return new V3d(Math.abs(v.x), Math.abs(v.y), Math.abs(v.z)); }
   static floor(v: V3d): V3d { return new V3d(Math.floor(v.x), Math.floor(v.y), Math.floor(v.z)); }
@@ -2135,6 +2146,7 @@ export class V3d {
   linearstep(...a: unknown[]): V3d { return new V3d((F.linearstep as (...p: any[]) => any)(this.x, ...a.map((v) => comp(v, 0))), (F.linearstep as (...p: any[]) => any)(this.y, ...a.map((v) => comp(v, 1))), (F.linearstep as (...p: any[]) => any)(this.z, ...a.map((v) => comp(v, 2)))); }
   smoothstep(...a: unknown[]): V3d { return new V3d((F.smoothstepOf as (...p: any[]) => any)(this.x, ...a.map((v) => comp(v, 0))), (F.smoothstepOf as (...p: any[]) => any)(this.y, ...a.map((v) => comp(v, 1))), (F.smoothstepOf as (...p: any[]) => any)(this.z, ...a.map((v) => comp(v, 2)))); }
   invLerp(...a: unknown[]): V3d { return new V3d((F.invLerp as (...p: any[]) => any)(this.x, ...a.map((v) => comp(v, 0))), (F.invLerp as (...p: any[]) => any)(this.y, ...a.map((v) => comp(v, 1))), (F.invLerp as (...p: any[]) => any)(this.z, ...a.map((v) => comp(v, 2)))); }
+  floatToBits(): V3l { return new V3l(F.doubleToBits(this.x), F.doubleToBits(this.y), F.doubleToBits(this.z)); }
   approximateEquals(...a: unknown[]): boolean { return (F.approximateEquals as (...p: any[]) => any)(this.x, ...a.map((v) => comp(v, 0))) && (F.approximateEquals as (...p: any[]) => any)(this.y, ...a.map((v) => comp(v, 1))) && (F.approximateEquals as (...p: any[]) => any)(this.z, ...a.map((v) => comp(v, 2))); }
   radiansFromDegrees(): V3d { return new V3d((this.x * (Math.PI / 180)), (this.y * (Math.PI / 180)), (this.z * (Math.PI / 180))); }
   radiansFromGons(): V3d { return new V3d((this.x * (Math.PI / 200)), (this.y * (Math.PI / 200)), (this.z * (Math.PI / 200))); }
@@ -2165,7 +2177,8 @@ export class V3d {
     p.min = function (this: V3d, ...a: unknown[]) { const all = a.flat(); return new V3d(Math.min(this.x, ...all.map((v) => comp(v, 0))), Math.min(this.y, ...all.map((v) => comp(v, 1))), Math.min(this.z, ...all.map((v) => comp(v, 2)))); };
     p.max = function (this: V3d, ...a: unknown[]) { const all = a.flat(); return new V3d(Math.max(this.x, ...all.map((v) => comp(v, 0))), Math.max(this.y, ...all.map((v) => comp(v, 1))), Math.max(this.z, ...all.map((v) => comp(v, 2)))); };
     p.round = function (this: V3d, digits: number = 0) { return new V3d(F.roundHalfEven(this.x, digits), F.roundHalfEven(this.y, digits), F.roundHalfEven(this.z, digits)); };
-    { const own = p.lerp; p.lerp = function (this: V3d, a: any, b: any) { if (typeof b === "number") return own.call(this, a, b); const C = a.constructor, whole = ArrayBuffer.isView(a._data) && !(a._data instanceof Float32Array); return new C((whole ? F.roundHalfEven(F.lerpOf(this.x, a._data[0], b._data[0])) : F.lerpOf(this.x, a._data[0], b._data[0])), (whole ? F.roundHalfEven(F.lerpOf(this.y, a._data[1], b._data[1])) : F.lerpOf(this.y, a._data[1], b._data[1])), (whole ? F.roundHalfEven(F.lerpOf(this.z, a._data[2], b._data[2])) : F.lerpOf(this.z, a._data[2], b._data[2]))); }; }
+    { const own = p.lerp; p.lerp = function (this: V3d, a: any, b: any) { if (typeof b === "number") return own.call(this, a, b); const C = a.constructor, whole = ArrayBuffer.isView(a._data) && !(a._data instanceof Float32Array), at = (v: any, i: number) => Number(v._data[i]); return new C((whole ? F.roundHalfEven(F.lerpOf(this.x, at(a, 0), at(b, 0))) : F.lerpOf(this.x, at(a, 0), at(b, 0))), (whole ? F.roundHalfEven(F.lerpOf(this.y, at(a, 1), at(b, 1))) : F.lerpOf(this.y, at(a, 1), at(b, 1))), (whole ? F.roundHalfEven(F.lerpOf(this.z, at(a, 2), at(b, 2))) : F.lerpOf(this.z, at(a, 2), at(b, 2)))); }; }
+    { const own = p.equals; p.equals = function (this: V3d, o: unknown) { return typeof o === "number" ? this.x === o && this.y === o && this.z === o : own.call(this, o); }; }
     { const own = p.distance; p.distance = function (this: V3d, o: V3d, power?: number) { if (power === undefined) return own.call(this, o); return Math.pow(Math.pow(Math.abs(this.x - o.x), power) + Math.pow(Math.abs(this.y - o.y), power) + Math.pow(Math.abs(this.z - o.z), power), 1 / power); }; }
   }
   static "+"(a: V3d, b: V3d): V3d;

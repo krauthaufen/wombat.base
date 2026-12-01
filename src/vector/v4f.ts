@@ -11,12 +11,15 @@ import type { Sw4x2, Sw4x3, Sw4x4 } from "./swizzle.js";
 import type { M44f } from "../matrix/m44f.js";
 // <generated imports>
 import * as F from "../fun.js";
-import { comp, vectorArgs, type VectorArg } from "./args.js";
+import { comp, lineDistance, vectorArgs, type VectorArg } from "./args.js";
 import { V2i } from "./v2i.js";
+import { V2l } from "./v2l.js";
 import { V2d } from "./v2d.js";
 import { V3i } from "./v3i.js";
+import { V3l } from "./v3l.js";
 import { V3d } from "./v3d.js";
 import { V4i } from "./v4i.js";
+import { V4l } from "./v4l.js";
 import { V4d } from "./v4d.js";
 import { V4ui } from "./v4ui.js";
 import { M44f as GenM44f } from "../matrix/m44f.js";
@@ -3297,21 +3300,29 @@ export class V4f {
   get normMax(): number { return Math.max(Math.abs(this.x), Math.abs(this.y), Math.abs(this.z), Math.abs(this.w)); }
   get normMin(): number { return Math.min(Math.abs(this.x), Math.abs(this.y), Math.abs(this.z), Math.abs(this.w)); }
   get normalized(): V4f { return ((l) => { if (l === 0) return new V4f(0, 0, 0, 0); const s = Math.fround(1 / l); return new V4f(Math.fround(this.x * s), Math.fround(this.y * s), Math.fround(this.z * s), Math.fround(this.w * s)); })(Math.fround(Math.sqrt(this.x * this.x + this.y * this.y + this.z * this.z + this.w * this.w))); }
+  get cubeMapped(): V4f { return ((s) => new V4f(Math.fround(this.x * s), Math.fround(this.y * s), Math.fround(this.z * s), Math.fround(this.w * s)))(1 / Math.max(Math.abs(this.x), Math.abs(this.y), Math.abs(this.z), Math.abs(this.w))); }
   reciprocal(): V4f { return new V4f(Math.fround((1 / this.x)), Math.fround((1 / this.y)), Math.fround((1 / this.z)), Math.fround((1 / this.w))); }
   get size4f(): V4f { return this; }
   get dim(): number { return 4; }
   static get dimension(): number { return 4; }
   toV2i(): V2i { return new V2i(Math.trunc(this.x), Math.trunc(this.y)); }
+  toV2l(): V2l { return new V2l(this.x, this.y); }
   toV2d(): V2d { return new V2d(this.x, this.y); }
   toV3i(): V3i { return new V3i(Math.trunc(this.x), Math.trunc(this.y), Math.trunc(this.z)); }
+  toV3l(): V3l { return new V3l(this.x, this.y, this.z); }
   toV3d(): V3d { return new V3d(this.x, this.y, this.z); }
   toV4i(): V4i { return new V4i(Math.trunc(this.x), Math.trunc(this.y), Math.trunc(this.z), Math.trunc(this.w)); }
+  toV4l(): V4l { return new V4l(this.x, this.y, this.z, this.w); }
   toV4d(): V4d { return new V4d(this.x, this.y, this.z, this.w); }
+  toFloorV4i(): V4i { return new V4i(Math.floor(this.x), Math.floor(this.y), Math.floor(this.z), Math.floor(this.w)); }
+  toCeilingV4i(): V4i { return new V4i(Math.ceil(this.x), Math.ceil(this.y), Math.ceil(this.z), Math.ceil(this.w)); }
   toV3iInhomo(): V3i { return new V3i(Math.trunc(this.x / this.w), Math.trunc(this.y / this.w), Math.trunc(this.z / this.w)); }
-  toV3fInhomo(): V3f { return new V3f(Math.fround(this.x / this.w), Math.fround(this.y / this.w), Math.fround(this.z / this.w)); }
-  toV3dInhomo(): V3d { return new V3d(this.x / this.w, this.y / this.w, this.z / this.w); }
+  toV3lInhomo(): V3l { return new V3l(Math.fround(this.x / this.w), Math.fround(this.y / this.w), Math.fround(this.z / this.w)); }
+  toV3fInhomo(): V3f { return new V3f(Math.fround(Math.fround(this.x / this.w)), Math.fround(Math.fround(this.y / this.w)), Math.fround(Math.fround(this.z / this.w))); }
+  toV3dInhomo(): V3d { return new V3d(Math.fround(this.x / this.w), Math.fround(this.y / this.w), Math.fround(this.z / this.w)); }
   static fromV4i(v: V4i): V4f { return new V4f(v); }
   static fromV4ui(v: V4ui): V4f { return new V4f(v); }
+  static fromV4l(v: V4l): V4f { return new V4f(v); }
   static fromV4d(v: V4d): V4f { return new V4f(v); }
   static abs(v: V4f): V4f { return new V4f(Math.fround(Math.abs(v.x)), Math.fround(Math.abs(v.y)), Math.fround(Math.abs(v.z)), Math.fround(Math.abs(v.w))); }
   static floor(v: V4f): V4f { return new V4f(Math.fround(Math.floor(v.x)), Math.fround(Math.floor(v.y)), Math.fround(Math.floor(v.z)), Math.fround(Math.floor(v.w))); }
@@ -3356,7 +3367,7 @@ export class V4f {
   sqrt(): V4f { return new V4f(Math.fround(Math.sqrt(this.x)), Math.fround(Math.sqrt(this.y)), Math.fround(Math.sqrt(this.z)), Math.fround(Math.sqrt(this.w))); }
   cbrt(): V4f { return new V4f(Math.fround(Math.cbrt(this.x)), Math.fround(Math.cbrt(this.y)), Math.fround(Math.cbrt(this.z)), Math.fround(Math.cbrt(this.w))); }
   square(): V4f { return new V4f(Math.fround((this.x * this.x)), Math.fround((this.y * this.y)), Math.fround((this.z * this.z)), Math.fround((this.w * this.w))); }
-  pown(...a: unknown[]): V4f { return new V4f(Math.fround((F.pown as (...p: any[]) => any)(this.x, ...a.map((v) => comp(v, 0)))), Math.fround((F.pown as (...p: any[]) => any)(this.y, ...a.map((v) => comp(v, 1)))), Math.fround((F.pown as (...p: any[]) => any)(this.z, ...a.map((v) => comp(v, 2)))), Math.fround((F.pown as (...p: any[]) => any)(this.w, ...a.map((v) => comp(v, 3))))); }
+  pown(...a: unknown[]): V4f { return new V4f(Math.fround((F.pownSingle as (...p: any[]) => any)(this.x, ...a.map((v) => comp(v, 0)))), Math.fround((F.pownSingle as (...p: any[]) => any)(this.y, ...a.map((v) => comp(v, 1)))), Math.fround((F.pownSingle as (...p: any[]) => any)(this.z, ...a.map((v) => comp(v, 2)))), Math.fround((F.pownSingle as (...p: any[]) => any)(this.w, ...a.map((v) => comp(v, 3))))); }
   pow(...a: unknown[]): V4f { return new V4f(Math.fround((F.pow as (...p: any[]) => any)(this.x, ...a.map((v) => comp(v, 0)))), Math.fround((F.pow as (...p: any[]) => any)(this.y, ...a.map((v) => comp(v, 1)))), Math.fround((F.pow as (...p: any[]) => any)(this.z, ...a.map((v) => comp(v, 2)))), Math.fround((F.pow as (...p: any[]) => any)(this.w, ...a.map((v) => comp(v, 3))))); }
   power(...a: unknown[]): V4f { return new V4f(Math.fround((F.power as (...p: any[]) => any)(this.x, ...a.map((v) => comp(v, 0)))), Math.fround((F.power as (...p: any[]) => any)(this.y, ...a.map((v) => comp(v, 1)))), Math.fround((F.power as (...p: any[]) => any)(this.z, ...a.map((v) => comp(v, 2)))), Math.fround((F.power as (...p: any[]) => any)(this.w, ...a.map((v) => comp(v, 3))))); }
   exp(): V4f { return new V4f(Math.fround(Math.exp(this.x)), Math.fround(Math.exp(this.y)), Math.fround(Math.exp(this.z)), Math.fround(Math.exp(this.w))); }
@@ -3384,6 +3395,7 @@ export class V4f {
   linearstep(...a: unknown[]): V4f { return new V4f(Math.fround((F.linearstep as (...p: any[]) => any)(this.x, ...a.map((v) => comp(v, 0)))), Math.fround((F.linearstep as (...p: any[]) => any)(this.y, ...a.map((v) => comp(v, 1)))), Math.fround((F.linearstep as (...p: any[]) => any)(this.z, ...a.map((v) => comp(v, 2)))), Math.fround((F.linearstep as (...p: any[]) => any)(this.w, ...a.map((v) => comp(v, 3))))); }
   smoothstep(...a: unknown[]): V4f { return new V4f(Math.fround((F.smoothstepOf as (...p: any[]) => any)(this.x, ...a.map((v) => comp(v, 0)))), Math.fround((F.smoothstepOf as (...p: any[]) => any)(this.y, ...a.map((v) => comp(v, 1)))), Math.fround((F.smoothstepOf as (...p: any[]) => any)(this.z, ...a.map((v) => comp(v, 2)))), Math.fround((F.smoothstepOf as (...p: any[]) => any)(this.w, ...a.map((v) => comp(v, 3))))); }
   invLerp(...a: unknown[]): V4f { return new V4f(Math.fround((F.invLerp as (...p: any[]) => any)(this.x, ...a.map((v) => comp(v, 0)))), Math.fround((F.invLerp as (...p: any[]) => any)(this.y, ...a.map((v) => comp(v, 1)))), Math.fround((F.invLerp as (...p: any[]) => any)(this.z, ...a.map((v) => comp(v, 2)))), Math.fround((F.invLerp as (...p: any[]) => any)(this.w, ...a.map((v) => comp(v, 3))))); }
+  floatToBits(): V4i { return new V4i(F.floatToBits(this.x), F.floatToBits(this.y), F.floatToBits(this.z), F.floatToBits(this.w)); }
   approximateEquals(...a: unknown[]): boolean { return (F.approximateEquals as (...p: any[]) => any)(this.x, ...a.map((v) => comp(v, 0))) && (F.approximateEquals as (...p: any[]) => any)(this.y, ...a.map((v) => comp(v, 1))) && (F.approximateEquals as (...p: any[]) => any)(this.z, ...a.map((v) => comp(v, 2))) && (F.approximateEquals as (...p: any[]) => any)(this.w, ...a.map((v) => comp(v, 3))); }
   radiansFromDegrees(): V4f { return new V4f(Math.fround((this.x * (Math.PI / 180))), Math.fround((this.y * (Math.PI / 180))), Math.fround((this.z * (Math.PI / 180))), Math.fround((this.w * (Math.PI / 180)))); }
   radiansFromGons(): V4f { return new V4f(Math.fround((this.x * (Math.PI / 200))), Math.fround((this.y * (Math.PI / 200))), Math.fround((this.z * (Math.PI / 200))), Math.fround((this.w * (Math.PI / 200)))); }
@@ -3395,7 +3407,11 @@ export class V4f {
   distance1(o: V4f): number { return Math.abs(this.x - o.x) + Math.abs(this.y - o.y) + Math.abs(this.z - o.z) + Math.abs(this.w - o.w); }
   distanceMax(o: V4f): number { return Math.max(Math.abs(this.x - o.x), Math.abs(this.y - o.y), Math.abs(this.z - o.z), Math.abs(this.w - o.w)); }
   distanceMin(o: V4f): number { return Math.min(Math.abs(this.x - o.x), Math.abs(this.y - o.y), Math.abs(this.z - o.z), Math.abs(this.w - o.w)); }
+  distanceToLine(p0: V4f, p1: V4f): number { return Math.fround(lineDistance(this._data, p0._data, p1._data, false)); }
+  distanceToInfiniteLine(p0: V4f, p1: V4f): number { return Math.fround(lineDistance(this._data, p0._data, p1._data, true)); }
   outer(o: V4f): GenM44f { return GenM44f.fromArray([this.x * o.x, this.x * o.y, this.x * o.z, this.x * o.w, this.y * o.x, this.y * o.y, this.y * o.z, this.y * o.w, this.z * o.x, this.z * o.y, this.z * o.z, this.z * o.w, this.w * o.x, this.w * o.y, this.w * o.z, this.w * o.w]); }
+  reflect(normal: V4f): V4f { return ((k) => new V4f(Math.fround(this.x - k * normal.x), Math.fround(this.y - k * normal.y), Math.fround(this.z - k * normal.z), Math.fround(this.w - k * normal.w)))(2 * (this.x * normal.x + this.y * normal.y + this.z * normal.z + this.w * normal.w)); }
+  refract(normal: V4f, eta: number): V4f { return ((t) => { const k = 1 - eta * eta * (1 - t * t); if (k < 0) return new V4f(0, 0, 0, 0); const s = eta * t + Math.sqrt(k); return new V4f(Math.fround(eta * this.x - s * normal.x), Math.fround(eta * this.y - s * normal.y), Math.fround(eta * this.z - s * normal.z), Math.fround(eta * this.w - s * normal.w)); })(this.x * normal.x + this.y * normal.y + this.z * normal.z + this.w * normal.w); }
   allSmaller(o: V4f | number): boolean { return (this.x < (typeof o === "number" ? o : o.x)) && (this.y < (typeof o === "number" ? o : o.y)) && (this.z < (typeof o === "number" ? o : o.z)) && (this.w < (typeof o === "number" ? o : o.w)); }
   anySmaller(o: V4f | number): boolean { return (this.x < (typeof o === "number" ? o : o.x)) || (this.y < (typeof o === "number" ? o : o.y)) || (this.z < (typeof o === "number" ? o : o.z)) || (this.w < (typeof o === "number" ? o : o.w)); }
   allGreater(o: V4f | number): boolean { return (this.x > (typeof o === "number" ? o : o.x)) && (this.y > (typeof o === "number" ? o : o.y)) && (this.z > (typeof o === "number" ? o : o.z)) && (this.w > (typeof o === "number" ? o : o.w)); }
@@ -3409,12 +3425,15 @@ export class V4f {
   allDifferent(o: V4f | number): boolean { return (this.x !== (typeof o === "number" ? o : o.x)) && (this.y !== (typeof o === "number" ? o : o.y)) && (this.z !== (typeof o === "number" ? o : o.z)) && (this.w !== (typeof o === "number" ? o : o.w)); }
   anyDifferent(o: V4f | number): boolean { return (this.x !== (typeof o === "number" ? o : o.x)) || (this.y !== (typeof o === "number" ? o : o.y)) || (this.z !== (typeof o === "number" ? o : o.z)) || (this.w !== (typeof o === "number" ? o : o.w)); }
   lexicalCompare(o: V4f): number { return this.x < o.x ? -1 : this.x > o.x ? 1 : this.y < o.y ? -1 : this.y > o.y ? 1 : this.z < o.z ? -1 : this.z > o.z ? 1 : this.w < o.w ? -1 : this.w > o.w ? 1 : 0; }
+  angleBetweenFast(o: V4f): number { return Math.fround(Math.acos(Math.min(1, Math.max(-1, this.x * o.x + this.y * o.y + this.z * o.z + this.w * o.w)))); }
+  angleBetween(o: V4f): number { return Math.fround(2 * Math.atan2(Math.hypot(this.x - o.x, this.y - o.y, this.z - o.z, this.w - o.w), Math.hypot(this.x + o.x, this.y + o.y, this.z + o.z, this.w + o.w))); }
   static { const p = V4f.prototype as any;
     p.clamp = function (this: V4f, a: unknown, b: unknown) { return new V4f(Math.fround((this.x < comp(a, 0) ? comp(a, 0) : this.x > comp(b, 0) ? comp(b, 0) : this.x)), Math.fround((this.y < comp(a, 1) ? comp(a, 1) : this.y > comp(b, 1) ? comp(b, 1) : this.y)), Math.fround((this.z < comp(a, 2) ? comp(a, 2) : this.z > comp(b, 2) ? comp(b, 2) : this.z)), Math.fround((this.w < comp(a, 3) ? comp(a, 3) : this.w > comp(b, 3) ? comp(b, 3) : this.w))); };
     p.min = function (this: V4f, ...a: unknown[]) { const all = a.flat(); return new V4f(Math.fround(Math.min(this.x, ...all.map((v) => comp(v, 0)))), Math.fround(Math.min(this.y, ...all.map((v) => comp(v, 1)))), Math.fround(Math.min(this.z, ...all.map((v) => comp(v, 2)))), Math.fround(Math.min(this.w, ...all.map((v) => comp(v, 3))))); };
     p.max = function (this: V4f, ...a: unknown[]) { const all = a.flat(); return new V4f(Math.fround(Math.max(this.x, ...all.map((v) => comp(v, 0)))), Math.fround(Math.max(this.y, ...all.map((v) => comp(v, 1)))), Math.fround(Math.max(this.z, ...all.map((v) => comp(v, 2)))), Math.fround(Math.max(this.w, ...all.map((v) => comp(v, 3))))); };
     p.round = function (this: V4f, digits: number = 0) { return new V4f(Math.fround(F.roundHalfEven(this.x, digits)), Math.fround(F.roundHalfEven(this.y, digits)), Math.fround(F.roundHalfEven(this.z, digits)), Math.fround(F.roundHalfEven(this.w, digits))); };
-    { const own = p.lerp; p.lerp = function (this: V4f, a: any, b: any) { if (typeof b === "number") return own.call(this, a, b); const C = a.constructor, whole = ArrayBuffer.isView(a._data) && !(a._data instanceof Float32Array); return new C((whole ? F.roundHalfEven(F.lerpOf(this.x, a._data[0], b._data[0])) : F.lerpOf(this.x, a._data[0], b._data[0])), (whole ? F.roundHalfEven(F.lerpOf(this.y, a._data[1], b._data[1])) : F.lerpOf(this.y, a._data[1], b._data[1])), (whole ? F.roundHalfEven(F.lerpOf(this.z, a._data[2], b._data[2])) : F.lerpOf(this.z, a._data[2], b._data[2])), (whole ? F.roundHalfEven(F.lerpOf(this.w, a._data[3], b._data[3])) : F.lerpOf(this.w, a._data[3], b._data[3]))); }; }
+    { const own = p.lerp; p.lerp = function (this: V4f, a: any, b: any) { if (typeof b === "number") return own.call(this, a, b); const C = a.constructor, whole = ArrayBuffer.isView(a._data) && !(a._data instanceof Float32Array), at = (v: any, i: number) => Number(v._data[i]); return new C((whole ? F.roundHalfEven(F.lerpOf(this.x, at(a, 0), at(b, 0))) : F.lerpOf(this.x, at(a, 0), at(b, 0))), (whole ? F.roundHalfEven(F.lerpOf(this.y, at(a, 1), at(b, 1))) : F.lerpOf(this.y, at(a, 1), at(b, 1))), (whole ? F.roundHalfEven(F.lerpOf(this.z, at(a, 2), at(b, 2))) : F.lerpOf(this.z, at(a, 2), at(b, 2))), (whole ? F.roundHalfEven(F.lerpOf(this.w, at(a, 3), at(b, 3))) : F.lerpOf(this.w, at(a, 3), at(b, 3)))); }; }
+    { const own = p.equals; p.equals = function (this: V4f, o: unknown) { return typeof o === "number" ? this.x === o && this.y === o && this.z === o && this.w === o : own.call(this, o); }; }
     { const own = p.distance; p.distance = function (this: V4f, o: V4f, power?: number) { if (power === undefined) return own.call(this, o); return Math.pow(Math.pow(Math.abs(this.x - o.x), power) + Math.pow(Math.abs(this.y - o.y), power) + Math.pow(Math.abs(this.z - o.z), power) + Math.pow(Math.abs(this.w - o.w), power), 1 / power); }; }
   }
   static "+"(a: V4f, b: V4f): V4f;

@@ -1,29 +1,11 @@
 {
  "missing": [
-  "FloatToBits()",
   "GetClosestPointOn(Cylinder3f)",
   "GetClosestPointOn(Plane3f)",
   "GetClosestPointOn(Sphere3f)",
-  "GetMinimalDistanceTo(Plane3f)",
-  "Lerp(V3l,V3l)",
-  "ToCeilingV3i()",
-  "ToFloorV3i()",
-  "ToV2l()",
-  "ToV2lInhomo()",
-  "ToV3l()",
-  "ToV4l()",
-  "ToV4lHomo()",
-  "static .ctor(Int64,V2l)",
-  "static .ctor(V2l)",
-  "static .ctor(V2l,Int64)",
-  "static .ctor(V3l)",
-  "static .ctor(V4l)",
-  "static FromV3l(V3l)"
+  "GetMinimalDistanceTo(Plane3f)"
  ],
- "different": [
-  "Pown(V3i)",
-  "ToV2dInhomo()"
- ],
+ "different": [],
  "untested": [
   "Copy(Func`2)",
   "Copy(Func`3)",
